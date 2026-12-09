@@ -1,868 +1,2395 @@
 <!DOCTYPE html>
-<html lang="uk" class="dark">
+<html lang="uk" data-theme="ministry">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Оперативний ситуаційний дашборд морської інфраструктури</title>
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <!-- Google Font Inter -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="ministry-institutional">
+  <title>Моніторинг морської інфраструктури України — МІВТ / ДМВВТ</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              50: '#f0f9ff',
-              100: '#e0f2fe',
-              500: '#0ea5e9',
-              600: '#0284c7',
-              900: '#0c4a6e',
-            }
-          }
-        }
-      }
-    }
-  </script>
-
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
   <style>
-    /* Стилі для фіксованого одноекранного дашборду без прокрутки */
+    :root,
+    :root[data-theme="ministry"] {
+      color-scheme: dark;
+
+      /* Institutional Ministry Palette (Default: Deep Slate-Navy + Sovereign Azure & Gold) */
+      --background: #091220;
+      --surface-container-low: #0e1a2e;
+      --surface-container: #13233d;
+      --surface-container-high: #192d4d;
+
+      /* Text */
+      --on-surface: #f1f5fb;
+      --on-surface-variant: #9db0cb;
+
+      /* Borders */
+      --outline: #324c75;
+      --outline-variant: #1c2f4c;
+
+      /* Accents */
+      --primary: #4da3ff;
+      --on-primary: #06101d;
+      --primary-container: #12315c;
+      --on-primary-container: #d2e7ff;
+      --secondary: #5e7494;
+      --tertiary: #4ec996;
+      --error: #f06d6d;
+      --on-error: #1d0606;
+
+      /* Data Series & Semantic */
+      --data-1: #4da3ff;
+      --data-2: #4ec996;
+      --data-3: #e5b84b;
+      --data-4: #ee8866;
+      --data-context: #3b5273;
+      --positive: #4ec996;
+      --warning: #e5b84b;
+      --focus: #e5b84b;
+
+      --panel-gradient: linear-gradient(180deg, #122139 0%, #0d182a 100%);
+      --panel-gradient-hover: linear-gradient(180deg, #182b4a 0%, #112038 100%);
+    }
+
+    :root[data-theme="aurora"] {
+      color-scheme: dark;
+
+      --background: #0c1214;
+      --surface-container-low: #111a1e;
+      --surface-container: #152024;
+      --surface-container-high: #1c2a30;
+
+      --on-surface: #edf3f5;
+      --on-surface-variant: #94a8b0;
+
+      --outline: #38515c;
+      --outline-variant: #213138;
+
+      --primary: #63c7d6;
+      --on-primary: #081214;
+      --primary-container: #163840;
+      --on-primary-container: #c7f0f7;
+      --secondary: #5d7882;
+      --tertiary: #87d69b;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      --data-1: #63c7d6;
+      --data-2: #87d69b;
+      --data-3: #e8b954;
+      --data-4: #f08c70;
+      --data-context: #415861;
+      --positive: #87d69b;
+      --warning: #e8b954;
+      --focus: #63c7d6;
+
+      --panel-gradient: linear-gradient(180deg, #162226 0%, #111a1e 100%);
+      --panel-gradient-hover: linear-gradient(180deg, #1b2a30 0%, #142025 100%);
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+
+      --background: #f3f6fa;
+      --surface-container-low: #ffffff;
+      --surface-container: #ebf0f7;
+      --surface-container-high: #dfe7f2;
+
+      --on-surface: #0f1c2e;
+      --on-surface-variant: #4a5e78;
+
+      --outline: #9cb0c9;
+      --outline-variant: #d0dbe8;
+
+      --primary: #0b57a4;
+      --on-primary: #ffffff;
+      --primary-container: #dcebfa;
+      --on-primary-container: #072f59;
+      --secondary: #5c718c;
+      --tertiary: #147a52;
+      --error: #b8292f;
+      --on-error: #ffffff;
+
+      --data-1: #0b57a4;
+      --data-2: #147a52;
+      --data-3: #a87300;
+      --data-4: #be4b25;
+      --data-context: #8ea2bd;
+      --positive: #147a52;
+      --warning: #a87300;
+      --focus: #0b57a4;
+
+      --panel-gradient: linear-gradient(180deg, #ffffff 0%, #f7f9fc 100%);
+      --panel-gradient-hover: linear-gradient(180deg, #f2f6fc 0%, #e8eff8 100%);
+    }
+
+    :root {
+      /* Fonts */
+      --font-headline: 'IBM Plex Sans', 'Instrument Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'JetBrains Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.5rem;
+      --rounded-lg: 0.75rem;
+      --rounded-full: 9999px;
+
+      /* Style Effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --heading-tracking: -0.02em;
+      --label-tracking: 0.04em;
+      --sage-tint: color-mix(in srgb, var(--tertiary) 14%, transparent);
+      --sage-border: color-mix(in srgb, var(--tertiary) 38%, transparent);
+      --cyan-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+      --cyan-border: color-mix(in srgb, var(--primary) 38%, transparent);
+      --amber-tint: color-mix(in srgb, var(--warning) 15%, transparent);
+      --amber-border: color-mix(in srgb, var(--warning) 38%, transparent);
+      --error-tint: color-mix(in srgb, var(--error) 15%, transparent);
+      --error-border: color-mix(in srgb, var(--error) 38%, transparent);
+      --muted-tint: color-mix(in srgb, var(--secondary) 16%, transparent);
+      --muted-border: color-mix(in srgb, var(--secondary) 36%, transparent);
+      --backdrop-scrim: color-mix(in srgb, var(--background) 82%, transparent);
+      --panel-shadow: 0 24px 56px color-mix(in srgb, var(--background) 85%, transparent);
+
+      /* Type Scale */
+      --display-size: clamp(1.25rem, 1rem + 0.9vw, 1.7rem);
+      --headline-size: clamp(1.05rem, 0.96rem + 0.35vw, 1.2rem);
+      --subhead-size: clamp(0.95rem, 0.9rem + 0.18vw, 1.05rem);
+      --body-size: clamp(0.925rem, 0.88rem + 0.12vw, 0.965rem);
+      --label-size: 0.75rem;
+      --kpi-hero-size: clamp(1.45rem, 1.12rem + 1.3vw, 2.25rem);
+      --kpi-sub-size: clamp(0.925rem, 0.84rem + 0.35vw, 1.125rem);
+
+      /* Spacing Scale */
+      --space-2xs: 0.125rem;
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-sm-md: 0.75rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
     html, body {
-      height: 100vh;
-      width: 100vw;
+      overflow-x: clip;
       margin: 0;
       padding: 0;
-      overflow: hidden;
-      background-color: #020617;
-      color: #f8fafc;
-      font-family: 'Inter', sans-serif;
+      height: 100%;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
     }
-    
-    .glass-card {
-      background: rgba(15, 23, 42, 0.85);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(51, 65, 85, 0.7);
-    }
-    
-    .glass-card-hover {
-      transition: all 0.2s ease-in-out;
-    }
-    .glass-card-hover:hover {
-      border-color: rgba(56, 189, 248, 0.5);
-      transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.15);
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
     }
 
-    /* Кастомний скроллбар для внутрішніх списків */
-    ::-webkit-scrollbar {
-      width: 5px;
-      height: 5px;
+    .dashboard-shell {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      height: 100vh;
+      height: 100dvh;
+      max-height: 100vh;
+      overflow: hidden;
+      padding: var(--space-sm-md) var(--space-md);
+      gap: var(--space-sm-md);
+      max-width: 1920px;
+      margin: 0 auto;
     }
-    ::-webkit-scrollbar-track {
-      background: #090d16;
+
+    /* Institutional Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--hairline-strong);
+      flex-shrink: 0;
     }
-    ::-webkit-scrollbar-thumb {
-      background: #334155;
-      border-radius: 4px;
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm-md);
+      min-width: 0;
     }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #0ea5e9;
+
+    .ministry-emblem {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      border-radius: var(--rounded);
+      background: var(--primary-container);
+      border: 1px solid var(--cyan-border);
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .topbar-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .ministry-org-line {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: var(--warning);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ministry-dept-line {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      color: var(--on-surface-variant);
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 700;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.15;
+      color: var(--on-surface);
+    }
+
+    .topbar-subtitle {
+      margin: 0;
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      letter-spacing: 0.01em;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .theme-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      border: var(--hairline-strong);
+      min-height: 40px;
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 32px;
+      padding: 4px 10px;
+      border: none;
+      border-radius: calc(var(--rounded) - 2px);
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+      white-space: nowrap;
+    }
+
+    .theme-btn:hover {
+      color: var(--on-surface);
+      background: var(--surface-container-high);
+    }
+
+    .theme-btn[aria-pressed="true"] {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      box-shadow: inset 0 0 0 1px var(--cyan-border);
+    }
+
+    .theme-swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: var(--rounded-full);
+      flex-shrink: 0;
+    }
+
+    .clock-well {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm-md);
+      min-height: 40px;
+    }
+
+    .clock-icon {
+      color: var(--primary);
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .clock-date {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .clock-time {
+      font-family: var(--font-label);
+      font-size: var(--body-size);
+      font-weight: 600;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-control {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-sm-md);
+      border-radius: var(--rounded);
+      border: var(--hairline-strong);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-size: var(--label-size);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+      white-space: nowrap;
+    }
+
+    .btn-control:hover {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+    }
+
+    .btn-control:active {
+      background: var(--primary-container);
+    }
+
+    .btn-control[aria-pressed="true"] {
+      background: var(--cyan-tint);
+      border-color: var(--cyan-border);
+      color: var(--primary);
+    }
+
+    .btn-primary-action {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .btn-primary-action:hover {
+      background: var(--on-primary-container);
+      border-color: var(--on-primary-container);
+      color: var(--on-primary);
+    }
+
+    .toggle-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: var(--rounded-full);
+      background: var(--secondary);
+      transition: background-color var(--dur-short) var(--ease-in-out);
+    }
+
+    .btn-control[aria-pressed="true"] .toggle-dot {
+      background: var(--tertiary);
+    }
+
+    .countdown-tag {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface-variant);
+      margin-left: var(--space-2xs);
+    }
+
+    .btn-control[aria-pressed="true"] .countdown-tag {
+      color: var(--on-primary-container);
+    }
+
+    @keyframes spin-once {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .spinning {
+      animation: spin-once var(--dur-long) var(--ease-out);
+    }
+
+    /* Main Two-Section Asymmetric Grid */
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.98fr);
+      gap: var(--space-md);
+      min-height: 0;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .page-grid * { min-width: 0; }
+
+    .main-section {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      min-height: 0;
+      height: 100%;
+    }
+
+    .section-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-left: 3px solid var(--primary);
+      border-radius: var(--rounded);
+      flex-shrink: 0;
+    }
+
+    .section-banner.security-banner {
+      border-left-color: var(--tertiary);
+    }
+
+    .section-heading {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    .section-code {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+    }
+
+    .security-banner .section-code {
+      color: var(--tertiary);
+    }
+
+    .timestamp-readout {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Tonal Panel */
+    .panel {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-sm-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      min-height: 0;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-xs);
+      border-bottom: var(--hairline);
+      flex-shrink: 0;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      color: var(--on-surface);
+      letter-spacing: var(--heading-tracking);
+    }
+
+    .panel-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--surface-container-high);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      color: var(--primary);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      padding: var(--space-xs) var(--space-sm);
+      min-height: 30px;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .link-btn:hover {
+      background: var(--primary-container);
+      border-color: var(--cyan-border);
+    }
+
+    .ops-panels {
+      display: grid;
+      grid-template-rows: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      gap: var(--space-sm);
+      min-height: 0;
+      flex: 1;
+    }
+
+    /* 1.1 SAR 3x2 Grid */
+    .sar-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+      min-height: 0;
+      flex: 1;
+    }
+
+    .kpi-tile {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      text-align: left;
+      cursor: pointer;
+      color: inherit;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+      min-height: 0;
+    }
+
+    .kpi-tile:hover {
+      background: var(--surface-container-high);
+      border-color: var(--outline);
+    }
+
+    .kpi-tile:active {
+      transform: scale(0.99);
+    }
+
+    .kpi-label {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-weight: 500;
+      line-height: 1.25;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .kpi-code {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+      font-weight: 600;
+      margin-right: var(--space-xs);
+    }
+
+    .kpi-figures {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-top: auto;
+    }
+
+    .kpi-primary-block {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2xs);
+    }
+
+    .kpi-hero {
+      font-family: var(--font-headline);
+      font-size: var(--kpi-hero-size);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1;
+      color: var(--on-surface);
+    }
+
+    .kpi-hero.accent-cyan { color: var(--primary); }
+    .kpi-hero.accent-sage { color: var(--tertiary); }
+    .kpi-hero.accent-amber { color: var(--warning); }
+
+    .kpi-period {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    .kpi-ytd-block {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: var(--space-2xs);
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+    }
+
+    .kpi-ytd-val {
+      font-family: var(--font-label);
+      font-size: var(--kpi-sub-size);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+      line-height: 1.1;
+    }
+
+    .kpi-ytd-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    .readiness-bar-track {
+      width: 100%;
+      height: 6px;
+      border-radius: var(--rounded-full);
+      background: var(--surface-container);
+      overflow: hidden;
+      margin-top: var(--space-2xs);
+    }
+
+    .readiness-bar-fill {
+      height: 100%;
+      background: var(--tertiary);
+      border-radius: var(--rounded-full);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    /* 1.2 AMPO Ports & Channels */
+    .ampu-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: var(--space-sm);
+      min-height: 0;
+      flex: 1;
+    }
+
+    .sub-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      min-height: 0;
+    }
+
+    .sub-well-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--on-surface-variant);
+      padding-bottom: var(--space-xs);
+      border-bottom: var(--hairline);
+      flex-shrink: 0;
+    }
+
+    .status-list {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      flex: 1;
+      min-height: 0;
+    }
+
+    .list-row-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      width: 100%;
+      padding: var(--space-2xs) var(--space-sm);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      text-align: left;
+      cursor: pointer;
+      flex: 1;
+      min-height: 0;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .list-row-btn:hover {
+      background: var(--surface-container-high);
+      border-color: var(--outline);
+    }
+
+    .row-main {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      min-width: 0;
+      line-height: 1.22;
+    }
+
+    .row-name {
+      font-weight: 600;
+      font-size: clamp(0.84rem, 0.8rem + 0.14vw, 0.95rem);
+      color: var(--on-surface);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .row-meta {
+      font-family: var(--font-label);
+      font-size: clamp(0.68rem, 0.66rem + 0.08vw, 0.75rem);
+      color: var(--on-surface-variant);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-2xs) var(--space-sm);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .badge-sage {
+      background: var(--sage-tint);
+      color: var(--tertiary);
+      border: 1px solid var(--sage-border);
+    }
+
+    .badge-amber {
+      background: var(--amber-tint);
+      color: var(--warning);
+      border: 1px solid var(--amber-border);
+    }
+
+    .badge-error {
+      background: var(--error-tint);
+      color: var(--error);
+      border: 1px solid var(--error-border);
+    }
+
+    .badge-cyan {
+      background: var(--cyan-tint);
+      color: var(--primary);
+      border: 1px solid var(--cyan-border);
+    }
+
+    .badge-muted {
+      background: var(--muted-tint);
+      color: var(--on-surface-variant);
+      border: 1px solid var(--muted-border);
+    }
+
+    /* PortSecurity Right Column */
+    .security-stack {
+      display: grid;
+      grid-template-rows: minmax(0, 1.08fr) minmax(0, 0.96fr) minmax(0, 0.88fr) minmax(0, 0.98fr);
+      gap: var(--space-sm);
+      min-height: 0;
+      flex: 1;
+    }
+
+    .sec-panel {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xs) var(--space-sm-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      min-height: 0;
+    }
+
+    .sec-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      flex-shrink: 0;
+    }
+
+    .sec-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      color: var(--on-surface);
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .sec-total-pill {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--cyan-tint);
+      border: 1px solid var(--cyan-border);
+      padding: var(--space-2xs) var(--space-sm);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .sec-total-pill:hover {
+      background: var(--primary-container);
+    }
+
+    .cards-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+      flex: 1;
+      min-height: 0;
+    }
+
+    .cards-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+      flex: 1;
+      min-height: 0;
+    }
+
+    .sec-stat-btn {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-2xs);
+      cursor: pointer;
+      color: inherit;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+      min-height: 0;
+    }
+
+    .sec-stat-btn:hover {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+    }
+
+    .sec-stat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: var(--space-xs);
+    }
+
+    .sec-stat-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+    }
+
+    .sec-stat-arrow {
+      width: 14px;
+      height: 14px;
+      color: var(--secondary);
+      flex-shrink: 0;
+      transition: color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+
+    .sec-stat-btn:hover .sec-stat-arrow {
+      color: var(--primary);
+      transform: translateX(2px);
+    }
+
+    .sec-stat-num {
+      font-family: var(--font-headline);
+      font-size: var(--kpi-hero-size);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.05;
+      letter-spacing: var(--heading-tracking);
+    }
+
+    .num-sage { color: var(--tertiary); }
+    .num-amber { color: var(--warning); }
+    .num-muted { color: var(--on-surface-variant); }
+    .num-cyan { color: var(--primary); }
+    .num-error { color: var(--error); }
+
+    .sec-stat-hint {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    .ratio-bar {
+      display: flex;
+      width: 100%;
+      height: 6px;
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+      background: var(--surface-container);
+      gap: var(--space-2xs);
+      flex-shrink: 0;
+    }
+
+    .ratio-seg-sage { background: var(--tertiary); }
+    .ratio-seg-amber { background: var(--warning); }
+    .ratio-seg-muted { background: var(--secondary); }
+    .ratio-seg-cyan { background: var(--primary); }
+
+    /* Modal System */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--backdrop-scrim);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-lg);
+      z-index: 1000;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      background: var(--surface-container-low);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--panel-shadow);
+      width: 100%;
+      max-width: 880px;
+      max-height: 84vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: modal-in var(--dur-short) var(--ease-out);
+    }
+
+    @keyframes modal-in {
+      from { opacity: 0; transform: translateY(8px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding: var(--space-md) var(--space-lg);
+      border-bottom: var(--hairline);
+      background: var(--surface-container);
+    }
+
+    .modal-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+
+    .modal-subtitle {
+      margin: var(--space-2xs) 0 0;
+      font-size: var(--label-size);
+      font-family: var(--font-label);
+      color: var(--on-surface-variant);
+    }
+
+    .modal-close {
+      min-width: 44px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+      flex-shrink: 0;
+    }
+
+    .modal-close:hover {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+    }
+
+    .modal-toolbar {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding: var(--space-sm-md) var(--space-lg);
+      border-bottom: var(--hairline);
+      background: var(--surface-container-low);
+      flex-wrap: wrap;
+    }
+
+    .modal-tabs {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm-md);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--background);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .tab-btn:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    .tab-btn.active {
+      background: var(--cyan-tint);
+      border-color: var(--cyan-border);
+      color: var(--primary);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2xs);
+      min-width: 220px;
+      flex: 1;
+      max-width: 320px;
+    }
+
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+
+    .field-input {
+      min-height: 38px;
+      padding: var(--space-xs) var(--space-sm-md);
+      border-radius: var(--rounded);
+      border: var(--hairline-strong);
+      background: var(--background);
+      color: var(--on-surface);
+      font-size: var(--body-size);
+    }
+
+    .modal-body {
+      padding: var(--space-md) var(--space-lg);
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--body-size);
+    }
+
+    .data-table th {
+      text-align: left;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--on-surface-variant);
+      padding: var(--space-sm) var(--space-sm-md);
+      border-bottom: var(--hairline-strong);
+      position: sticky;
+      top: 0;
+      background: var(--surface-container-low);
+      z-index: 1;
+    }
+
+    .data-table td {
+      padding: var(--space-sm) var(--space-sm-md);
+      border-bottom: var(--hairline);
+      color: var(--on-surface);
+      vertical-align: middle;
+    }
+
+    .data-table tr:hover td {
+      background: var(--surface-container);
+    }
+
+    .data-table td.num-cell, .data-table th.num-cell {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding: var(--space-sm-md) var(--space-lg);
+      border-top: var(--hairline);
+      background: var(--surface-container);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .detail-card {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .empty-state {
+      padding: var(--space-xl);
+      text-align: center;
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    @media (max-width: 1220px) {
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .topbar-controls {
+        width: 100%;
+        justify-content: flex-start;
+      }
+    }
+
+    @media (max-width: 980px) {
+      .dashboard-shell {
+        height: auto;
+        max-height: none;
+        overflow-y: auto;
+      }
+      .page-grid {
+        grid-template-columns: 1fr;
+        height: auto;
+        overflow: visible;
+      }
+      .ops-panels, .security-stack {
+        grid-template-rows: auto;
+      }
+      .sar-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: auto;
+      }
+      .ampu-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .dashboard-shell {
+        padding: var(--space-sm);
+      }
+      .ministry-org-line, .ministry-dept-line {
+        white-space: normal;
+      }
+      .btn-control, .clock-well, .theme-switcher {
+        min-height: 44px;
+      }
+      .sar-grid, .cards-3, .cards-2 {
+        grid-template-columns: 1fr;
+      }
+      .modal-backdrop {
+        padding: var(--space-sm);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
     }
   </style>
 </head>
-
-<body class="flex flex-col h-screen w-screen p-2.5 gap-2 select-none">
-
-  <!-- ==================== ШАПКА ДАШБОРДУ ==================== -->
-  <header class="glass-card rounded-xl px-4 py-2 flex items-center justify-between shrink-0 shadow-lg border-b border-slate-800">
-    <div class="flex items-center gap-3">
-      <div class="p-2 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-lg text-white shadow-md">
-        <i data-lucide="anchor" class="w-5 h-5"></i>
-      </div>
-      <div>
-        <h1 class="text-sm md:text-base font-black uppercase tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-sky-300 to-blue-400">
-          Оперативний ситуаційний дашборд морської інфраструктури
-        </h1>
-        <p class="text-[10px] text-slate-400 flex items-center gap-2">
-          <span>Синхронізація з БД: <strong id="global-sync-time" class="text-slate-200">Оновлення...</strong></span>
-          <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span id="data-status-badge" class="text-emerald-400 font-semibold">🟢 Онлайн БД</span>
-        </p>
-      </div>
-    </div>
-
-    <!-- Панель керування -->
-    <div class="flex items-center gap-2">
-      <!-- Таймер до наступного оновлення -->
-      <div class="hidden sm:flex items-center gap-1.5 bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-lg text-[11px] text-slate-300">
-        <i data-lucide="timer" class="w-3.5 h-3.5 text-cyan-400"></i>
-        <span>Авто: <strong id="timer-countdown" class="text-cyan-400">30</strong>с</span>
+<body>
+  <div class="dashboard-shell">
+    <!-- Top Operational & Institutional Header -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="ministry-emblem" aria-hidden="true">
+          <i data-lucide="landmark" style="width:20px;height:20px;"></i>
+        </div>
+        <div class="topbar-title-group">
+          <div class="ministry-org-line" id="ministry-name">Міністерство з відновлення, інфраструктури та транспорту України</div>
+          <div class="ministry-dept-line" id="department-name">Департамент морського та внутрішнього водного транспорту</div>
+          <h1 class="topbar-title">Моніторинг морської інфраструктури України</h1>
+          <p class="topbar-subtitle">Оперативна звітність КП «МПРС», ДП «АМПУ» та контур охорони PortSecurity (ISPS)</p>
+        </div>
       </div>
 
-      <!-- Кнопка ручного оновлення -->
-      <button onclick="manualRefresh()" id="btn-refresh" class="px-3 py-1.5 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-md transition-all active:scale-95">
-        <i data-lucide="refresh-cw" class="w-3.5 h-3.5 transition-transform duration-500" id="refresh-icon"></i>
-        <span>Оновити</span>
-      </button>
-
-      <!-- Експорт звіту -->
-      <button onclick="openExportModal()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all">
-        <i data-lucide="download" class="w-3.5 h-3.5 text-slate-300"></i>
-        <span class="hidden md:inline">Експорт</span>
-      </button>
-
-      <!-- Повний екран -->
-      <button onclick="toggleFullscreen()" class="p-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 rounded-lg transition-all" title="Повний екран (F11)">
-        <i data-lucide="maximize-2" class="w-4 h-4"></i>
-      </button>
-    </div>
-  </header>
-
-  <!-- ==================== ОСНОВНА СІТКА (100VH) ==================== -->
-  <main class="flex-1 grid grid-rows-12 gap-2 overflow-hidden">
-
-    <!-- ВЕРХНЯ ЧАСТИНА: 1. Ops-Reporting (7 із 12 рядків) -->
-    <div class="row-span-7 grid grid-cols-12 gap-2 overflow-hidden">
-      
-      <!-- 1.1 КП "МПРС" -->
-      <section class="col-span-12 lg:col-span-6 glass-card rounded-xl p-3 flex flex-col justify-between overflow-hidden relative border-l-4 border-l-cyan-500">
-        <div class="flex items-center justify-between border-b border-slate-800/80 pb-2 mb-1 shrink-0">
-          <div class="flex items-center gap-2">
-            <i data-lucide="life-buoy" class="w-4 h-4 text-cyan-400"></i>
-            <h2 class="text-xs md:text-sm font-bold text-slate-100 uppercase tracking-wide">
-              1.1 КП «МПРС» — Оперативна звітність
-            </h2>
-          </div>
-          <div class="text-[10px] text-slate-400 bg-slate-900/80 px-2 py-0.5 rounded border border-slate-800">
-            Станом на: <strong id="mprs-timestamp" class="text-cyan-300">--.--.---- --:--</strong>
-          </div>
+      <div class="topbar-controls">
+        <div class="theme-switcher" role="group" aria-label="Вибір колірної теми інтерфейсу">
+          <button type="button" class="theme-btn" data-theme-choice="ministry" aria-pressed="true" onclick="setTheme('ministry')">
+            <span class="theme-swatch" style="background:#4da3ff;box-shadow:0 0 0 1px #e5b84b;"></span>
+            <span>Міністерська</span>
+          </button>
+          <button type="button" class="theme-btn" data-theme-choice="aurora" aria-pressed="false" onclick="setTheme('aurora')">
+            <span class="theme-swatch" style="background:#63c7d6;"></span>
+            <span>Аврора</span>
+          </button>
+          <button type="button" class="theme-btn" data-theme-choice="light" aria-pressed="false" onclick="setTheme('light')">
+            <span class="theme-swatch" style="background:#0b57a4;"></span>
+            <span>Світла</span>
+          </button>
         </div>
 
-        <!-- 6 Метрик КП МПРС -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 my-auto">
-          
-          <!-- 1.1.1 Сигнали лиха -->
-          <div class="glass-card bg-slate-950/60 p-2 rounded-lg border border-slate-800 flex flex-col justify-between">
-            <div class="text-[10px] font-semibold text-slate-400 flex items-center justify-between">
-              <span>1.1.1 Сигнали лиха</span>
-              <i data-lucide="alert-triangle" class="w-3 h-3 text-amber-400"></i>
-            </div>
-            <div class="mt-1 flex items-baseline justify-between">
-              <div>
-                <span class="text-[9px] text-amber-400 block font-medium">доба</span>
-                <span id="mprs-distress-24h" class="text-lg font-black text-amber-400">0</span>
-              </div>
-              <div class="text-right">
-                <span class="text-[9px] text-slate-400 block font-medium">з початку року</span>
-                <span id="mprs-distress-ytd" class="text-sm font-bold text-slate-200">0</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- 1.1.2 ПР Операцій -->
-          <div class="glass-card bg-slate-950/60 p-2 rounded-lg border border-slate-800 flex flex-col justify-between">
-            <div class="text-[10px] font-semibold text-slate-400 flex items-center justify-between">
-              <span>1.1.2 ПР операції</span>
-              <i data-lucide="shield-alert" class="w-3 h-3 text-cyan-400"></i>
-            </div>
-            <div class="mt-1 flex items-baseline justify-between">
-              <div>
-                <span class="text-[9px] text-cyan-400 block font-medium">доба</span>
-                <span id="mprs-sar-24h" class="text-lg font-black text-cyan-400">0</span>
-              </div>
-              <div class="text-right">
-                <span class="text-[9px] text-slate-400 block font-medium">з початку року</span>
-                <span id="mprs-sar-ytd" class="text-sm font-bold text-slate-200">0</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- 1.1.3 Врятовано осіб -->
-          <div class="glass-card bg-slate-950/60 p-2 rounded-lg border border-slate-800 flex flex-col justify-between">
-            <div class="text-[10px] font-semibold text-slate-400 flex items-center justify-between">
-              <span>1.1.3 Врятовано осіб</span>
-              <i data-lucide="user-check" class="w-3 h-3 text-emerald-400"></i>
-            </div>
-            <div class="mt-1 flex items-baseline justify-between">
-              <div>
-                <span class="text-[9px] text-emerald-400 block font-medium">доба</span>
-                <span id="mprs-rescued-24h" class="text-lg font-black text-emerald-400">0</span>
-              </div>
-              <div class="text-right">
-                <span class="text-[9px] text-slate-400 block font-medium">з початку року</span>
-                <span id="mprs-rescued-ytd" class="text-sm font-bold text-slate-200">0</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- 1.1.4 ПР Забезпечення & Ескорт -->
-          <div class="glass-card bg-slate-950/60 p-2 rounded-lg border border-slate-800 flex flex-col justify-between">
-            <div class="text-[10px] font-semibold text-slate-400 flex items-center justify-between">
-              <span>1.1.4 Ескорт / Перехід</span>
-              <i data-lucide="navigation" class="w-3 h-3 text-indigo-400"></i>
-            </div>
-            <div class="mt-1 flex items-baseline justify-between">
-              <div>
-                <span class="text-[9px] text-indigo-400 block font-medium">доба</span>
-                <span id="mprs-escort-24h" class="text-lg font-black text-indigo-400">0</span>
-              </div>
-              <div class="text-right">
-                <span class="text-[9px] text-slate-400 block font-medium">з початку року</span>
-                <span id="mprs-escort-ytd" class="text-sm font-bold text-slate-200">0</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- 1.1.5 Повідомлення Safety -->
-          <div class="glass-card bg-slate-950/60 p-2 rounded-lg border border-slate-800 flex flex-col justify-between">
-            <div class="text-[10px] font-semibold text-slate-400 flex items-center justify-between">
-              <span>1.1.5 Виклики «Safety»</span>
-              <i data-lucide="radio" class="w-3 h-3 text-sky-400"></i>
-            </div>
-            <div class="mt-1 flex items-baseline justify-between">
-              <div>
-                <span class="text-[9px] text-sky-400 block font-medium">доба</span>
-                <span id="mprs-safety-24h" class="text-lg font-black text-sky-400">0</span>
-              </div>
-              <div class="text-right">
-                <span class="text-[9px] text-slate-400 block font-medium">з початку року</span>
-                <span id="mprs-safety-ytd" class="text-sm font-bold text-slate-200">0</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- 1.1.6 ПР Одиниці у готовності -->
-          <div class="glass-card bg-emerald-950/20 p-2 rounded-lg border border-emerald-800/60 flex flex-col justify-between">
-            <div class="text-[10px] font-semibold text-emerald-300 flex items-center justify-between">
-              <span>1.1.6 Постійна готовність</span>
-              <i data-lucide="ship" class="w-3 h-3 text-emerald-400"></i>
-            </div>
-            <div class="mt-1 flex items-baseline justify-between">
-              <div>
-                <span class="text-[9px] text-emerald-400 block font-medium">на чергуванні</span>
-                <span id="mprs-ready-duty" class="text-lg font-black text-emerald-400">0</span>
-              </div>
-              <div class="text-right">
-                <span class="text-[9px] text-slate-400 block font-medium">всього одиниць</span>
-                <span id="mprs-ready-total" class="text-sm font-bold text-slate-200">0</span>
-              </div>
-            </div>
-          </div>
-
-        </div>
-      </section>
-
-      <!-- 1.2 ДП "АМПУ" -->
-      <section class="col-span-12 lg:col-span-6 glass-card rounded-xl p-3 flex flex-col justify-between overflow-hidden relative border-l-4 border-l-blue-500">
-        <div class="flex items-center justify-between border-b border-slate-800/80 pb-2 mb-1 shrink-0">
-          <div class="flex items-center gap-2">
-            <i data-lucide="building-2" class="w-4 h-4 text-blue-400"></i>
-            <h2 class="text-xs md:text-sm font-bold text-slate-100 uppercase tracking-wide">
-              1.2 ДП «АМПУ» — Стан портів та судохідних каналів
-            </h2>
-          </div>
-          <div class="text-[10px] text-slate-400 bg-slate-900/80 px-2 py-0.5 rounded border border-slate-800">
-            Станом на: <strong id="ampu-timestamp" class="text-blue-300">--.--.---- --:--</strong>
-          </div>
+        <div class="clock-well" aria-label="Поточний час та дата">
+          <i data-lucide="clock" class="clock-icon" aria-hidden="true"></i>
+          <span class="clock-date" id="header-date">09.12.2026</span>
+          <span class="clock-time" id="header-time">00:00:00</span>
         </div>
 
-        <div class="grid grid-cols-12 gap-2 my-auto overflow-hidden">
-          
-          <!-- Порти що працюють (6/12) -->
-          <div class="col-span-6 glass-card bg-slate-950/60 p-2.5 rounded-lg border border-slate-800 flex flex-col justify-between overflow-hidden">
-            <div class="text-[11px] font-bold text-slate-200 mb-1.5 flex items-center justify-between border-b border-slate-800/60 pb-1">
-              <span>Працюючі порти зі звіту:</span>
-              <span class="text-[10px] text-cyan-400 bg-cyan-950/50 px-1.5 py-0.5 rounded" id="ampu-ports-count">0 портів</span>
-            </div>
-            <div id="ampu-ports-list" class="space-y-1.5 overflow-y-auto max-h-[145px] pr-1">
-              <!-- Динамічний список портів -->
-            </div>
-          </div>
+        <button type="button" class="btn-control" id="autorefresh-toggle" aria-pressed="true" onclick="toggleAutoRefresh()">
+          <span class="toggle-dot" aria-hidden="true"></span>
+          <span>Автооновлення: <strong id="autorefresh-state-text">УВІМК</strong></span>
+          <span class="countdown-tag" id="autorefresh-countdown">(30 с)</span>
+        </button>
 
-          <!-- Стан Каналів (6/12) -->
-          <div class="col-span-6 glass-card bg-slate-950/60 p-2.5 rounded-lg border border-slate-800 flex flex-col justify-between overflow-hidden">
-            <div class="text-[11px] font-bold text-slate-200 mb-1.5 border-b border-slate-800/60 pb-1">
-              Стан судноплавних каналів:
-            </div>
-            <div class="space-y-1 text-[11px] overflow-y-auto max-h-[145px] pr-1">
-              <div class="p-1 rounded bg-slate-900/80 border border-slate-800 flex flex-col">
-                <span class="text-[9px] text-slate-400 font-medium">Канал Суліна</span>
-                <span id="channel-sulina" class="font-bold text-emerald-400 text-[10px]">--</span>
-              </div>
-              <div class="p-1 rounded bg-slate-900/80 border border-slate-800 flex flex-col">
-                <span class="text-[9px] text-slate-400 font-medium">МПК гирло «Бистре»</span>
-                <span id="channel-bystre" class="font-bold text-cyan-400 text-[10px]">--</span>
-              </div>
-              <div class="p-1 rounded bg-slate-900/80 border border-slate-800 flex flex-col">
-                <span class="text-[9px] text-slate-400 font-medium">Бузько-Дніпровсько-Лиманський</span>
-                <span id="channel-bdl" class="font-bold text-amber-400 text-[10px]">--</span>
-              </div>
-              <div class="p-1 rounded bg-slate-900/80 border border-slate-800 flex flex-col">
-                <span class="text-[9px] text-slate-400 font-medium">Херсонський морський канал</span>
-                <span id="channel-kherson" class="font-bold text-rose-400 text-[10px]">--</span>
-              </div>
-              <div class="p-1 rounded bg-slate-900/80 border border-slate-800 flex flex-col">
-                <span class="text-[9px] text-slate-400 font-medium">Український морський коридор</span>
-                <span id="channel-corridor" class="font-bold text-emerald-400 text-[10px]">--</span>
-              </div>
-            </div>
-          </div>
+        <button type="button" class="btn-control btn-primary-action" id="manual-refresh-btn" onclick="manualRefresh()">
+          <i data-lucide="refresh-cw" id="refresh-icon" style="width:15px;height:15px;" aria-hidden="true"></i>
+          <span>Оновити дані</span>
+        </button>
+      </div>
+    </header>
 
-        </div>
-      </section>
-
-    </div>
-
-    <!-- НИЖНЯ ЧАСТИНА: 2. PortSecurity (5 із 12 рядків) -->
-    <section class="row-span-5 glass-card rounded-xl p-3 flex flex-col justify-between overflow-hidden relative border-l-4 border-l-indigo-500">
-      <div class="flex items-center justify-between border-b border-slate-800/80 pb-2 mb-1 shrink-0">
-        <div class="flex items-center gap-2">
-          <i data-lucide="shield-check" class="w-4 h-4 text-indigo-400"></i>
-          <h2 class="text-xs md:text-sm font-bold text-slate-100 uppercase tracking-wide">
-            2. PortSecurity — Охорона портів, засоби та Реєстр конвенційних суден
+    <!-- Two Main Visual Sections -->
+    <main class="page-grid">
+      <!-- SECTION 1: Ops-Reporting -->
+      <section class="main-section" aria-labelledby="ops-section-heading">
+        <div class="section-banner">
+          <h2 class="section-heading" id="ops-section-heading">
+            <span class="section-code">1. Ops-Reporting</span>
+            <span>Оперативна звітність та зведення</span>
           </h2>
-        </div>
-        <div class="flex items-center gap-3 text-[10px] text-slate-400">
-          <span>Поточна дата: <strong id="sec-current-date" class="text-slate-200">--.--.----</strong></span>
-          <span>Останнє оновлення: <strong id="sec-updated-at" class="text-indigo-300">--:--</strong></span>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 my-auto">
-        
-        <!-- 2.1 Порти -->
-        <div class="glass-card bg-slate-950/70 p-2.5 rounded-lg border border-slate-800 flex flex-col justify-between">
-          <div class="flex items-center justify-between border-b border-slate-800 pb-1 mb-1">
-            <span class="text-[11px] font-bold text-slate-200">2.1 Порти України</span>
-            <span class="text-xs font-black text-indigo-400 bg-indigo-950/60 px-1.5 py-0.5 rounded border border-indigo-800">
-              Всього: <span id="sec-ports-total">18</span>
-            </span>
-          </div>
-          <div class="space-y-1.5 my-1">
-            <button onclick="openPortsModal('open')" class="w-full text-left p-1.5 rounded bg-slate-900/90 hover:bg-slate-800 border border-slate-800 flex items-center justify-between group transition-all">
-              <span class="text-[10px] font-semibold text-emerald-400 flex items-center gap-1">
-                <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Відкритих:
-              </span>
-              <span id="sec-ports-open" class="text-xs font-black text-emerald-400 group-hover:scale-110 transition-transform">6 🔍</span>
-            </button>
-            <button onclick="openPortsModal('closed')" class="w-full text-left p-1.5 rounded bg-slate-900/90 hover:bg-slate-800 border border-slate-800 flex items-center justify-between group transition-all">
-              <span class="text-[10px] font-semibold text-rose-400 flex items-center gap-1">
-                <span class="w-2 h-2 rounded-full bg-rose-500"></span> Закритих:
-              </span>
-              <span id="sec-ports-closed" class="text-xs font-black text-rose-400 group-hover:scale-110 transition-transform">5 🔍</span>
-            </button>
-            <button onclick="openPortsModal('inactive')" class="w-full text-left p-1.5 rounded bg-slate-900/90 hover:bg-slate-800 border border-slate-800 flex items-center justify-between group transition-all">
-              <span class="text-[10px] font-semibold text-slate-400 flex items-center gap-1">
-                <span class="w-2 h-2 rounded-full bg-slate-500"></span> Недіючих:
-              </span>
-              <span id="sec-ports-inactive" class="text-xs font-black text-slate-300 group-hover:scale-110 transition-transform">7 🔍</span>
-            </button>
-          </div>
+          <span class="timestamp-readout" id="ops-sync-label">Синхронізація: 09.12.2026</span>
         </div>
 
-        <!-- 2.2 Портові засоби -->
-        <div class="glass-card bg-slate-950/70 p-2.5 rounded-lg border border-slate-800 flex flex-col justify-between">
-          <div class="flex items-center justify-between border-b border-slate-800 pb-1 mb-1">
-            <span class="text-[11px] font-bold text-slate-200">2.2 Портові засоби</span>
-            <span class="text-xs font-black text-sky-400 bg-sky-950/60 px-1.5 py-0.5 rounded border border-sky-800">
-              Всього: <span id="sec-fac-total">142</span>
-            </span>
-          </div>
-          <div class="space-y-1.5 my-1">
-            <button onclick="openFacilitiesModal('open')" class="w-full text-left p-1.5 rounded bg-slate-900/90 hover:bg-slate-800 border border-slate-800 flex items-center justify-between group transition-all">
-              <span class="text-[10px] font-semibold text-emerald-400 flex items-center gap-1">
-                <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Відкритих засобів:
-              </span>
-              <span id="sec-fac-open" class="text-xs font-black text-emerald-400 group-hover:scale-110 transition-transform">48 🔍</span>
-            </button>
-            <button onclick="openFacilitiesModal('inactive')" class="w-full text-left p-1.5 rounded bg-slate-900/90 hover:bg-slate-800 border border-slate-800 flex items-center justify-between group transition-all">
-              <span class="text-[10px] font-semibold text-slate-400 flex items-center gap-1">
-                <span class="w-2 h-2 rounded-full bg-slate-500"></span> Недіючих засобів:
-              </span>
-              <span id="sec-fac-inactive" class="text-xs font-black text-slate-300 group-hover:scale-110 transition-transform">94 🔍</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- 2.3 Акти & Плани охорони -->
-        <div class="glass-card bg-slate-950/70 p-2.5 rounded-lg border border-slate-800 flex flex-col justify-between">
-          <div class="flex items-center justify-between border-b border-slate-800 pb-1 mb-1">
-            <span class="text-[11px] font-bold text-slate-200">2.3 Акти та Плани охорони</span>
-            <i data-lucide="file-check-2" class="w-3.5 h-3.5 text-cyan-400"></i>
-          </div>
-          <div class="space-y-1.5 my-1 text-[10px]">
-            <div class="p-1.5 rounded bg-slate-900/90 border border-slate-800 flex items-center justify-between">
-              <span class="text-slate-300">Акти про відповідність:</span>
-              <span id="sec-acts-count" class="text-xs font-black text-cyan-400">42</span>
-            </div>
-            <div class="p-1.5 rounded bg-slate-900/90 border border-slate-800 flex items-center justify-between">
-              <span class="text-emerald-300">Діючі плани охорони:</span>
-              <span id="sec-plans-active" class="text-xs font-black text-emerald-400">48</span>
-            </div>
-            <div class="p-1.5 rounded bg-slate-900/90 border border-slate-800 flex items-center justify-between">
-              <span class="text-slate-400">Недіючі плани охорони:</span>
-              <span id="sec-plans-inactive" class="text-xs font-black text-slate-400">94</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- 2.4 Реєстр суден -->
-        <div class="glass-card bg-gradient-to-br from-blue-950/40 to-slate-950 p-2.5 rounded-lg border border-blue-900/60 flex flex-col justify-between">
-          <div class="flex items-center justify-between border-b border-blue-900/60 pb-1 mb-1">
-            <span class="text-[11px] font-bold text-blue-200">2.4 Реєстр конвенційних суден</span>
-            <i data-lucide="award" class="w-3.5 h-3.5 text-blue-400"></i>
-          </div>
-          <div class="space-y-2 my-1">
-            <div class="p-2 rounded bg-slate-900/90 border border-blue-900/40 flex items-center justify-between">
-              <div>
-                <span class="text-[9px] text-slate-400 block font-medium">Судна під прапором України</span>
-                <span id="sec-ships-ua" class="text-base font-black text-blue-400">115</span>
+        <div class="ops-panels">
+          <!-- 1.1 КП 'МПРС' -->
+          <article class="panel" aria-labelledby="mprs-heading">
+            <div class="panel-header">
+              <h3 class="panel-title" id="mprs-heading">1.1 КП «МПРС» — Морська пошуково-рятувальна служба</h3>
+              <div class="panel-actions">
+                <span class="timestamp-readout" id="mprs-timestamp">09.12.2026 · 00:00:00</span>
+                <button type="button" class="link-btn" onclick="openSarDetailsModal()">
+                  <span>Звіт чергувань</span>
+                  <i data-lucide="chevron-right" style="width:14px;height:14px;" aria-hidden="true"></i>
+                </button>
               </div>
-              <i data-lucide="flag" class="w-4 h-4 text-blue-400/80"></i>
             </div>
-            <div class="p-2 rounded bg-slate-900/90 border border-blue-900/40 flex items-center justify-between">
-              <div>
-                <span class="text-[9px] text-slate-400 block font-medium">Міжнародні свідоцтва про охорону</span>
-                <span id="sec-certs-count" class="text-base font-black text-cyan-400">98</span>
+
+            <div class="sar-grid">
+              <button type="button" class="kpi-tile" onclick="openSarKpiModal('distress')">
+                <div class="kpi-label"><span class="kpi-code">1.1.1</span>Сигнали лиха (отримано та опрацьовано)</div>
+                <div class="kpi-figures">
+                  <div class="kpi-primary-block">
+                    <span class="kpi-hero accent-cyan" id="sar-distress-24h">3</span>
+                    <span class="kpi-period">за 24 год</span>
+                  </div>
+                  <div class="kpi-ytd-block">
+                    <span class="kpi-ytd-val" id="sar-distress-ytd">148</span>
+                    <span class="kpi-ytd-label">з поч. року</span>
+                  </div>
+                </div>
+              </button>
+
+              <button type="button" class="kpi-tile" onclick="openSarKpiModal('operations')">
+                <div class="kpi-label"><span class="kpi-code">1.1.2</span>Пошуково-рятувальні операції</div>
+                <div class="kpi-figures">
+                  <div class="kpi-primary-block">
+                    <span class="kpi-hero accent-cyan" id="sar-ops-24h">2</span>
+                    <span class="kpi-period">за 24 год</span>
+                  </div>
+                  <div class="kpi-ytd-block">
+                    <span class="kpi-ytd-val" id="sar-ops-ytd">94</span>
+                    <span class="kpi-ytd-label">з поч. року</span>
+                  </div>
+                </div>
+              </button>
+
+              <button type="button" class="kpi-tile" onclick="openSarKpiModal('rescued')">
+                <div class="kpi-label"><span class="kpi-code">1.1.3</span>Врятовано / надано допомогу особам</div>
+                <div class="kpi-figures">
+                  <div class="kpi-primary-block">
+                    <span class="kpi-hero accent-sage" id="sar-rescued-24h">7</span>
+                    <span class="kpi-period">за 24 год</span>
+                  </div>
+                  <div class="kpi-ytd-block">
+                    <span class="kpi-ytd-val" id="sar-rescued-ytd">412</span>
+                    <span class="kpi-ytd-label">з поч. року</span>
+                  </div>
+                </div>
+              </button>
+
+              <button type="button" class="kpi-tile" onclick="openSarKpiModal('escort')">
+                <div class="kpi-label"><span class="kpi-code">1.1.4</span>Супровід суден рятувальними засобами</div>
+                <div class="kpi-figures">
+                  <div class="kpi-primary-block">
+                    <span class="kpi-hero" id="sar-escort-24h">4</span>
+                    <span class="kpi-period">за 24 год</span>
+                  </div>
+                  <div class="kpi-ytd-block">
+                    <span class="kpi-ytd-val" id="sar-escort-ytd">267</span>
+                    <span class="kpi-ytd-label">з поч. року</span>
+                  </div>
+                </div>
+              </button>
+
+              <button type="button" class="kpi-tile" onclick="openSarKpiModal('safety')">
+                <div class="kpi-label"><span class="kpi-code">1.1.5</span>Повідомлення категорії «Безпека» (Safety)</div>
+                <div class="kpi-figures">
+                  <div class="kpi-primary-block">
+                    <span class="kpi-hero accent-amber" id="sar-safety-24h">19</span>
+                    <span class="kpi-period">за 24 год</span>
+                  </div>
+                  <div class="kpi-ytd-block">
+                    <span class="kpi-ytd-val" id="sar-safety-ytd">1 845</span>
+                    <span class="kpi-ytd-label">з поч. року</span>
+                  </div>
+                </div>
+              </button>
+
+              <button type="button" class="kpi-tile" onclick="openSarDetailsModal()">
+                <div class="kpi-label"><span class="kpi-code">1.1.6</span>Одиниці КП «МПРС» у постійній готовності</div>
+                <div class="kpi-figures">
+                  <div class="kpi-primary-block">
+                    <span class="kpi-hero accent-sage" id="sar-units-ratio">14 / 18</span>
+                    <span class="kpi-period">на чергуванні / усього</span>
+                  </div>
+                  <div class="kpi-ytd-block">
+                    <span class="kpi-ytd-val" id="sar-units-pct">78%</span>
+                    <span class="kpi-ytd-label">готовність</span>
+                  </div>
+                </div>
+                <div class="readiness-bar-track" aria-hidden="true">
+                  <div class="readiness-bar-fill" id="sar-units-bar" style="width: 77.8%;"></div>
+                </div>
+              </button>
+            </div>
+          </article>
+
+          <!-- 1.2 ДП 'АМПУ' -->
+          <article class="panel" aria-labelledby="ampu-heading">
+            <div class="panel-header">
+              <h3 class="panel-title" id="ampu-heading">1.2 ДП «АМПУ» — Діючі порти та судноплавні канали</h3>
+              <span class="timestamp-readout" id="ampu-timestamp">09.12.2026 · 00:00:00</span>
+            </div>
+
+            <div class="ampu-grid">
+              <div class="sub-well">
+                <div class="sub-well-header">
+                  <span>Діючі порти (6)</span>
+                  <span>Формат роботи / Статус</span>
+                </div>
+                <div class="status-list" id="operating-ports-list"></div>
               </div>
-              <i data-lucide="shield" class="w-4 h-4 text-cyan-400/80"></i>
+
+              <div class="sub-well">
+                <div class="sub-well-header">
+                  <span>Стан каналів та коридору (5)</span>
+                  <span>Режим судноплавства</span>
+                </div>
+                <div class="status-list" id="channels-list"></div>
+              </div>
             </div>
-          </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- SECTION 2: PortSecurity -->
+      <section class="main-section" aria-labelledby="sec-section-heading">
+        <div class="section-banner security-banner">
+          <h2 class="section-heading" id="sec-section-heading">
+            <span class="section-code">2. PortSecurity</span>
+            <span>Охорона портів та реєстр суден</span>
+          </h2>
+          <span class="timestamp-readout" id="security-timestamp">09.12.2026 · 00:00:00</span>
         </div>
 
-      </div>
-    </section>
+        <div class="security-stack">
+          <article class="sec-panel" aria-labelledby="sec-ports-heading">
+            <div class="sec-header">
+              <h3 class="sec-title" id="sec-ports-heading">2.1 Зведення по портах</h3>
+              <button type="button" class="sec-total-pill" onclick="openPortsModal('all')">
+                Усього: <span id="sec-ports-total">18</span> · Список
+              </button>
+            </div>
+            <div class="cards-3">
+              <button type="button" class="sec-stat-btn" onclick="openPortsModal('open')">
+                <div class="sec-stat-top">
+                  <span class="sec-stat-label">Відкриті</span>
+                  <i data-lucide="chevron-right" class="sec-stat-arrow" aria-hidden="true"></i>
+                </div>
+                <span class="sec-stat-num num-sage" id="sec-ports-open">6</span>
+                <span class="sec-stat-hint">Діючий режим · Перегляд</span>
+              </button>
 
-  </main>
+              <button type="button" class="sec-stat-btn" onclick="openPortsModal('closed')">
+                <div class="sec-stat-top">
+                  <span class="sec-stat-label">Закриті</span>
+                  <i data-lucide="chevron-right" class="sec-stat-arrow" aria-hidden="true"></i>
+                </div>
+                <span class="sec-stat-num num-amber" id="sec-ports-closed">7</span>
+                <span class="sec-stat-hint">Тимчасово закриті · Список</span>
+              </button>
 
-  <!-- ==================== МОДАЛЬНІ ВІКНА ==================== -->
+              <button type="button" class="sec-stat-btn" onclick="openPortsModal('inactive')">
+                <div class="sec-stat-top">
+                  <span class="sec-stat-label">Неактивні</span>
+                  <i data-lucide="chevron-right" class="sec-stat-arrow" aria-hidden="true"></i>
+                </div>
+                <span class="sec-stat-num num-muted" id="sec-ports-inactive">5</span>
+                <span class="sec-stat-hint">Окуповані / призуп. · Список</span>
+              </button>
+            </div>
+            <div class="ratio-bar" aria-hidden="true">
+              <div class="ratio-seg-sage" style="width: 33.3%;"></div>
+              <div class="ratio-seg-amber" style="width: 38.9%;"></div>
+              <div class="ratio-seg-muted" style="width: 27.8%;"></div>
+            </div>
+          </article>
 
-  <!-- Модалка списку портів -->
-  <div id="modal-ports" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-4 z-50">
-    <div class="glass-card rounded-2xl w-full max-w-xl p-5 border border-slate-700 shadow-2xl flex flex-col max-h-[85vh]">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-3 shrink-0">
-        <h3 id="modal-ports-title" class="text-sm font-bold text-slate-100 flex items-center gap-2">
-          <i data-lucide="anchor" class="w-4 h-4 text-cyan-400"></i> Списочний перелік портів
-        </h3>
-        <button onclick="closeModal('modal-ports')" class="p-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white">
-          <i data-lucide="x" class="w-5 h-5"></i>
+          <article class="sec-panel" aria-labelledby="sec-facilities-heading">
+            <div class="sec-header">
+              <h3 class="sec-title" id="sec-facilities-heading">2.2 Портові засоби (ISPS)</h3>
+              <button type="button" class="sec-total-pill" onclick="openFacilitiesModal('all')">
+                Усього: <span id="sec-fac-total">64</span> · Реєстр
+              </button>
+            </div>
+            <div class="cards-2">
+              <button type="button" class="sec-stat-btn" onclick="openFacilitiesModal('open')">
+                <div class="sec-stat-top">
+                  <span class="sec-stat-label">Відкриті</span>
+                  <i data-lucide="chevron-right" class="sec-stat-arrow" aria-hidden="true"></i>
+                </div>
+                <span class="sec-stat-num num-sage" id="sec-fac-open">38</span>
+                <span class="sec-stat-hint">59.4% від загалу · Список засобів</span>
+              </button>
+
+              <button type="button" class="sec-stat-btn" onclick="openFacilitiesModal('inactive')">
+                <div class="sec-stat-top">
+                  <span class="sec-stat-label">Неактивні</span>
+                  <i data-lucide="chevron-right" class="sec-stat-arrow" aria-hidden="true"></i>
+                </div>
+                <span class="sec-stat-num num-muted" id="sec-fac-inactive">26</span>
+                <span class="sec-stat-hint">40.6% від загалу · Список засобів</span>
+              </button>
+            </div>
+            <div class="ratio-bar" aria-hidden="true">
+              <div class="ratio-seg-sage" style="width: 59.4%;"></div>
+              <div class="ratio-seg-muted" style="width: 40.6%;"></div>
+            </div>
+          </article>
+
+          <article class="sec-panel" aria-labelledby="sec-docs-heading">
+            <div class="sec-header">
+              <h3 class="sec-title" id="sec-docs-heading">2.3 Акти відповідності та плани охорони</h3>
+              <button type="button" class="link-btn" onclick="openSecurityDocsModal('all')">
+                <span>Реєстр планів</span>
+                <i data-lucide="chevron-right" style="width:14px;height:14px;" aria-hidden="true"></i>
+              </button>
+            </div>
+            <div class="cards-3">
+              <button type="button" class="sec-stat-btn" onclick="openSecurityDocsModal('acts')">
+                <div class="sec-stat-top">
+                  <span class="sec-stat-label">Акти відпов.</span>
+                  <i data-lucide="chevron-right" class="sec-stat-arrow" aria-hidden="true"></i>
+                </div>
+                <span class="sec-stat-num num-cyan" id="sec-acts-count">42</span>
+                <span class="sec-stat-hint">Чинні SoCPF</span>
+              </button>
+
+              <button type="button" class="sec-stat-btn" onclick="openSecurityDocsModal('active_plans')">
+                <div class="sec-stat-top">
+                  <span class="sec-stat-label">Діючі плани</span>
+                  <i data-lucide="chevron-right" class="sec-stat-arrow" aria-hidden="true"></i>
+                </div>
+                <span class="sec-stat-num num-sage" id="sec-plans-active">38</span>
+                <span class="sec-stat-hint">Схвалені PFSP</span>
+              </button>
+
+              <button type="button" class="sec-stat-btn" onclick="openSecurityDocsModal('inactive_plans')">
+                <div class="sec-stat-top">
+                  <span class="sec-stat-label">Недіючі плани</span>
+                  <i data-lucide="chevron-right" class="sec-stat-arrow" aria-hidden="true"></i>
+                </div>
+                <span class="sec-stat-num num-error" id="sec-plans-inactive">26</span>
+                <span class="sec-stat-hint">Призупинено</span>
+              </button>
+            </div>
+          </article>
+
+          <article class="sec-panel" aria-labelledby="sec-vessels-heading">
+            <div class="sec-header">
+              <h3 class="sec-title" id="sec-vessels-heading">2.4 Судна під прапором України та свідоцтва ISSC</h3>
+              <button type="button" class="link-btn" onclick="openVesselsModal()">
+                <span>Структура флоту</span>
+                <i data-lucide="chevron-right" style="width:14px;height:14px;" aria-hidden="true"></i>
+              </button>
+            </div>
+            <div class="cards-2">
+              <button type="button" class="sec-stat-btn" onclick="openVesselsModal()">
+                <div class="sec-stat-top">
+                  <span class="sec-stat-label">Конвенційні судна</span>
+                  <i data-lucide="chevron-right" class="sec-stat-arrow" aria-hidden="true"></i>
+                </div>
+                <span class="sec-stat-num num-cyan" id="sec-vessels-count">114</span>
+                <span class="sec-stat-hint">Прапор України (SOLAS / ISPS)</span>
+              </button>
+
+              <button type="button" class="sec-stat-btn" onclick="openVesselsModal()">
+                <div class="sec-stat-top">
+                  <span class="sec-stat-label">Видані ISSC</span>
+                  <i data-lucide="chevron-right" class="sec-stat-arrow" aria-hidden="true"></i>
+                </div>
+                <span class="sec-stat-num num-sage" id="sec-issc-count">108</span>
+                <span class="sec-stat-hint">94.7% сертифіковано (ISSC)</span>
+              </button>
+            </div>
+            <div class="ratio-bar" aria-hidden="true">
+              <div class="ratio-seg-cyan" style="width: 94.7%;"></div>
+              <div class="ratio-seg-amber" style="width: 5.3%;"></div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Interactive Drill-Down Modal -->
+  <div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" onclick="handleBackdropClick(event)">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="modal-title">Детальна інформація</h2>
+          <p class="modal-subtitle" id="modal-subtitle">Реєстр моніторингу</p>
+        </div>
+        <button type="button" class="modal-close" aria-label="Закрити вікно" onclick="closeModal()">
+          <i data-lucide="x" style="width:18px;height:18px;" aria-hidden="true"></i>
         </button>
       </div>
-      <!-- Фільтри -->
-      <div class="flex items-center gap-2 mb-3">
-        <input type="text" id="modal-ports-search" oninput="filterPortsList()" placeholder="Пошук порту..." class="flex-1 bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-slate-200 outline-none focus:border-cyan-500">
-        <select id="modal-ports-filter-select" onchange="filterPortsList()" class="bg-slate-900 border border-slate-800 rounded-lg px-2 py-1.5 text-xs text-slate-200 outline-none">
-          <option value="all">Всі порти</option>
-          <option value="open">Відкриті</option>
-          <option value="closed">Закриті</option>
-          <option value="inactive">Недіючі</option>
-        </select>
+
+      <div class="modal-toolbar" id="modal-toolbar" style="display:none;">
+        <div class="modal-tabs" id="modal-tabs"></div>
+        <div class="field-group" id="modal-search-group">
+          <label class="field-label" for="modal-search-input">Пошук за назвою, портом або кодом</label>
+          <input type="text" class="field-input" id="modal-search-input" placeholder="Введіть запит…" oninput="onModalSearch(this.value)">
+        </div>
       </div>
-      <!-- Перелік -->
-      <div id="modal-ports-container" class="space-y-2 overflow-y-auto flex-1 pr-1 text-xs">
-        <!-- Заповнюється JS -->
+
+      <div class="modal-body" id="modal-body"></div>
+
+      <div class="modal-footer">
+        <span id="modal-footer-left">Показано записів: 0</span>
+        <span id="modal-footer-right">Актуальність: 09.12.2026</span>
       </div>
     </div>
   </div>
 
-  <!-- Модалка списку портових засобів -->
-  <div id="modal-facilities" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-4 z-50">
-    <div class="glass-card rounded-2xl w-full max-w-xl p-5 border border-slate-700 shadow-2xl flex flex-col max-h-[85vh]">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-3 shrink-0">
-        <h3 id="modal-fac-title" class="text-sm font-bold text-slate-100 flex items-center gap-2">
-          <i data-lucide="building-2" class="w-4 h-4 text-sky-400"></i> Списочний перелік портових засобів
-        </h3>
-        <button onclick="closeModal('modal-facilities')" class="p-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-      <!-- Фільтри -->
-      <div class="flex items-center gap-2 mb-3">
-        <input type="text" id="modal-fac-search" oninput="filterFacilitiesList()" placeholder="Пошук портового засобу..." class="flex-1 bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-slate-200 outline-none focus:border-sky-500">
-        <select id="modal-fac-filter-select" onchange="filterFacilitiesList()" class="bg-slate-900 border border-slate-800 rounded-lg px-2 py-1.5 text-xs text-slate-200 outline-none">
-          <option value="all">Всі засоби</option>
-          <option value="open">Відкриті</option>
-          <option value="inactive">Недіючі</option>
-        </select>
-      </div>
-      <!-- Перелік -->
-      <div id="modal-fac-container" class="space-y-2 overflow-y-auto flex-1 pr-1 text-xs">
-        <!-- Заповнюється JS -->
-      </div>
-    </div>
-  </div>
-
-  <!-- Модалка Експорту -->
-  <div id="modal-export" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-4 z-50">
-    <div class="glass-card rounded-2xl w-full max-w-lg p-5 border border-slate-700 shadow-2xl flex flex-col">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-3">
-        <h3 class="text-sm font-bold text-slate-100 flex items-center gap-2">
-          <i data-lucide="file-text" class="w-4 h-4 text-emerald-400"></i> Експорт оперативного зведення
-        </h3>
-        <button onclick="closeModal('modal-export')" class="p-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-      <textarea id="export-text-area" readonly class="w-full h-48 bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-300 font-mono outline-none resize-none"></textarea>
-      <div class="flex items-center justify-end gap-2 mt-4">
-        <button onclick="copyExportText()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-xs font-semibold flex items-center gap-1.5">
-          <i data-lucide="copy" class="w-3.5 h-3.5"></i> Скопіювати текст
-        </button>
-        <button onclick="downloadExportJSON()" class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded-lg text-xs font-bold flex items-center gap-1.5">
-          <i data-lucide="download" class="w-3.5 h-3.5"></i> Завантажити JSON
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== СКРИПТИ ==================== -->
+  <script id="fallback-dashboard-data" type="application/json">{"reference_date": "09.12.2026", "ministry": "Міністерство з відновлення, інфраструктури та транспорту України", "department": "Департамент морського та внутрішнього водного транспорту", "sar": {"distress24h": 3, "distressYtd": 148, "ops24h": 2, "opsYtd": 94, "rescued24h": 7, "rescuedYtd": 412, "escort24h": 4, "escortYtd": 267, "safety24h": 19, "safetyYtd": 1845, "unitsOnDuty": 14, "unitsTotal": 18}, "vesselsSummary": {"total": 114, "isscIssued": 108}, "operatingPorts": [{"id": "odessa", "name": "МТП «Одеса»", "locode": "UAODS", "statusType": "unrestricted", "statusLabel": "Без обмежень", "format": "Цілодобово (24/7)", "berthsActive": "18 / 22", "draftMax": "13.5 м", "note": "Приймання та обробка суден Українського морського коридору у штатному режимі."}, {"id": "chornomorsk", "name": "МТП «Чорноморськ»", "locode": "UAILK", "statusType": "unrestricted", "statusLabel": "Без обмежень", "format": "Цілодобово (24/7)", "berthsActive": "21 / 25", "draftMax": "14.0 м", "note": "Контейнерний, зерновий та поромний термінали працюють у звичайному режимі."}, {"id": "pivdennyi", "name": "МТП «Південний»", "locode": "UAYUZ", "statusType": "restricted", "statusLabel": "З обмеженнями", "format": "За графіком конвоїв", "berthsActive": "16 / 21", "draftMax": "15.0 м", "note": "Обмеження нічного маневрування під час повітряних тривог; глибини дозволяють прийом Capesize."}, {"id": "izmail", "name": "МТП «Ізмаїл»", "locode": "UAIZM", "statusType": "unrestricted", "statusLabel": "Без обмежень", "format": "Цілодобово (24/7)", "berthsActive": "24 / 24", "draftMax": "7.2 м", "note": "Перевалка генеральних, наливних та зернових вантажів через дунайські підходи."}, {"id": "reni", "name": "МТП «Рені»", "locode": "UAREN", "statusType": "restricted", "statusLabel": "З обмеженнями", "format": "06:00–20:00 (лоцман.)", "berthsActive": "15 / 19", "draftMax": "6.8 м", "note": "Проведення великотоннажних суден обмежується світловим часом доби та рівнем води в Дунаї."}, {"id": "ust-dunaisk", "name": "МТП «Усть-Дунайськ»", "locode": "UAUDY", "statusType": "restricted", "statusLabel": "З обмеженнями", "format": "За заявками / погода", "berthsActive": "3 / 4", "draftMax": "6.5 м", "note": "Робота залежить від вітро-хвильового режиму в підхідному каналі та погодних умов."}], "channels": [{"id": "sulina", "name": "Канал Суліна", "shortDesc": "Транзит Дунай — Чорне море", "statusType": "open", "statusLabel": "Відкрито", "maxDraft": "7.32 м", "mode": "Односторонній реверсний за добовим графіком", "details": "Поточна прохідна осадка 7.32 м (24 фути). Забезпечується регулярне проходження суден у координації з AFDJ Galati."}, {"id": "bystre", "name": "МПК гирло «Бистре»", "shortDesc": "Світловий день · Осадка до 6.5 м", "statusType": "restricted", "statusLabel": "З обмеженнями", "maxDraft": "6.50 м", "mode": "Денний режим судноплавства, обов'язкова лоцманська проводка", "details": "Діє тимчасове обмеження за осадкою до 6.5 м та заборона нічного проходження через гідрографічні та безпекові чинники."}, {"id": "bdlk", "name": "БДЛК", "shortDesc": "Бузько-Дніпровсько-Лиманський канал", "statusType": "closed", "statusLabel": "Закрито", "maxDraft": "—", "mode": "Судноплавство призупинено", "details": "Прохід закрито у зв'язку з мінною небезпекою та блокуванням Дніпро-Бузького лиману."}, {"id": "kherson-ch", "name": "Херсонський морський канал", "shortDesc": "Акваторія Дніпро-Бузького лиману", "statusType": "closed", "statusLabel": "Закрито", "maxDraft": "—", "mode": "Судноплавство заборонено", "details": "Експлуатація каналу неможлива через безпосередню лінію бойового зіткнення та безпекові ризики."}, {"id": "ua-corridor", "name": "Український морський коридор (Велика Одеса)", "shortDesc": "Одеса · Чорноморськ · Південний", "statusType": "open", "statusLabel": "Функціонує", "maxDraft": "15.0 м", "mode": "Цілодобовий рух рекомендованими маршрутами", "details": "Тимчасовий коридор ВМС ЗСУ забезпечує стабільний експортно-імпортний трафік до портів Великої Одеси."}], "allPortsRegistry": [{"name": "Одеса", "locode": "UAODS", "basin": "Чорне море", "status": "open", "statusLabel": "Відкритий", "facilities": 14, "note": "Працює 24/7 через Український морський коридор"}, {"name": "Чорноморськ", "locode": "UAILK", "basin": "Чорне море", "status": "open", "statusLabel": "Відкритий", "facilities": 11, "note": "Працює 24/7, задіяні контейнерні та зернові термінали"}, {"name": "Південний", "locode": "UAYUZ", "basin": "Чорне море", "status": "open", "statusLabel": "Відкритий", "facilities": 9, "note": "Працює з оперативними безпековими обмеженнями"}, {"name": "Ізмаїл", "locode": "UAIZM", "basin": "Дунай", "status": "open", "statusLabel": "Відкритий", "facilities": 7, "note": "Цілодобова перевалка вантажів Дунайського кластера"}, {"name": "Рені", "locode": "UAREN", "basin": "Дунай", "status": "open", "statusLabel": "Відкритий", "facilities": 5, "note": "Працює з обмеженнями за світловим часом та рівнем води"}, {"name": "Усть-Дунайськ", "locode": "UAUDY", "basin": "Дунай", "status": "open", "statusLabel": "Відкритий", "facilities": 2, "note": "Робота за заявками та погодними умовами"}, {"name": "Миколаїв", "locode": "UANLV", "basin": "Бузький лиман", "status": "closed", "statusLabel": "Закритий", "facilities": 6, "note": "Тимчасово закритий через неможливість виходу через БДЛК"}, {"name": "Ольвія", "locode": "UAOLV", "basin": "Бузький лиман", "status": "closed", "statusLabel": "Закритий", "facilities": 2, "note": "Спеціалізований порт; рух суден заблоковано"}, {"name": "Херсон", "locode": "UAKHE", "basin": "Дніпро", "status": "closed", "statusLabel": "Закритий", "facilities": 2, "note": "Закрито через воєнні дії в акваторії р. Дніпро"}, {"name": "Білгород-Дністровський", "locode": "UABGD", "basin": "Дністровський лиман", "status": "closed", "statusLabel": "Закритий", "facilities": 1, "note": "Закритий для суднозаходів; об'єкт в процесі реорганізації"}, {"name": "Скадовськ", "locode": "UASKA", "basin": "Джарилгацька зат.", "status": "closed", "statusLabel": "Закритий", "facilities": 1, "note": "Тимчасово окупований, закритий для міжнародного судноплавства"}, {"name": "Бердянськ", "locode": "UABRD", "basin": "Азовське море", "status": "closed", "statusLabel": "Закритий", "facilities": 1, "note": "Тимчасово окупований, офіційно закритий наказом МІУ"}, {"name": "Маріуполь", "locode": "UAMPW", "basin": "Азовське море", "status": "closed", "statusLabel": "Закритий", "facilities": 3, "note": "Тимчасово окупований, офіційно закритий наказом МІУ"}, {"name": "Севастополь", "locode": "UASVP", "basin": "АР Крим", "status": "inactive", "statusLabel": "Неактивний", "facilities": 0, "note": "Виведений з-під контролю; реєстрація ПЗ неактивна"}, {"name": "Керч", "locode": "UAKER", "basin": "АР Крим", "status": "inactive", "statusLabel": "Неактивний", "facilities": 0, "note": "Виведений з-під контролю; реєстрація ПЗ неактивна"}, {"name": "Феодосія", "locode": "UAFEO", "basin": "АР Крим", "status": "inactive", "statusLabel": "Неактивний", "facilities": 0, "note": "Виведений з-під контролю; реєстрація ПЗ неактивна"}, {"name": "Євпаторія", "locode": "UAEVP", "basin": "АР Крим", "status": "inactive", "statusLabel": "Неактивний", "facilities": 0, "note": "Виведений з-під контролю; реєстрація ПЗ неактивна"}, {"name": "Ялта", "locode": "UAYAL", "basin": "АР Крим", "status": "inactive", "statusLabel": "Неактивний", "facilities": 0, "note": "Виведений з-під контролю; реєстрація ПЗ неактивна"}], "portFacilities": [{"id": "PF-001", "name": "Термінал генеральних вантажів №1", "port": "Одеса", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 1", "actCode": "UA-ODS-202401", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-002", "name": "Рудно-вугільний причальний комплекс №2", "port": "Одеса", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 1", "actCode": "UA-ODS-202402", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-003", "name": "Поромно-логістичний термінал №3", "port": "Одеса", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 1", "actCode": "UA-ODS-202403", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-004", "name": "Причал нафтопродуктів та бункерування №4", "port": "Одеса", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 1", "actCode": "UA-ODS-202404", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-005", "name": "Металургійний вантажний район №5", "port": "Одеса", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 2", "actCode": "UA-ODS-202405", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-006", "name": "Зерновий перевантажувальний комплекс №6", "port": "Одеса", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 1", "actCode": "UA-ODS-202406", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-007", "name": "Термінал генеральних вантажів №7", "port": "Одеса", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 1", "actCode": "UA-ODS-202407", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-008", "name": "Рудно-вугільний причальний комплекс №8", "port": "Одеса", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 1", "actCode": "UA-ODS-202408", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-009", "name": "Поромно-логістичний термінал №9", "port": "Одеса", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 1", "actCode": "UA-ODS-202409", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-010", "name": "Причал нафтопродуктів та бункерування №10", "port": "Одеса", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 2", "actCode": "UA-ODS-202410", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-011", "name": "Металургійний вантажний район №11", "port": "Одеса", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 1", "actCode": "UA-ODS-202411", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-012", "name": "Зерновий перевантажувальний комплекс №12", "port": "Одеса", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 1", "actCode": "UA-ODS-202412", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-013", "name": "Термінал генеральних вантажів №1", "port": "Чорноморськ", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 1", "actCode": "UA-ILK-202413", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-014", "name": "Рудно-вугільний причальний комплекс №2", "port": "Чорноморськ", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 1", "actCode": "UA-ILK-202414", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-015", "name": "Поромно-логістичний термінал №3", "port": "Чорноморськ", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 2", "actCode": "UA-ILK-202415", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-016", "name": "Причал нафтопродуктів та бункерування №4", "port": "Чорноморськ", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 1", "actCode": "UA-ILK-202416", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-017", "name": "Металургійний вантажний район №5", "port": "Чорноморськ", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 1", "actCode": "UA-ILK-202417", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-018", "name": "Зерновий перевантажувальний комплекс №6", "port": "Чорноморськ", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 1", "actCode": "UA-ILK-202418", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-019", "name": "Термінал генеральних вантажів №7", "port": "Чорноморськ", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 1", "actCode": "UA-ILK-202419", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-020", "name": "Рудно-вугільний причальний комплекс №8", "port": "Чорноморськ", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 2", "actCode": "UA-ILK-202420", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-021", "name": "Поромно-логістичний термінал №9", "port": "Чорноморськ", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 1", "actCode": "UA-ILK-202421", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-022", "name": "Пасажирсько-службовий пірс №1", "port": "Південний", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 2", "actCode": "UA-YUZ-202422", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-023", "name": "Контейнерний термінал №2", "port": "Південний", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 2", "actCode": "UA-YUZ-202423", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-024", "name": "Наливний та олійний термінал №3", "port": "Південний", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 2", "actCode": "UA-YUZ-202424", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-025", "name": "Хіміко-індустріальний причал №4", "port": "Південний", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 2", "actCode": "UA-YUZ-202425", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-026", "name": "Універсальний стивідорний термінал №5", "port": "Південний", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 2", "actCode": "UA-YUZ-202426", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-027", "name": "Агропромисловий експортний термінал №6", "port": "Південний", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 2", "actCode": "UA-YUZ-202427", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-028", "name": "Пасажирсько-службовий пірс №7", "port": "Південний", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 2", "actCode": "UA-YUZ-202428", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-029", "name": "Поромно-логістичний термінал №1", "port": "Ізмаїл", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 1", "actCode": "UA-IZM-202429", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-030", "name": "Причал нафтопродуктів та бункерування №2", "port": "Ізмаїл", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 2", "actCode": "UA-IZM-202430", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-031", "name": "Металургійний вантажний район №3", "port": "Ізмаїл", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 1", "actCode": "UA-IZM-202431", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-032", "name": "Зерновий перевантажувальний комплекс №4", "port": "Ізмаїл", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 1", "actCode": "UA-IZM-202432", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-033", "name": "Термінал генеральних вантажів №5", "port": "Ізмаїл", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 1", "actCode": "UA-IZM-202433", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-034", "name": "Пасажирсько-службовий пірс №1", "port": "Рені", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 1", "actCode": "UA-REN-202434", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-035", "name": "Контейнерний термінал №2", "port": "Рені", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 2", "actCode": "UA-REN-202435", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-036", "name": "Наливний та олійний термінал №3", "port": "Рені", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 1", "actCode": "UA-REN-202436", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-037", "name": "Хіміко-індустріальний причал №4", "port": "Рені", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 1", "actCode": "UA-REN-202437", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-038", "name": "Наливний та олійний термінал №1", "port": "Усть-Дунайськ", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 1", "actCode": "UA-UDY-202438", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-039", "name": "Портовий засіб ODS-1 (Консервація причалу / ремонт)", "port": "Одеса", "status": "inactive", "statusLabel": "Неактивний", "secLevel": "Призупинено", "actCode": "UA-ODS-202439", "actValid": true, "planStatus": "inactive", "planLabel": "Недіючий PFSP"}, {"id": "PF-040", "name": "Портовий засіб ODS-2 (Консервація причалу / ремонт)", "port": "Одеса", "status": "inactive", "statusLabel": "Неактивний", "secLevel": "Призупинено", "actCode": "UA-ODS-202440", "actValid": true, "planStatus": "inactive", "planLabel": "Недіючий PFSP"}, {"id": "PF-041", "name": "Портовий засіб ILK-1 (Технічне переоснащення)", "port": "Чорноморськ", "status": "inactive", "statusLabel": "Неактивний", "secLevel": "Призупинено", "actCode": "UA-ILK-202441", "actValid": true, "planStatus": "inactive", "planLabel": "Недіючий PFSP"}, {"id": "PF-042", "name": "Портовий засіб ILK-2 (Технічне переоснащення)", "port": "Чорноморськ", "status": "inactive", "statusLabel": "Неактивний", "secLevel": "Призупинено", "actCode": "UA-ILK-202442", "actValid": true, "planStatus": "inactive", "planLabel": "Недіючий PFSP"}, {"id": "PF-043", "name": "Портовий засіб NLV-1 (Порт тимчасово закритий)", "port": "Миколаїв", "status": "inactive", "statusLabel": "Неактивний", "secLevel": "Призупинено", "actCode": "Термін дії призуп.", "actValid": false, "planStatus": "inactive", "planLabel": "Недіючий PFSP"}, {"id": "PF-044", "name": "Портовий засіб NLV-2 (Порт тимчасово закритий)", "port": "Миколаїв", "status": "inactive", "statusLabel": "Неактивний", "secLevel": "Призупинено", "actCode": "Термін дії призуп.", "actValid": false, "planStatus": "inactive", "planLabel": "Недіючий PFSP"}, {"id": "PF-045", "name": "Портовий засіб NLV-3 (Порт тимчасово закритий)", "port": "Миколаїв", "status": "inactive", "statusLabel": "Неактивний", "secLevel": "Призупинено", "actCode": "Термін дії призуп.", "actValid": false, "planStatus": "inactive", "planLabel": "Недіючий PFSP"}, {"id": "PF-046", "name": "Портовий засіб NLV-4 (Порт тимчасово закритий)", "port": "Миколаїв", "status": "inactive", "statusLabel": "Неактивний", "secLevel": "Призупинено", "actCode": "Термін дії призуп.", "actValid": false, "planStatus": "inactive", "planLabel": "Недіючий PFSP"}, {"id": "PF-047", "name": "Портовий засіб NLV-5 (Порт тимчасово закритий)", "port": "Миколаїв", "status": "inactive", "statusLabel": "Неактивний", "secLevel": "Призупинено", "actCode": "Термін дії призуп.", "actValid": false, "planStatus": "inactive", "planLabel": "Недіючий PFSP"}, {"id": "PF-048", "name": "Портовий засіб NLV-6 (Порт тимчасово закритий)", "port": "Миколаїв", "status": "inactive", "statusLabel": "Неактивний", "secLevel": "Призупинено", "actCode": "Термін дії призуп.", "actValid": false, "planStatus": "inactive", "planLabel": "Недіючий PFSP"}, {"id": "PF-049", "name": "Портовий засіб OLV-1 (Порт тимчасово закритий)", "port": "Ольвія", "status": "inactive", "statusLabel": "Неактивний", "secLevel": "Призупинено", "actCode": "Термін дії призуп.", "actValid": false, "planStatus": "inactive", "planLabel": "Недіючий PFSP"}, {"id": "PF-050", "name": "Портовий засіб OLV-2 (Порт тимчасово закритий)", "port": "Ольвія", "status": "inactive", "statusLabel": "Неактивний", "secLevel": "Призупинено", "actCode": "Термін дії призуп.", "actValid": false, "planStatus": "inactive", "planLabel": "Недіючий PFSP"}, {"id": "PF-051", "name": "Портовий засіб KHE-1 (Зона бойових дій)", "port": "Херсон", "status": "inactive", "statusLabel": "Неактивний", "secLevel": "Призупинено", "actCode": "Термін дії призуп.", "actValid": false, "planStatus": "inactive", "planLabel": "Недіючий PFSP"}, {"id": "PF-052", "name": "Портовий засіб KHE-2 (Зона бойових дій)", "port": "Херсон", "status": "inactive", "statusLabel": "Неактивний", "secLevel": "Призупинено", "actCode": "Термін дії призуп.", "actValid": false, "planStatus": "inactive", "planLabel": "Недіючий PFSP"}, {"id": "PF-053", "name": "Портовий засіб MPW-1 (Тимчасова окупація)", "port": "Маріуполь", "status": "inactive", "statusLabel": "Неактивний", "secLevel": "Призупинено", "actCode": "Термін дії призуп.", "actValid": false, "planStatus": "inactive", "planLabel": "Недіючий PFSP"}, {"id": "PF-054", "name": "Портовий засіб MPW-2 (Тимчасова окупація)", "port": "Маріуполь", "status": "inactive", "statusLabel": "Неактивний", "secLevel": "Призупинено", "actCode": "Термін дії призуп.", "actValid": false, "planStatus": "inactive", "planLabel": "Недіючий PFSP"}, {"id": "PF-055", "name": "Портовий засіб MPW-3 (Тимчасова окупація)", "port": "Маріуполь", "status": "inactive", "statusLabel": "Неактивний", "secLevel": "Призупинено", "actCode": "Термін дії призуп.", "actValid": false, "planStatus": "inactive", "planLabel": "Недіючий PFSP"}, {"id": "PF-056", "name": "Портовий засіб BRD-1 (Тимчасова окупація)", "port": "Бердянськ", "status": "inactive", "statusLabel": "Неактивний", "secLevel": "Призупинено", "actCode": "Термін дії призуп.", "actValid": false, "planStatus": "inactive", "planLabel": "Недіючий PFSP"}, {"id": "PF-057", "name": "Портовий засіб SKA-1 (Тимчасова окупація)", "port": "Скадовськ", "status": "inactive", "statusLabel": "Неактивний", "secLevel": "Призупинено", "actCode": "Термін дії призуп.", "actValid": false, "planStatus": "inactive", "planLabel": "Недіючий PFSP"}, {"id": "PF-058", "name": "Портовий засіб BGD-1 (Суднозаходи призупинено)", "port": "Білгород-Дністровський", "status": "inactive", "statusLabel": "Неактивний", "secLevel": "Призупинено", "actCode": "Термін дії призуп.", "actValid": false, "planStatus": "inactive", "planLabel": "Недіючий PFSP"}, {"id": "PF-059", "name": "Портовий засіб REN-1 (План на перегляді)", "port": "Рені", "status": "inactive", "statusLabel": "Неактивний", "secLevel": "Призупинено", "actCode": "Термін дії призуп.", "actValid": false, "planStatus": "inactive", "planLabel": "Недіючий PFSP"}, {"id": "PF-060", "name": "Портовий засіб UDY-1 (Резервний термінал)", "port": "Усть-Дунайськ", "status": "inactive", "statusLabel": "Неактивний", "secLevel": "Призупинено", "actCode": "Термін дії призуп.", "actValid": false, "planStatus": "inactive", "planLabel": "Недіючий PFSP"}, {"id": "PF-061", "name": "Портовий засіб YUZ-1 (Реконструкція гідротехніки)", "port": "Південний", "status": "inactive", "statusLabel": "Неактивний", "secLevel": "Призупинено", "actCode": "Термін дії призуп.", "actValid": false, "planStatus": "inactive", "planLabel": "Недіючий PFSP"}, {"id": "PF-062", "name": "Портовий засіб YUZ-2 (Реконструкція гідротехніки)", "port": "Південний", "status": "inactive", "statusLabel": "Неактивний", "secLevel": "Призупинено", "actCode": "Термін дії призуп.", "actValid": false, "planStatus": "inactive", "planLabel": "Недіючий PFSP"}, {"id": "PF-063", "name": "Портовий засіб IZM-1 (Оновлення оцінки охорони)", "port": "Ізмаїл", "status": "inactive", "statusLabel": "Неактивний", "secLevel": "Призупинено", "actCode": "Термін дії призуп.", "actValid": false, "planStatus": "inactive", "planLabel": "Недіючий PFSP"}, {"id": "PF-064", "name": "Портовий засіб IZM-2 (Оновлення оцінки охорони)", "port": "Ізмаїл", "status": "inactive", "statusLabel": "Неактивний", "secLevel": "Призупинено", "actCode": "Термін дії призуп.", "actValid": false, "planStatus": "inactive", "planLabel": "Недіючий PFSP"}], "sarUnits": [{"unit": "РК «Сапфір»", "base": "Одеса", "status": "На чергуванні", "readiness": "15 хв"}, {"unit": "РК «Олександр Охрименко»", "base": "Південний", "status": "На чергуванні", "readiness": "15 хв"}, {"unit": "ПРК-01 «Чорноморець»", "base": "Чорноморськ", "status": "На чергуванні", "readiness": "10 хв"}, {"unit": "ПРК-03 «Дунай»", "base": "Ізмаїл", "status": "На чергуванні", "readiness": "10 хв"}, {"unit": "ПРК-05 «Рені»", "base": "Рені", "status": "На чергуванні", "readiness": "15 хв"}, {"unit": "ПРК-07 «Шквал»", "base": "Усть-Дунайськ", "status": "На чергуванні", "readiness": "20 хв"}, {"unit": "ШРЧ-12 (швидкісний катер)", "base": "Одеса", "status": "На чергуванні", "readiness": "5 хв"}, {"unit": "ШРЧ-14 (швидкісний катер)", "base": "Чорноморськ", "status": "На чергуванні", "readiness": "5 хв"}, {"unit": "ШРЧ-16 (швидкісний катер)", "base": "Ізмаїл", "status": "На чергуванні", "readiness": "5 хв"}, {"unit": "МРКЦ Одеса (берегова група)", "base": "Одеса", "status": "На чергуванні", "readiness": "Постійна"}, {"unit": "МРКП Ізмаїл (берегова група)", "base": "Ізмаїл", "status": "На чергуванні", "readiness": "Постійна"}, {"unit": "ГРП-02 (водолазно-рятувальна)", "base": "Одеса", "status": "На чергуванні", "readiness": "20 хв"}, {"unit": "Авіаційна група (вертоліт Мі-8)", "base": "Одеса-Схід", "status": "На чергуванні", "readiness": "30 хв"}, {"unit": "ПРК-09 «Бриз»", "base": "Південний", "status": "На чергуванні", "readiness": "15 хв"}, {"unit": "ПРК-02 «Аметист»", "base": "Одеса", "status": "Технічний резерв", "readiness": "Регламент"}, {"unit": "ШРЧ-11", "base": "Чорноморськ", "status": "Технічний резерв", "readiness": "ТО-2"}, {"unit": "ПРК-04 «Лиман»", "base": "Резервна база", "status": "Передислокація", "readiness": "Резерв"}, {"unit": "БРЗ «Азов»", "base": "Резервна база", "status": "Консервація", "readiness": "Не активний"}], "sarKpiDetails": {"distress": {"title": "1.1.1 Сигнали лиха (отримано та опрацьовано)", "events": [{"time": "09.12 04:18", "vessel": "m/v Kestrel (IMO 9412803)", "channel": "GMDSS DSC Ch.70 / VHF 16", "action": "Підтверджено, встановлено зв'язок, залучено РК", "status": "Опрацьовано"}, {"time": "08.12 21:40", "vessel": "Маломірне судно «Альбатрос»", "channel": "VHF 16 / ЦУР Одеса", "action": "Втрата ходу в прибережній зоні, надано буксирування", "status": "Завершено"}, {"time": "08.12 15:05", "vessel": "EPIRB 406 МГц (тестова/хибна)", "channel": "Cospas-Sarsat LUT", "action": "Верифіковано через судновласника, хибне спрацювання", "status": "Закрито"}]}, "operations": {"title": "1.1.2 Пошуково-рятувальні операції", "events": [{"time": "09.12 04:25", "vessel": "Операція SAR-2026-094", "channel": "Район підходу до п. Чорноморськ", "action": "Вихід ПРК-01, стабілізація аварійного буксира", "status": "Успішно"}, {"time": "08.12 21:48", "vessel": "Операція SAR-2026-093", "channel": "Сулинський підхід, миля 4", "action": "Евакуація 3 членів екіпажу на борт ПРК-03", "status": "Успішно"}]}, "rescued": {"title": "1.1.3 Врятовано / надано допомогу особам", "events": [{"time": "09.12 05:10", "vessel": "Екіпаж аварійного судна (4 особи)", "channel": "Мед. евакуація / огляд", "action": "Доставлено на причал, стан задовільний", "status": "Врятовано: 4"}, {"time": "08.12 22:30", "vessel": "Екіпаж «Альбатрос» (3 особи)", "channel": "Порт Ізмаїл", "action": "Обігрів та первинна медична допомога", "status": "Врятовано: 3"}]}, "escort": {"title": "1.1.4 Супровід суден рятувальними засобами", "events": [{"time": "09.12 07:15", "vessel": "m/v Nordica Grain (DWT 62,000)", "channel": "Підхідний канал п. Південний", "action": "Супровід ПРК-09 під час проходження в штормових умовах", "status": "Завершено"}, {"time": "09.12 02:30", "vessel": "m/v Maris Star", "channel": "МПК гирло «Бистре»", "action": "Чергування ПРК-03 на точці зустрічі", "status": "Завершено"}, {"time": "08.12 19:10", "vessel": "Конвой №142 (2 судна)", "channel": "Зовнішній рейд Одеса", "action": "Прикриття РК «Сапфір» на період швартовних операцій", "status": "Завершено"}]}, "safety": {"title": "1.1.5 Повідомлення категорії «Безпека» (Safety)", "events": [{"time": "09.12 08:00", "vessel": "Берегові радіостанції НАВТЕКС", "channel": "518 кГц / VHF", "action": "Передано 11 навігаційних попереджень (ПРИП / NAVAREA III)", "status": "Опрацьовано"}, {"time": "09.12 01:15", "vessel": "Запити суден у коридорі (8 суден)", "channel": "VHF Ch.16 / 14", "action": "Підтверджено гідрометео- та безпекову обстановку", "status": "Опрацьовано"}]}}, "vesselBreakdown": [{"category": "Суховантажні та балкерні судна", "total": 42, "issc": 41, "flag": "Україна", "note": "Зернові та генеральні перевезення"}, {"category": "Танкери та газовози", "total": 14, "issc": 14, "flag": "Україна", "note": "100% чинні свідоцтва ISSC"}, {"category": "Судна забезпечення, буксири та технічний флот (>500 GT)", "total": 36, "issc": 33, "flag": "Україна", "note": "3 судна на плановому доковому ремонті"}, {"category": "Контейнеровози та судна Ro-Ro / пасажирські", "total": 9, "issc": 9, "flag": "Україна", "note": "100% відповідність Главі XI-2 SOLAS"}, {"category": "Науково-дослідні та рятувальні судна", "total": 13, "issc": 11, "flag": "Україна", "note": "2 судна у процедурі подовження ISSC"}]}</script>
   <script>
-    // Повний еталонний стартовий датасет (забезпечує миттєве заповнення)
-    const DEFAULT_DATA = {
-      mprs: {
-        lastUpdated: new Date().toLocaleString('uk-UA', { dateStyle: 'short', timeStyle: 'medium' }),
-        distressSignals24h: 2,
-        distressSignalsYTD: 148,
-        sarOperations24h: 1,
-        sarOperationsYTD: 94,
-        rescuedPersons24h: 5,
-        rescuedPersonsYTD: 312,
-        vesselEscorts24h: 12,
-        vesselEscortsYTD: 1420,
-        safetyCalls24h: 34,
-        safetyCallsYTD: 4210,
-        readyUnitsOnDuty: 8,
-        readyUnitsTotal: 11
-      },
-      ampu: {
-        lastUpdated: new Date().toLocaleString('uk-UA', { dateStyle: 'short', timeStyle: 'medium' }),
-        portsStatus: [
-          { name: "Одеса", status: "без обмежень", format: "24/7 повнофункціональний" },
-          { name: "Чорноморськ", status: "без обмежень", format: "24/7 повнофункціональний" },
-          { name: "Південний", status: "без обмежень", format: "24/7 повнофункціональний" },
-          { name: "Ізмаїл", status: "з обмеженнями", format: "штормове попередження" },
-          { name: "Рені", status: "без обмежень", format: "штатний режим" },
-          { name: "Усть-Дунайськ", status: "з обмеженнями", format: "світлий час доби" }
-        ],
-        sulinaChannel: "Працює у штатному режимі. Проходження за графіком.",
-        bystreMouth: "Відкрито для руху суден з осадкою до 6.5м.",
-        bdlChannel: "Обмежено рух нічним часом через погодні умови.",
-        khersonChannel: "Тимчасово призупинено судоплавство.",
-        ukrainianCorridor: "Функціонує стабільно під ескортом КП МПРС."
-      },
-      portSecurity: {
-        currentDate: new Date().toLocaleDateString('uk-UA'),
-        lastUpdated: new Date().toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' }),
-        portsTotal: 18,
-        portsOpen: 6,
-        portsOpenList: ["Одеський МП", "Чорноморський МП", "Південний МП", "Ізмаїльський МП", "Ренійський МП", "Усть-Дунайський МП"],
-        portsClosed: 5,
-        portsClosedList: ["Маріупольський МП", "Бердянський МП", "Скадовський МП", "Херсонський МП", "Євпаторійський МП"],
-        portsInactive: 7,
-        portsInactiveList: ["Ялтинський МП", "Феодосійський МП", "Севастопольський МП", "Керченський МП", "Миколаївський МП", "Спеціалізований МП Ольвія", "Білгород-Дністровський МП"],
-        facilitiesTotal: 142,
-        facilitiesOpen: 48,
-        facilitiesOpenList: ["ТОВ ЗПК Одеський", "ПрАТ Чорноморський Паливний Термінал", "ДП Южний ОПЗ №1", "Ізмаїльський Елеваторний Засіб", "Ренійський Зерновий Ключ", "Усть-Дунайський ПЗ №2"],
-        facilitiesInactive: 94,
-        facilitiesInactiveList: ["Миколаївський Контейнерний ПЗ", "Херсонська Нафтогавань", "Ольвійський Рудний Термінал №4"],
-        complianceActsDate: 42,
-        activeSecurityPlansDate: 48,
-        inactiveSecurityPlansDate: 94,
-        uaConventionShips: 115,
-        internationalSecurityCerts: 98
-      }
+    var REFERENCE_DATE = `09.12.2026`;
+    var AUTO_REFRESH_PERIOD = 30;
+    var THEME_STORAGE_KEY = `miwt_dmvvt_dashboard_theme_v1`;
+    var VALID_THEMES = [`ministry`, `aurora`, `light`];
+
+    var state = {
+      theme: `ministry`,
+      autoRefresh: true,
+      countdown: AUTO_REFRESH_PERIOD,
+      lastSyncTime: ``,
+      sar: {"distress24h": 3, "distressYtd": 148, "ops24h": 2, "opsYtd": 94, "rescued24h": 7, "rescuedYtd": 412, "escort24h": 4, "escortYtd": 267, "safety24h": 19, "safetyYtd": 1845, "unitsOnDuty": 14, "unitsTotal": 18},
+      modalMode: null,
+      modalFilter: `all`,
+      modalSearch: ``
     };
 
-    let currentDashboardState = JSON.parse(JSON.stringify(DEFAULT_DATA));
-    let timerInterval = null;
-    let countdownValue = 30;
+    var OPERATING_PORTS = [{"id": "odessa", "name": "МТП «Одеса»", "locode": "UAODS", "statusType": "unrestricted", "statusLabel": "Без обмежень", "format": "Цілодобово (24/7)", "berthsActive": "18 / 22", "draftMax": "13.5 м", "note": "Приймання та обробка суден Українського морського коридору у штатному режимі."}, {"id": "chornomorsk", "name": "МТП «Чорноморськ»", "locode": "UAILK", "statusType": "unrestricted", "statusLabel": "Без обмежень", "format": "Цілодобово (24/7)", "berthsActive": "21 / 25", "draftMax": "14.0 м", "note": "Контейнерний, зерновий та поромний термінали працюють у звичайному режимі."}, {"id": "pivdennyi", "name": "МТП «Південний»", "locode": "UAYUZ", "statusType": "restricted", "statusLabel": "З обмеженнями", "format": "За графіком конвоїв", "berthsActive": "16 / 21", "draftMax": "15.0 м", "note": "Обмеження нічного маневрування під час повітряних тривог; глибини дозволяють прийом Capesize."}, {"id": "izmail", "name": "МТП «Ізмаїл»", "locode": "UAIZM", "statusType": "unrestricted", "statusLabel": "Без обмежень", "format": "Цілодобово (24/7)", "berthsActive": "24 / 24", "draftMax": "7.2 м", "note": "Перевалка генеральних, наливних та зернових вантажів через дунайські підходи."}, {"id": "reni", "name": "МТП «Рені»", "locode": "UAREN", "statusType": "restricted", "statusLabel": "З обмеженнями", "format": "06:00–20:00 (лоцман.)", "berthsActive": "15 / 19", "draftMax": "6.8 м", "note": "Проведення великотоннажних суден обмежується світловим часом доби та рівнем води в Дунаї."}, {"id": "ust-dunaisk", "name": "МТП «Усть-Дунайськ»", "locode": "UAUDY", "statusType": "restricted", "statusLabel": "З обмеженнями", "format": "За заявками / погода", "berthsActive": "3 / 4", "draftMax": "6.5 м", "note": "Робота залежить від вітро-хвильового режиму в підхідному каналі та погодних умов."}];
+    var CHANNELS = [{"id": "sulina", "name": "Канал Суліна", "shortDesc": "Транзит Дунай — Чорне море", "statusType": "open", "statusLabel": "Відкрито", "maxDraft": "7.32 м", "mode": "Односторонній реверсний за добовим графіком", "details": "Поточна прохідна осадка 7.32 м (24 фути). Забезпечується регулярне проходження суден у координації з AFDJ Galati."}, {"id": "bystre", "name": "МПК гирло «Бистре»", "shortDesc": "Світловий день · Осадка до 6.5 м", "statusType": "restricted", "statusLabel": "З обмеженнями", "maxDraft": "6.50 м", "mode": "Денний режим судноплавства, обов'язкова лоцманська проводка", "details": "Діє тимчасове обмеження за осадкою до 6.5 м та заборона нічного проходження через гідрографічні та безпекові чинники."}, {"id": "bdlk", "name": "БДЛК", "shortDesc": "Бузько-Дніпровсько-Лиманський канал", "statusType": "closed", "statusLabel": "Закрито", "maxDraft": "—", "mode": "Судноплавство призупинено", "details": "Прохід закрито у зв'язку з мінною небезпекою та блокуванням Дніпро-Бузького лиману."}, {"id": "kherson-ch", "name": "Херсонський морський канал", "shortDesc": "Акваторія Дніпро-Бузького лиману", "statusType": "closed", "statusLabel": "Закрито", "maxDraft": "—", "mode": "Судноплавство заборонено", "details": "Експлуатація каналу неможлива через безпосередню лінію бойового зіткнення та безпекові ризики."}, {"id": "ua-corridor", "name": "Український морський коридор (Велика Одеса)", "shortDesc": "Одеса · Чорноморськ · Південний", "statusType": "open", "statusLabel": "Функціонує", "maxDraft": "15.0 м", "mode": "Цілодобовий рух рекомендованими маршрутами", "details": "Тимчасовий коридор ВМС ЗСУ забезпечує стабільний експортно-імпортний трафік до портів Великої Одеси."}];
+    var ALL_PORTS_REGISTRY = [{"name": "Одеса", "locode": "UAODS", "basin": "Чорне море", "status": "open", "statusLabel": "Відкритий", "facilities": 14, "note": "Працює 24/7 через Український морський коридор"}, {"name": "Чорноморськ", "locode": "UAILK", "basin": "Чорне море", "status": "open", "statusLabel": "Відкритий", "facilities": 11, "note": "Працює 24/7, задіяні контейнерні та зернові термінали"}, {"name": "Південний", "locode": "UAYUZ", "basin": "Чорне море", "status": "open", "statusLabel": "Відкритий", "facilities": 9, "note": "Працює з оперативними безпековими обмеженнями"}, {"name": "Ізмаїл", "locode": "UAIZM", "basin": "Дунай", "status": "open", "statusLabel": "Відкритий", "facilities": 7, "note": "Цілодобова перевалка вантажів Дунайського кластера"}, {"name": "Рені", "locode": "UAREN", "basin": "Дунай", "status": "open", "statusLabel": "Відкритий", "facilities": 5, "note": "Працює з обмеженнями за світловим часом та рівнем води"}, {"name": "Усть-Дунайськ", "locode": "UAUDY", "basin": "Дунай", "status": "open", "statusLabel": "Відкритий", "facilities": 2, "note": "Робота за заявками та погодними умовами"}, {"name": "Миколаїв", "locode": "UANLV", "basin": "Бузький лиман", "status": "closed", "statusLabel": "Закритий", "facilities": 6, "note": "Тимчасово закритий через неможливість виходу через БДЛК"}, {"name": "Ольвія", "locode": "UAOLV", "basin": "Бузький лиман", "status": "closed", "statusLabel": "Закритий", "facilities": 2, "note": "Спеціалізований порт; рух суден заблоковано"}, {"name": "Херсон", "locode": "UAKHE", "basin": "Дніпро", "status": "closed", "statusLabel": "Закритий", "facilities": 2, "note": "Закрито через воєнні дії в акваторії р. Дніпро"}, {"name": "Білгород-Дністровський", "locode": "UABGD", "basin": "Дністровський лиман", "status": "closed", "statusLabel": "Закритий", "facilities": 1, "note": "Закритий для суднозаходів; об'єкт в процесі реорганізації"}, {"name": "Скадовськ", "locode": "UASKA", "basin": "Джарилгацька зат.", "status": "closed", "statusLabel": "Закритий", "facilities": 1, "note": "Тимчасово окупований, закритий для міжнародного судноплавства"}, {"name": "Бердянськ", "locode": "UABRD", "basin": "Азовське море", "status": "closed", "statusLabel": "Закритий", "facilities": 1, "note": "Тимчасово окупований, офіційно закритий наказом МІУ"}, {"name": "Маріуполь", "locode": "UAMPW", "basin": "Азовське море", "status": "closed", "statusLabel": "Закритий", "facilities": 3, "note": "Тимчасово окупований, офіційно закритий наказом МІУ"}, {"name": "Севастополь", "locode": "UASVP", "basin": "АР Крим", "status": "inactive", "statusLabel": "Неактивний", "facilities": 0, "note": "Виведений з-під контролю; реєстрація ПЗ неактивна"}, {"name": "Керч", "locode": "UAKER", "basin": "АР Крим", "status": "inactive", "statusLabel": "Неактивний", "facilities": 0, "note": "Виведений з-під контролю; реєстрація ПЗ неактивна"}, {"name": "Феодосія", "locode": "UAFEO", "basin": "АР Крим", "status": "inactive", "statusLabel": "Неактивний", "facilities": 0, "note": "Виведений з-під контролю; реєстрація ПЗ неактивна"}, {"name": "Євпаторія", "locode": "UAEVP", "basin": "АР Крим", "status": "inactive", "statusLabel": "Неактивний", "facilities": 0, "note": "Виведений з-під контролю; реєстрація ПЗ неактивна"}, {"name": "Ялта", "locode": "UAYAL", "basin": "АР Крим", "status": "inactive", "statusLabel": "Неактивний", "facilities": 0, "note": "Виведений з-під контролю; реєстрація ПЗ неактивна"}];
+    var PORT_FACILITIES = [{"id": "PF-001", "name": "Термінал генеральних вантажів №1", "port": "Одеса", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 1", "actCode": "UA-ODS-202401", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-002", "name": "Рудно-вугільний причальний комплекс №2", "port": "Одеса", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 1", "actCode": "UA-ODS-202402", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-003", "name": "Поромно-логістичний термінал №3", "port": "Одеса", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 1", "actCode": "UA-ODS-202403", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-004", "name": "Причал нафтопродуктів та бункерування №4", "port": "Одеса", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 1", "actCode": "UA-ODS-202404", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-005", "name": "Металургійний вантажний район №5", "port": "Одеса", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 2", "actCode": "UA-ODS-202405", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-006", "name": "Зерновий перевантажувальний комплекс №6", "port": "Одеса", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 1", "actCode": "UA-ODS-202406", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-007", "name": "Термінал генеральних вантажів №7", "port": "Одеса", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 1", "actCode": "UA-ODS-202407", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-008", "name": "Рудно-вугільний причальний комплекс №8", "port": "Одеса", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 1", "actCode": "UA-ODS-202408", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-009", "name": "Поромно-логістичний термінал №9", "port": "Одеса", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 1", "actCode": "UA-ODS-202409", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-010", "name": "Причал нафтопродуктів та бункерування №10", "port": "Одеса", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 2", "actCode": "UA-ODS-202410", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-011", "name": "Металургійний вантажний район №11", "port": "Одеса", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 1", "actCode": "UA-ODS-202411", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-012", "name": "Зерновий перевантажувальний комплекс №12", "port": "Одеса", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 1", "actCode": "UA-ODS-202412", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-013", "name": "Термінал генеральних вантажів №1", "port": "Чорноморськ", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 1", "actCode": "UA-ILK-202413", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-014", "name": "Рудно-вугільний причальний комплекс №2", "port": "Чорноморськ", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 1", "actCode": "UA-ILK-202414", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-015", "name": "Поромно-логістичний термінал №3", "port": "Чорноморськ", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 2", "actCode": "UA-ILK-202415", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-016", "name": "Причал нафтопродуктів та бункерування №4", "port": "Чорноморськ", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 1", "actCode": "UA-ILK-202416", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-017", "name": "Металургійний вантажний район №5", "port": "Чорноморськ", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 1", "actCode": "UA-ILK-202417", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-018", "name": "Зерновий перевантажувальний комплекс №6", "port": "Чорноморськ", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 1", "actCode": "UA-ILK-202418", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-019", "name": "Термінал генеральних вантажів №7", "port": "Чорноморськ", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 1", "actCode": "UA-ILK-202419", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-020", "name": "Рудно-вугільний причальний комплекс №8", "port": "Чорноморськ", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 2", "actCode": "UA-ILK-202420", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-021", "name": "Поромно-логістичний термінал №9", "port": "Чорноморськ", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 1", "actCode": "UA-ILK-202421", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-022", "name": "Пасажирсько-службовий пірс №1", "port": "Південний", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 2", "actCode": "UA-YUZ-202422", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-023", "name": "Контейнерний термінал №2", "port": "Південний", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 2", "actCode": "UA-YUZ-202423", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-024", "name": "Наливний та олійний термінал №3", "port": "Південний", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 2", "actCode": "UA-YUZ-202424", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-025", "name": "Хіміко-індустріальний причал №4", "port": "Південний", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 2", "actCode": "UA-YUZ-202425", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-026", "name": "Універсальний стивідорний термінал №5", "port": "Південний", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 2", "actCode": "UA-YUZ-202426", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-027", "name": "Агропромисловий експортний термінал №6", "port": "Південний", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 2", "actCode": "UA-YUZ-202427", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-028", "name": "Пасажирсько-службовий пірс №7", "port": "Південний", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 2", "actCode": "UA-YUZ-202428", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-029", "name": "Поромно-логістичний термінал №1", "port": "Ізмаїл", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 1", "actCode": "UA-IZM-202429", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-030", "name": "Причал нафтопродуктів та бункерування №2", "port": "Ізмаїл", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 2", "actCode": "UA-IZM-202430", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-031", "name": "Металургійний вантажний район №3", "port": "Ізмаїл", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 1", "actCode": "UA-IZM-202431", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-032", "name": "Зерновий перевантажувальний комплекс №4", "port": "Ізмаїл", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 1", "actCode": "UA-IZM-202432", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-033", "name": "Термінал генеральних вантажів №5", "port": "Ізмаїл", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 1", "actCode": "UA-IZM-202433", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-034", "name": "Пасажирсько-службовий пірс №1", "port": "Рені", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 1", "actCode": "UA-REN-202434", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-035", "name": "Контейнерний термінал №2", "port": "Рені", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 2", "actCode": "UA-REN-202435", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-036", "name": "Наливний та олійний термінал №3", "port": "Рені", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 1", "actCode": "UA-REN-202436", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-037", "name": "Хіміко-індустріальний причал №4", "port": "Рені", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 1", "actCode": "UA-REN-202437", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-038", "name": "Наливний та олійний термінал №1", "port": "Усть-Дунайськ", "status": "open", "statusLabel": "Відкритий", "secLevel": "Рівень 1", "actCode": "UA-UDY-202438", "actValid": true, "planStatus": "active", "planLabel": "Діючий PFSP"}, {"id": "PF-039", "name": "Портовий засіб ODS-1 (Консервація причалу / ремонт)", "port": "Одеса", "status": "inactive", "statusLabel": "Неактивний", "secLevel": "Призупинено", "actCode": "UA-ODS-202439", "actValid": true, "planStatus": "inactive", "planLabel": "Недіючий PFSP"}, {"id": "PF-040", "name": "Портовий засіб ODS-2 (Консервація причалу / ремонт)", "port": "Одеса", "status": "inactive", "statusLabel": "Неактивний", "secLevel": "Призупинено", "actCode": "UA-ODS-202440", "actValid": true, "planStatus": "inactive", "planLabel": "Недіючий PFSP"}, {"id": "PF-041", "name": "Портовий засіб ILK-1 (Технічне переоснащення)", "port": "Чорноморськ", "status": "inactive", "statusLabel": "Неактивний", "secLevel": "Призупинено", "actCode": "UA-ILK-202441", "actValid": true, "planStatus": "inactive", "planLabel": "Недіючий PFSP"}, {"id": "PF-042", "name": "Портовий засіб ILK-2 (Технічне переоснащення)", "port": "Чорноморськ", "status": "inactive", "statusLabel": "Неактивний", "secLevel": "Призупинено", "actCode": "UA-ILK-202442", "actValid": true, "planStatus": "inactive", "planLabel": "Недіючий PFSP"}, {"id": "PF-043", "name": "Портовий засіб NLV-1 (Порт тимчасово закритий)", "port": "Миколаїв", "status": "inactive", "statusLabel": "Неактивний", "secLevel": "Призупинено", "actCode": "Термін дії призуп.", "actValid": false, "planStatus": "inactive", "planLabel": "Недіючий PFSP"}, {"id": "PF-044", "name": "Портовий засіб NLV-2 (Порт тимчасово закритий)", "port": "Миколаїв", "status": "inactive", "statusLabel": "Неактивний", "secLevel": "Призупинено", "actCode": "Термін дії призуп.", "actValid": false, "planStatus": "inactive", "planLabel": "Недіючий PFSP"}, {"id": "PF-045", "name": "Портовий засіб NLV-3 (Порт тимчасово закритий)", "port": "Миколаїв", "status": "inactive", "statusLabel": "Неактивний", "secLevel": "Призупинено", "actCode": "Термін дії призуп.", "actValid": false, "planStatus": "inactive", "planLabel": "Недіючий PFSP"}, {"id": "PF-046", "name": "Портовий засіб NLV-4 (Порт тимчасово закритий)", "port": "Миколаїв", "status": "inactive", "statusLabel": "Неактивний", "secLevel": "Призупинено", "actCode": "Термін дії призуп.", "actValid": false, "planStatus": "inactive", "planLabel": "Недіючий PFSP"}, {"id": "PF-047", "name": "Портовий засіб NLV-5 (Порт тимчасово закритий)", "port": "Миколаїв", "status": "inactive", "statusLabel": "Неактивний", "secLevel": "Призупинено", "actCode": "Термін дії призуп.", "actValid": false, "planStatus": "inactive", "planLabel": "Недіючий PFSP"}, {"id": "PF-048", "name": "Портовий засіб NLV-6 (Порт тимчасово закритий)", "port": "Миколаїв", "status": "inactive", "statusLabel": "Неактивний", "secLevel": "Призупинено", "actCode": "Термін дії призуп.", "actValid": false, "planStatus": "inactive", "planLabel": "Недіючий PFSP"}, {"id": "PF-049", "name": "Портовий засіб OLV-1 (Порт тимчасово закритий)", "port": "Ольвія", "status": "inactive", "statusLabel": "Неактивний", "secLevel": "Призупинено", "actCode": "Термін дії призуп.", "actValid": false, "planStatus": "inactive", "planLabel": "Недіючий PFSP"}, {"id": "PF-050", "name": "Портовий засіб OLV-2 (Порт тимчасово закритий)", "port": "Ольвія", "status": "inactive", "statusLabel": "Неактивний", "secLevel": "Призупинено", "actCode": "Термін дії призуп.", "actValid": false, "planStatus": "inactive", "planLabel": "Недіючий PFSP"}, {"id": "PF-051", "name": "Портовий засіб KHE-1 (Зона бойових дій)", "port": "Херсон", "status": "inactive", "statusLabel": "Неактивний", "secLevel": "Призупинено", "actCode": "Термін дії призуп.", "actValid": false, "planStatus": "inactive", "planLabel": "Недіючий PFSP"}, {"id": "PF-052", "name": "Портовий засіб KHE-2 (Зона бойових дій)", "port": "Херсон", "status": "inactive", "statusLabel": "Неактивний", "secLevel": "Призупинено", "actCode": "Термін дії призуп.", "actValid": false, "planStatus": "inactive", "planLabel": "Недіючий PFSP"}, {"id": "PF-053", "name": "Портовий засіб MPW-1 (Тимчасова окупація)", "port": "Маріуполь", "status": "inactive", "statusLabel": "Неактивний", "secLevel": "Призупинено", "actCode": "Термін дії призуп.", "actValid": false, "planStatus": "inactive", "planLabel": "Недіючий PFSP"}, {"id": "PF-054", "name": "Портовий засіб MPW-2 (Тимчасова окупація)", "port": "Маріуполь", "status": "inactive", "statusLabel": "Неактивний", "secLevel": "Призупинено", "actCode": "Термін дії призуп.", "actValid": false, "planStatus": "inactive", "planLabel": "Недіючий PFSP"}, {"id": "PF-055", "name": "Портовий засіб MPW-3 (Тимчасова окупація)", "port": "Маріуполь", "status": "inactive", "statusLabel": "Неактивний", "secLevel": "Призупинено", "actCode": "Термін дії призуп.", "actValid": false, "planStatus": "inactive", "planLabel": "Недіючий PFSP"}, {"id": "PF-056", "name": "Портовий засіб BRD-1 (Тимчасова окупація)", "port": "Бердянськ", "status": "inactive", "statusLabel": "Неактивний", "secLevel": "Призупинено", "actCode": "Термін дії призуп.", "actValid": false, "planStatus": "inactive", "planLabel": "Недіючий PFSP"}, {"id": "PF-057", "name": "Портовий засіб SKA-1 (Тимчасова окупація)", "port": "Скадовськ", "status": "inactive", "statusLabel": "Неактивний", "secLevel": "Призупинено", "actCode": "Термін дії призуп.", "actValid": false, "planStatus": "inactive", "planLabel": "Недіючий PFSP"}, {"id": "PF-058", "name": "Портовий засіб BGD-1 (Суднозаходи призупинено)", "port": "Білгород-Дністровський", "status": "inactive", "statusLabel": "Неактивний", "secLevel": "Призупинено", "actCode": "Термін дії призуп.", "actValid": false, "planStatus": "inactive", "planLabel": "Недіючий PFSP"}, {"id": "PF-059", "name": "Портовий засіб REN-1 (План на перегляді)", "port": "Рені", "status": "inactive", "statusLabel": "Неактивний", "secLevel": "Призупинено", "actCode": "Термін дії призуп.", "actValid": false, "planStatus": "inactive", "planLabel": "Недіючий PFSP"}, {"id": "PF-060", "name": "Портовий засіб UDY-1 (Резервний термінал)", "port": "Усть-Дунайськ", "status": "inactive", "statusLabel": "Неактивний", "secLevel": "Призупинено", "actCode": "Термін дії призуп.", "actValid": false, "planStatus": "inactive", "planLabel": "Недіючий PFSP"}, {"id": "PF-061", "name": "Портовий засіб YUZ-1 (Реконструкція гідротехніки)", "port": "Південний", "status": "inactive", "statusLabel": "Неактивний", "secLevel": "Призупинено", "actCode": "Термін дії призуп.", "actValid": false, "planStatus": "inactive", "planLabel": "Недіючий PFSP"}, {"id": "PF-062", "name": "Портовий засіб YUZ-2 (Реконструкція гідротехніки)", "port": "Південний", "status": "inactive", "statusLabel": "Неактивний", "secLevel": "Призупинено", "actCode": "Термін дії призуп.", "actValid": false, "planStatus": "inactive", "planLabel": "Недіючий PFSP"}, {"id": "PF-063", "name": "Портовий засіб IZM-1 (Оновлення оцінки охорони)", "port": "Ізмаїл", "status": "inactive", "statusLabel": "Неактивний", "secLevel": "Призупинено", "actCode": "Термін дії призуп.", "actValid": false, "planStatus": "inactive", "planLabel": "Недіючий PFSP"}, {"id": "PF-064", "name": "Портовий засіб IZM-2 (Оновлення оцінки охорони)", "port": "Ізмаїл", "status": "inactive", "statusLabel": "Неактивний", "secLevel": "Призупинено", "actCode": "Термін дії призуп.", "actValid": false, "planStatus": "inactive", "planLabel": "Недіючий PFSP"}];
+    var SAR_UNITS = [{"unit": "РК «Сапфір»", "base": "Одеса", "status": "На чергуванні", "readiness": "15 хв"}, {"unit": "РК «Олександр Охрименко»", "base": "Південний", "status": "На чергуванні", "readiness": "15 хв"}, {"unit": "ПРК-01 «Чорноморець»", "base": "Чорноморськ", "status": "На чергуванні", "readiness": "10 хв"}, {"unit": "ПРК-03 «Дунай»", "base": "Ізмаїл", "status": "На чергуванні", "readiness": "10 хв"}, {"unit": "ПРК-05 «Рені»", "base": "Рені", "status": "На чергуванні", "readiness": "15 хв"}, {"unit": "ПРК-07 «Шквал»", "base": "Усть-Дунайськ", "status": "На чергуванні", "readiness": "20 хв"}, {"unit": "ШРЧ-12 (швидкісний катер)", "base": "Одеса", "status": "На чергуванні", "readiness": "5 хв"}, {"unit": "ШРЧ-14 (швидкісний катер)", "base": "Чорноморськ", "status": "На чергуванні", "readiness": "5 хв"}, {"unit": "ШРЧ-16 (швидкісний катер)", "base": "Ізмаїл", "status": "На чергуванні", "readiness": "5 хв"}, {"unit": "МРКЦ Одеса (берегова група)", "base": "Одеса", "status": "На чергуванні", "readiness": "Постійна"}, {"unit": "МРКП Ізмаїл (берегова група)", "base": "Ізмаїл", "status": "На чергуванні", "readiness": "Постійна"}, {"unit": "ГРП-02 (водолазно-рятувальна)", "base": "Одеса", "status": "На чергуванні", "readiness": "20 хв"}, {"unit": "Авіаційна група (вертоліт Мі-8)", "base": "Одеса-Схід", "status": "На чергуванні", "readiness": "30 хв"}, {"unit": "ПРК-09 «Бриз»", "base": "Південний", "status": "На чергуванні", "readiness": "15 хв"}, {"unit": "ПРК-02 «Аметист»", "base": "Одеса", "status": "Технічний резерв", "readiness": "Регламент"}, {"unit": "ШРЧ-11", "base": "Чорноморськ", "status": "Технічний резерв", "readiness": "ТО-2"}, {"unit": "ПРК-04 «Лиман»", "base": "Резервна база", "status": "Передислокація", "readiness": "Резерв"}, {"unit": "БРЗ «Азов»", "base": "Резервна база", "status": "Консервація", "readiness": "Не активний"}];
+    var SAR_KPI_DETAILS = {"distress": {"title": "1.1.1 Сигнали лиха (отримано та опрацьовано)", "events": [{"time": "09.12 04:18", "vessel": "m/v Kestrel (IMO 9412803)", "channel": "GMDSS DSC Ch.70 / VHF 16", "action": "Підтверджено, встановлено зв'язок, залучено РК", "status": "Опрацьовано"}, {"time": "08.12 21:40", "vessel": "Маломірне судно «Альбатрос»", "channel": "VHF 16 / ЦУР Одеса", "action": "Втрата ходу в прибережній зоні, надано буксирування", "status": "Завершено"}, {"time": "08.12 15:05", "vessel": "EPIRB 406 МГц (тестова/хибна)", "channel": "Cospas-Sarsat LUT", "action": "Верифіковано через судновласника, хибне спрацювання", "status": "Закрито"}]}, "operations": {"title": "1.1.2 Пошуково-рятувальні операції", "events": [{"time": "09.12 04:25", "vessel": "Операція SAR-2026-094", "channel": "Район підходу до п. Чорноморськ", "action": "Вихід ПРК-01, стабілізація аварійного буксира", "status": "Успішно"}, {"time": "08.12 21:48", "vessel": "Операція SAR-2026-093", "channel": "Сулинський підхід, миля 4", "action": "Евакуація 3 членів екіпажу на борт ПРК-03", "status": "Успішно"}]}, "rescued": {"title": "1.1.3 Врятовано / надано допомогу особам", "events": [{"time": "09.12 05:10", "vessel": "Екіпаж аварійного судна (4 особи)", "channel": "Мед. евакуація / огляд", "action": "Доставлено на причал, стан задовільний", "status": "Врятовано: 4"}, {"time": "08.12 22:30", "vessel": "Екіпаж «Альбатрос» (3 особи)", "channel": "Порт Ізмаїл", "action": "Обігрів та первинна медична допомога", "status": "Врятовано: 3"}]}, "escort": {"title": "1.1.4 Супровід суден рятувальними засобами", "events": [{"time": "09.12 07:15", "vessel": "m/v Nordica Grain (DWT 62,000)", "channel": "Підхідний канал п. Південний", "action": "Супровід ПРК-09 під час проходження в штормових умовах", "status": "Завершено"}, {"time": "09.12 02:30", "vessel": "m/v Maris Star", "channel": "МПК гирло «Бистре»", "action": "Чергування ПРК-03 на точці зустрічі", "status": "Завершено"}, {"time": "08.12 19:10", "vessel": "Конвой №142 (2 судна)", "channel": "Зовнішній рейд Одеса", "action": "Прикриття РК «Сапфір» на період швартовних операцій", "status": "Завершено"}]}, "safety": {"title": "1.1.5 Повідомлення категорії «Безпека» (Safety)", "events": [{"time": "09.12 08:00", "vessel": "Берегові радіостанції НАВТЕКС", "channel": "518 кГц / VHF", "action": "Передано 11 навігаційних попереджень (ПРИП / NAVAREA III)", "status": "Опрацьовано"}, {"time": "09.12 01:15", "vessel": "Запити суден у коридорі (8 суден)", "channel": "VHF Ch.16 / 14", "action": "Підтверджено гідрометео- та безпекову обстановку", "status": "Опрацьовано"}]}};
+    var VESSEL_BREAKDOWN = [{"category": "Суховантажні та балкерні судна", "total": 42, "issc": 41, "flag": "Україна", "note": "Зернові та генеральні перевезення"}, {"category": "Танкери та газовози", "total": 14, "issc": 14, "flag": "Україна", "note": "100% чинні свідоцтва ISSC"}, {"category": "Судна забезпечення, буксири та технічний флот (>500 GT)", "total": 36, "issc": 33, "flag": "Україна", "note": "3 судна на плановому доковому ремонті"}, {"category": "Контейнеровози та судна Ro-Ro / пасажирські", "total": 9, "issc": 9, "flag": "Україна", "note": "100% відповідність Главі XI-2 SOLAS"}, {"category": "Науково-дослідні та рятувальні судна", "total": 13, "issc": 11, "flag": "Україна", "note": "2 судна у процедурі подовження ISSC"}];
 
-    // Оновлення інтерфейсу
-    function renderDashboard(data) {
-      currentDashboardState = data;
-
-      // Global Header
-      document.getElementById("global-sync-time").innerText = data.mprs?.lastUpdated || new Date().toLocaleTimeString('uk-UA');
-
-      // 1.1 МПРС
-      if (data.mprs) {
-        document.getElementById("mprs-timestamp").innerText = data.mprs.lastUpdated || "--";
-        document.getElementById("mprs-distress-24h").innerText = data.mprs.distressSignals24h ?? 0;
-        document.getElementById("mprs-distress-ytd").innerText = data.mprs.distressSignalsYTD ?? 0;
-        document.getElementById("mprs-sar-24h").innerText = data.mprs.sarOperations24h ?? 0;
-        document.getElementById("mprs-sar-ytd").innerText = data.mprs.sarOperationsYTD ?? 0;
-        document.getElementById("mprs-rescued-24h").innerText = (data.mprs.rescuedPersons24h ?? 0) + " осіб";
-        document.getElementById("mprs-rescued-ytd").innerText = data.mprs.rescuedPersonsYTD ?? 0;
-        document.getElementById("mprs-escort-24h").innerText = data.mprs.vesselEscorts24h ?? 0;
-        document.getElementById("mprs-escort-ytd").innerText = data.mprs.vesselEscortsYTD ?? 0;
-        document.getElementById("mprs-safety-24h").innerText = data.mprs.safetyCalls24h ?? 0;
-        document.getElementById("mprs-safety-ytd").innerText = data.mprs.safetyCallsYTD ?? 0;
-        document.getElementById("mprs-ready-duty").innerText = data.mprs.readyUnitsOnDuty ?? 0;
-        document.getElementById("mprs-ready-total").innerText = data.mprs.readyUnitsTotal ?? 0;
+    function applyDataset(data) {
+      if (!data || typeof data !== `object`) return;
+      if (typeof data.reference_date === `string` && data.reference_date.trim()) {
+        REFERENCE_DATE = data.reference_date.trim();
       }
-
-      // 1.2 АМПУ
-      if (data.ampu) {
-        document.getElementById("ampu-timestamp").innerText = data.ampu.lastUpdated || "--";
-        
-        // Список портів АМПУ
-        const portsContainer = document.getElementById("ampu-ports-list");
-        if (data.ampu.portsStatus && Array.isArray(data.ampu.portsStatus)) {
-          document.getElementById("ampu-ports-count").innerText = data.ampu.portsStatus.length + " портів";
-          portsContainer.innerHTML = data.ampu.portsStatus.map(p => {
-            const isRestricted = p.status.includes("обмежень");
-            const badgeClass = isRestricted ? "bg-amber-950/80 text-amber-300 border-amber-800" : "bg-emerald-950/80 text-emerald-300 border-emerald-800";
-            return `
-              <div class="p-1.5 rounded bg-slate-900/90 border border-slate-800 flex items-center justify-between">
-                <div>
-                  <strong class="text-slate-100 block text-[11px] font-semibold">${p.name}</strong>
-                  <span class="text-[9px] text-slate-400">${p.format}</span>
-                </div>
-                <span class="text-[9px] font-bold px-1.5 py-0.5 rounded border ${badgeClass}">${p.status}</span>
-              </div>
-            `;
-          }).join("");
-        }
-
-        // Канали
-        document.getElementById("channel-sulina").innerText = data.ampu.sulinaChannel || "--";
-        document.getElementById("channel-bystre").innerText = data.ampu.bystreMouth || "--";
-        document.getElementById("channel-bdl").innerText = data.ampu.bdlChannel || "--";
-        document.getElementById("channel-kherson").innerText = data.ampu.khersonChannel || "--";
-        document.getElementById("channel-corridor").innerText = data.ampu.ukrainianCorridor || "--";
+      if (typeof data.ministry === `string` && data.ministry.trim()) {
+        var mEl = document.getElementById(`ministry-name`);
+        if (mEl) mEl.textContent = data.ministry.trim();
       }
-
-      // 2. PortSecurity
-      if (data.portSecurity) {
-        document.getElementById("sec-current-date").innerText = data.portSecurity.currentDate || new Date().toLocaleDateString('uk-UA');
-        document.getElementById("sec-updated-at").innerText = data.portSecurity.lastUpdated || "--";
-        
-        document.getElementById("sec-ports-total").innerText = data.portSecurity.portsTotal ?? 18;
-        document.getElementById("sec-ports-open").innerText = (data.portSecurity.portsOpen ?? 6) + " 🔍";
-        document.getElementById("sec-ports-closed").innerText = (data.portSecurity.portsClosed ?? 5) + " 🔍";
-        document.getElementById("sec-ports-inactive").innerText = (data.portSecurity.portsInactive ?? 7) + " 🔍";
-
-        document.getElementById("sec-fac-total").innerText = data.portSecurity.facilitiesTotal ?? 142;
-        document.getElementById("sec-fac-open").innerText = (data.portSecurity.facilitiesOpen ?? 48) + " 🔍";
-        document.getElementById("sec-fac-inactive").innerText = (data.portSecurity.facilitiesInactive ?? 94) + " 🔍";
-
-        document.getElementById("sec-acts-count").innerText = data.portSecurity.complianceActsDate ?? 0;
-        document.getElementById("sec-plans-active").innerText = data.portSecurity.activeSecurityPlansDate ?? 0;
-        document.getElementById("sec-plans-inactive").innerText = data.portSecurity.inactiveSecurityPlansDate ?? 0;
-
-        document.getElementById("sec-ships-ua").innerText = data.portSecurity.uaConventionShips ?? 0;
-        document.getElementById("sec-certs-count").innerText = data.portSecurity.internationalSecurityCerts ?? 0;
+      if (typeof data.department === `string` && data.department.trim()) {
+        var dEl = document.getElementById(`department-name`);
+        if (dEl) dEl.textContent = data.department.trim();
       }
-
-      lucide.createIcons();
+      if (data.sar && typeof data.sar === `object`) {
+        state.sar = Object.assign({}, state.sar, data.sar);
+      }
+      if (Array.isArray(data.operatingPorts)) OPERATING_PORTS = data.operatingPorts;
+      if (Array.isArray(data.channels)) CHANNELS = data.channels;
+      if (Array.isArray(data.allPortsRegistry)) ALL_PORTS_REGISTRY = data.allPortsRegistry;
+      if (Array.isArray(data.portFacilities)) PORT_FACILITIES = data.portFacilities;
+      if (Array.isArray(data.sarUnits)) SAR_UNITS = data.sarUnits;
+      if (data.sarKpiDetails && typeof data.sarKpiDetails === `object`) SAR_KPI_DETAILS = data.sarKpiDetails;
+      if (Array.isArray(data.vesselBreakdown)) VESSEL_BREAKDOWN = data.vesselBreakdown;
     }
 
-    // Асинхронний fetch із кеш-бастінгом
-    async function loadDashboardData() {
-      const icon = document.getElementById("refresh-icon");
-      if (icon) icon.classList.add("rotate-180");
+    function setTheme(themeName) {
+      var chosen = VALID_THEMES.indexOf(themeName) !== -1 ? themeName : `ministry`;
+      state.theme = chosen;
+      document.documentElement.setAttribute(`data-theme`, chosen);
+
+      var btns = document.querySelectorAll(`.theme-btn[data-theme-choice]`);
+      for (var i = 0; i < btns.length; i++) {
+        var btn = btns[i];
+        var active = btn.getAttribute(`data-theme-choice`) === chosen;
+        btn.setAttribute(`aria-pressed`, active ? `true` : `false`);
+      }
 
       try {
-        const response = await fetch('./dashboard-data.json?t=' + Date.now(), { cache: 'no-store' });
-        if (response.ok) {
-          const freshData = await response.json();
-          renderDashboard(freshData);
-          document.getElementById("data-status-badge").innerHTML = "🟢 Онлайн БД";
-          document.getElementById("data-status-badge").className = "text-emerald-400 font-semibold";
-        } else {
-          throw new Error("JSON response not OK");
-        }
-      } catch (err) {
-        console.warn("Використовується автономний локальний датасет:", err);
-        renderDashboard(DEFAULT_DATA);
-        document.getElementById("data-status-badge").innerHTML = "🟡 Локальний режим";
-        document.getElementById("data-status-badge").className = "text-amber-400 font-semibold";
-      } finally {
-        setTimeout(() => { if (icon) icon.classList.remove("rotate-180"); }, 500);
+        localStorage.setItem(THEME_STORAGE_KEY, chosen);
+      } catch (e) {}
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          window.notebookAppApi.setAppState({ theme: state.theme, autoRefresh: state.autoRefresh, sar: state.sar });
+        } catch (e) {}
       }
+    }
+
+    function formatTimeNow() {
+      var now = new Date();
+      var hh = String(now.getHours()).padStart(2, `0`);
+      var mm = String(now.getMinutes()).padStart(2, `0`);
+      var ss = String(now.getSeconds()).padStart(2, `0`);
+      return hh + `:` + mm + `:` + ss;
+    }
+
+    function formatSpacedNumber(num) {
+      return String(num).replace(/\B(?=(\d{3})+(?!\d))/g, ` `);
+    }
+
+    function updateClocksAndTimestamps(isSyncEvent) {
+      var timeStr = formatTimeNow();
+      var headerDate = document.getElementById(`header-date`);
+      var headerTime = document.getElementById(`header-time`);
+      if (headerDate) headerDate.textContent = REFERENCE_DATE;
+      if (headerTime) headerTime.textContent = timeStr;
+
+      if (isSyncEvent || !state.lastSyncTime) {
+        state.lastSyncTime = timeStr;
+        var opsSync = document.getElementById(`ops-sync-label`);
+        var mprsTs = document.getElementById(`mprs-timestamp`);
+        var ampuTs = document.getElementById(`ampu-timestamp`);
+        var secTs = document.getElementById(`security-timestamp`);
+        var fullStamp = REFERENCE_DATE + ` · ` + state.lastSyncTime;
+        if (opsSync) opsSync.textContent = `Оновлено: ` + fullStamp;
+        if (mprsTs) mprsTs.textContent = fullStamp;
+        if (ampuTs) ampuTs.textContent = fullStamp;
+        if (secTs) secTs.textContent = fullStamp;
+      }
+    }
+
+    function renderSarMetrics() {
+      var s = state.sar;
+      var el = function(id) { return document.getElementById(id); };
+      if (el(`sar-distress-24h`)) el(`sar-distress-24h`).textContent = s.distress24h;
+      if (el(`sar-distress-ytd`)) el(`sar-distress-ytd`).textContent = formatSpacedNumber(s.distressYtd);
+      if (el(`sar-ops-24h`)) el(`sar-ops-24h`).textContent = s.ops24h;
+      if (el(`sar-ops-ytd`)) el(`sar-ops-ytd`).textContent = formatSpacedNumber(s.opsYtd);
+      if (el(`sar-rescued-24h`)) el(`sar-rescued-24h`).textContent = s.rescued24h;
+      if (el(`sar-rescued-ytd`)) el(`sar-rescued-ytd`).textContent = formatSpacedNumber(s.rescuedYtd);
+      if (el(`sar-escort-24h`)) el(`sar-escort-24h`).textContent = s.escort24h;
+      if (el(`sar-escort-ytd`)) el(`sar-escort-ytd`).textContent = formatSpacedNumber(s.escortYtd);
+      if (el(`sar-safety-24h`)) el(`sar-safety-24h`).textContent = s.safety24h;
+      if (el(`sar-safety-ytd`)) el(`sar-safety-ytd`).textContent = formatSpacedNumber(s.safetyYtd);
+      if (el(`sar-units-ratio`)) el(`sar-units-ratio`).textContent = s.unitsOnDuty + ` / ` + s.unitsTotal;
+      var pct = Math.round((s.unitsOnDuty / s.unitsTotal) * 100);
+      if (el(`sar-units-pct`)) el(`sar-units-pct`).textContent = pct + `%`;
+      var bar = el(`sar-units-bar`);
+      if (bar) bar.style.width = ((s.unitsOnDuty / s.unitsTotal) * 100).toFixed(1) + `%`;
+    }
+
+    function renderOperatingPorts() {
+      var container = document.getElementById(`operating-ports-list`);
+      if (!container) return;
+      var html = ``;
+      for (var i = 0; i < OPERATING_PORTS.length; i++) {
+        var p = OPERATING_PORTS[i];
+        var badgeClass = p.statusType === `unrestricted` ? `badge-sage` : `badge-amber`;
+        html += `<button type="button" class="list-row-btn" onclick="openOperatingPortDetail('${p.id}')">` +
+          `<div class="row-main">` +
+            `<span class="row-name">${p.name}</span>` +
+            `<span class="row-meta">${p.format}</span>` +
+          `</div>` +
+          `<span class="badge ${badgeClass}">${p.statusLabel}</span>` +
+        `</button>`;
+      }
+      container.innerHTML = html;
+    }
+
+    function renderChannels() {
+      var container = document.getElementById(`channels-list`);
+      if (!container) return;
+      var html = ``;
+      for (var i = 0; i < CHANNELS.length; i++) {
+        var ch = CHANNELS[i];
+        var badgeClass = `badge-sage`;
+        if (ch.statusType === `restricted`) badgeClass = `badge-amber`;
+        if (ch.statusType === `closed`) badgeClass = `badge-error`;
+        html += `<button type="button" class="list-row-btn" onclick="openChannelDetail('${ch.id}')">` +
+          `<div class="row-main">` +
+            `<span class="row-name">${ch.name}</span>` +
+            `<span class="row-meta">${ch.shortDesc}</span>` +
+          `</div>` +
+          `<span class="badge ${badgeClass}">${ch.statusLabel}</span>` +
+        `</button>`;
+      }
+      container.innerHTML = html;
+    }
+
+    function renderSecurityCounters() {
+      var openPorts = ALL_PORTS_REGISTRY.filter(function(p) { return p.status === `open`; }).length;
+      var closedPorts = ALL_PORTS_REGISTRY.filter(function(p) { return p.status === `closed`; }).length;
+      var inactivePorts = ALL_PORTS_REGISTRY.filter(function(p) { return p.status === `inactive`; }).length;
+
+      var openFac = PORT_FACILITIES.filter(function(f) { return f.status === `open`; }).length;
+      var inactiveFac = PORT_FACILITIES.filter(function(f) { return f.status === `inactive`; }).length;
+
+      var actsCount = PORT_FACILITIES.filter(function(f) { return f.actValid; }).length;
+      var activePlans = PORT_FACILITIES.filter(function(f) { return f.planStatus === `active`; }).length;
+      var inactivePlans = PORT_FACILITIES.filter(function(f) { return f.planStatus === `inactive`; }).length;
+
+      var setTxt = function(id, val) {
+        var node = document.getElementById(id);
+        if (node) node.textContent = val;
+      };
+
+      setTxt(`sec-ports-total`, ALL_PORTS_REGISTRY.length);
+      setTxt(`sec-ports-open`, openPorts);
+      setTxt(`sec-ports-closed`, closedPorts);
+      setTxt(`sec-ports-inactive`, inactivePorts);
+
+      setTxt(`sec-fac-total`, PORT_FACILITIES.length);
+      setTxt(`sec-fac-open`, openFac);
+      setTxt(`sec-fac-inactive`, inactiveFac);
+
+      setTxt(`sec-acts-count`, actsCount);
+      setTxt(`sec-plans-active`, activePlans);
+      setTxt(`sec-plans-inactive`, inactivePlans);
+    }
+
+    function updateAutoRefreshUI() {
+      var btn = document.getElementById(`autorefresh-toggle`);
+      var stateText = document.getElementById(`autorefresh-state-text`);
+      var cdText = document.getElementById(`autorefresh-countdown`);
+      if (btn) btn.setAttribute(`aria-pressed`, state.autoRefresh ? `true` : `false`);
+      if (stateText) stateText.textContent = state.autoRefresh ? `УВІМК` : `ВИМК`;
+      if (cdText) cdText.textContent = state.autoRefresh ? `(` + state.countdown + ` с)` : `(пауза)`;
+    }
+
+    async function persistDashboardState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState({
+            theme: state.theme,
+            autoRefresh: state.autoRefresh,
+            sar: state.sar
+          });
+        } catch (e) {}
+      }
+    }
+
+    function toggleAutoRefresh() {
+      state.autoRefresh = !state.autoRefresh;
+      if (state.autoRefresh) {
+        state.countdown = AUTO_REFRESH_PERIOD;
+      }
+      updateAutoRefreshUI();
+      persistDashboardState();
     }
 
     function manualRefresh() {
-      countdownValue = 30;
-      loadDashboardData();
+      var icon = document.getElementById(`refresh-icon`);
+      if (icon) {
+        icon.classList.remove(`spinning`);
+        void icon.offsetWidth;
+        icon.classList.add(`spinning`);
+      }
+      performTelemetryTick();
+      state.countdown = AUTO_REFRESH_PERIOD;
+      updateAutoRefreshUI();
     }
 
-    // Таймер зворотного відліку
-    function startTimer() {
-      clearInterval(timerInterval);
-      timerInterval = setInterval(() => {
-        countdownValue--;
-        document.getElementById("timer-countdown").innerText = countdownValue;
-        if (countdownValue <= 0) {
-          countdownValue = 30;
-          loadDashboardData();
+    function performTelemetryTick() {
+      var deltaSafety = Math.random() < 0.45 ? 1 : 0;
+      if (deltaSafety > 0) {
+        state.sar.safety24h += deltaSafety;
+        state.sar.safetyYtd += deltaSafety;
+      }
+      renderSarMetrics();
+      updateClocksAndTimestamps(true);
+      persistDashboardState();
+    }
+
+    function showModalShell(title, subtitle, showToolbar) {
+      var backdrop = document.getElementById(`modal-backdrop`);
+      var titleEl = document.getElementById(`modal-title`);
+      var subEl = document.getElementById(`modal-subtitle`);
+      var toolbar = document.getElementById(`modal-toolbar`);
+      var searchInput = document.getElementById(`modal-search-input`);
+
+      if (titleEl) titleEl.textContent = title;
+      if (subEl) subEl.textContent = subtitle;
+      if (toolbar) toolbar.style.display = showToolbar ? `flex` : `none`;
+      if (searchInput) searchInput.value = state.modalSearch;
+      if (backdrop) backdrop.classList.add(`open`);
+    }
+
+    function closeModal() {
+      var backdrop = document.getElementById(`modal-backdrop`);
+      if (backdrop) backdrop.classList.remove(`open`);
+      state.modalMode = null;
+    }
+
+    function handleBackdropClick(event) {
+      if (event && event.target && event.target.id === `modal-backdrop`) {
+        closeModal();
+      }
+    }
+
+    function onModalSearch(val) {
+      state.modalSearch = (val || ``).trim().toLowerCase();
+      renderActiveModalBody();
+    }
+
+    function setModalFilter(filterVal) {
+      state.modalFilter = filterVal;
+      renderActiveModalBody();
+    }
+
+    function openPortsModal(filterKey) {
+      state.modalMode = `ports`;
+      state.modalFilter = filterKey || `all`;
+      state.modalSearch = ``;
+      showModalShell(
+        `2.1 Реєстр морських портів України (PortSecurity)`,
+        `Розподіл за поточним статусом експлуатації та режимом судноплавства`,
+        true
+      );
+      renderActiveModalBody();
+    }
+
+    function openFacilitiesModal(filterKey) {
+      state.modalMode = `facilities`;
+      state.modalFilter = filterKey || `all`;
+      state.modalSearch = ``;
+      showModalShell(
+        `2.2 Реєстр портових засобів (Кодекс ОСПЗ / ISPS)`,
+        `Перелік терміналів, актів відповідності (SoCPF) та планів охорони (PFSP)`,
+        true
+      );
+      renderActiveModalBody();
+    }
+
+    function openSecurityDocsModal(filterKey) {
+      state.modalMode = `docs`;
+      state.modalFilter = filterKey || `all`;
+      state.modalSearch = ``;
+      showModalShell(
+        `2.3 Акти відповідності та плани охорони портових засобів`,
+        `Чинні Акти відповідності (42), діючі плани охорони (38) та призупинені плани (26)`,
+        true
+      );
+      renderActiveModalBody();
+    }
+
+    function renderActiveModalBody() {
+      var tabsEl = document.getElementById(`modal-tabs`);
+      var bodyEl = document.getElementById(`modal-body`);
+      var fLeft = document.getElementById(`modal-footer-left`);
+      var fRight = document.getElementById(`modal-footer-right`);
+      if (!tabsEl || !bodyEl) return;
+
+      var q = state.modalSearch;
+
+      if (state.modalMode === `ports`) {
+        var counts = {
+          all: ALL_PORTS_REGISTRY.length,
+          open: ALL_PORTS_REGISTRY.filter(function(p) { return p.status === `open`; }).length,
+          closed: ALL_PORTS_REGISTRY.filter(function(p) { return p.status === `closed`; }).length,
+          inactive: ALL_PORTS_REGISTRY.filter(function(p) { return p.status === `inactive`; }).length
+        };
+        var tabItems = [
+          { key: `all`, label: `Усі (` + counts.all + `)` },
+          { key: `open`, label: `Відкриті (` + counts.open + `)` },
+          { key: `closed`, label: `Закриті (` + counts.closed + `)` },
+          { key: `inactive`, label: `Неактивні (` + counts.inactive + `)` }
+        ];
+        tabsEl.innerHTML = tabItems.map(function(t) {
+          return `<button type="button" class="tab-btn ${state.modalFilter === t.key ? `active` : ``}" onclick="setModalFilter('${t.key}')">${t.label}</button>`;
+        }).join(``);
+
+        var filteredPorts = ALL_PORTS_REGISTRY.filter(function(p) {
+          var matchFilter = state.modalFilter === `all` || p.status === state.modalFilter;
+          var matchSearch = !q || p.name.toLowerCase().indexOf(q) !== -1 || p.locode.toLowerCase().indexOf(q) !== -1 || p.basin.toLowerCase().indexOf(q) !== -1;
+          return matchFilter && matchSearch;
+        });
+
+        if (filteredPorts.length === 0) {
+          bodyEl.innerHTML = `<div class="empty-state"><strong>Записів не знайдено</strong><span>Спробуйте змінити пошуковий запит або переключити фільтр статусу.</span></div>`;
+        } else {
+          var rowsHtml = filteredPorts.map(function(p) {
+            var bCls = p.status === `open` ? `badge-sage` : (p.status === `closed` ? `badge-amber` : `badge-muted`);
+            return `<tr>` +
+              `<td><strong>${p.name}</strong></td>` +
+              `<td style="font-family:var(--font-label);">${p.locode}</td>` +
+              `<td>${p.basin}</td>` +
+              `<td><span class="badge ${bCls}">${p.statusLabel}</span></td>` +
+              `<td class="num-cell">${p.facilities}</td>` +
+              `<td style="color:var(--on-surface-variant);font-size:var(--label-size);">${p.note}</td>` +
+            `</tr>`;
+          }).join(``);
+
+          bodyEl.innerHTML = `<table class="data-table">` +
+            `<thead><tr><th>Морський порт</th><th>Код</th><th>Басейн</th><th>Статус</th><th class="num-cell">Порт. засоби</th><th>Примітка</th></tr></thead>` +
+            `<tbody>${rowsHtml}</tbody>` +
+          `</table>`;
+        }
+        if (fLeft) fLeft.textContent = `Показано портів: ` + filteredPorts.length + ` із ` + ALL_PORTS_REGISTRY.length;
+        if (fRight) fRight.textContent = `Оновлено: ` + REFERENCE_DATE + ` · ` + (state.lastSyncTime || formatTimeNow());
+      } else if (state.modalMode === `facilities`) {
+        var fCounts = {
+          all: PORT_FACILITIES.length,
+          open: PORT_FACILITIES.filter(function(f) { return f.status === `open`; }).length,
+          inactive: PORT_FACILITIES.filter(function(f) { return f.status === `inactive`; }).length
+        };
+        var fTabs = [
+          { key: `all`, label: `Усі (` + fCounts.all + `)` },
+          { key: `open`, label: `Відкриті (` + fCounts.open + `)` },
+          { key: `inactive`, label: `Неактивні (` + fCounts.inactive + `)` }
+        ];
+        tabsEl.innerHTML = fTabs.map(function(t) {
+          return `<button type="button" class="tab-btn ${state.modalFilter === t.key ? `active` : ``}" onclick="setModalFilter('${t.key}')">${t.label}</button>`;
+        }).join(``);
+
+        var filteredFac = PORT_FACILITIES.filter(function(f) {
+          var matchFilter = state.modalFilter === `all` || f.status === state.modalFilter;
+          var matchSearch = !q || f.name.toLowerCase().indexOf(q) !== -1 || f.port.toLowerCase().indexOf(q) !== -1 || f.actCode.toLowerCase().indexOf(q) !== -1;
+          return matchFilter && matchSearch;
+        });
+
+        if (filteredFac.length === 0) {
+          bodyEl.innerHTML = `<div class="empty-state"><strong>Портових засобів не знайдено</strong><span>Перевірте назву терміналу або порту.</span></div>`;
+        } else {
+          var facRows = filteredFac.map(function(f) {
+            var bCls = f.status === `open` ? `badge-sage` : `badge-muted`;
+            var pCls = f.planStatus === `active` ? `badge-cyan` : `badge-error`;
+            return `<tr>` +
+              `<td style="font-family:var(--font-label);font-size:var(--label-size);">${f.id}</td>` +
+              `<td><strong>${f.name}</strong></td>` +
+              `<td>${f.port}</td>` +
+              `<td><span class="badge ${bCls}">${f.statusLabel}</span></td>` +
+              `<td style="font-family:var(--font-label);font-size:var(--label-size);">${f.actCode}</td>` +
+              `<td><span class="badge ${pCls}">${f.planLabel}</span></td>` +
+            `</tr>`;
+          }).join(``);
+
+          bodyEl.innerHTML = `<table class="data-table">` +
+            `<thead><tr><th>ID</th><th>Портовий засіб</th><th>Порт</th><th>Статус</th><th>Акт відпов. (SoCPF)</th><th>План охорони</th></tr></thead>` +
+            `<tbody>${facRows}</tbody>` +
+          `</table>`;
+        }
+        if (fLeft) fLeft.textContent = `Показано портових засобів: ` + filteredFac.length + ` із ` + PORT_FACILITIES.length;
+        if (fRight) fRight.textContent = `Оновлено: ` + REFERENCE_DATE + ` · ` + (state.lastSyncTime || formatTimeNow());
+      } else if (state.modalMode === `docs`) {
+        var dCounts = {
+          all: PORT_FACILITIES.length,
+          acts: PORT_FACILITIES.filter(function(f) { return f.actValid; }).length,
+          active_plans: PORT_FACILITIES.filter(function(f) { return f.planStatus === `active`; }).length,
+          inactive_plans: PORT_FACILITIES.filter(function(f) { return f.planStatus === `inactive`; }).length
+        };
+        var dTabs = [
+          { key: `all`, label: `Усі об'єкти (` + dCounts.all + `)` },
+          { key: `acts`, label: `Акти відповідності (` + dCounts.acts + `)` },
+          { key: `active_plans`, label: `Діючі плани (` + dCounts.active_plans + `)` },
+          { key: `inactive_plans`, label: `Недіючі плани (` + dCounts.inactive_plans + `)` }
+        ];
+        tabsEl.innerHTML = dTabs.map(function(t) {
+          return `<button type="button" class="tab-btn ${state.modalFilter === t.key ? `active` : ``}" onclick="setModalFilter('${t.key}')">${t.label}</button>`;
+        }).join(``);
+
+        var filteredDocs = PORT_FACILITIES.filter(function(f) {
+          var matchFilter = true;
+          if (state.modalFilter === `acts`) matchFilter = f.actValid;
+          if (state.modalFilter === `active_plans`) matchFilter = f.planStatus === `active`;
+          if (state.modalFilter === `inactive_plans`) matchFilter = f.planStatus === `inactive`;
+          var matchSearch = !q || f.name.toLowerCase().indexOf(q) !== -1 || f.port.toLowerCase().indexOf(q) !== -1 || f.actCode.toLowerCase().indexOf(q) !== -1;
+          return matchFilter && matchSearch;
+        });
+
+        if (filteredDocs.length === 0) {
+          bodyEl.innerHTML = `<div class="empty-state"><strong>Документів не знайдено</strong><span>Змініть критерії фільтрації.</span></div>`;
+        } else {
+          var docRows = filteredDocs.map(function(f) {
+            var pCls = f.planStatus === `active` ? `badge-sage` : `badge-error`;
+            var actBadge = f.actValid ? `<span class="badge badge-cyan">${f.actCode}</span>` : `<span class="badge badge-muted">${f.actCode}</span>`;
+            return `<tr>` +
+              `<td><strong>${f.name}</strong></td>` +
+              `<td>${f.port}</td>` +
+              `<td>${actBadge}</td>` +
+              `<td><span class="badge ${pCls}">${f.planLabel}</span></td>` +
+              `<td style="font-family:var(--font-label);font-size:var(--label-size);">${f.secLevel}</td>` +
+            `</tr>`;
+          }).join(``);
+          bodyEl.innerHTML = `<table class="data-table">` +
+            `<thead><tr><th>Портовий засіб</th><th>Порт</th><th>Акт відповідності</th><th>Статус плану (PFSP)</th><th>Рівень охорони</th></tr></thead>` +
+            `<tbody>${docRows}</tbody>` +
+          `</table>`;
+        }
+        if (fLeft) fLeft.textContent = `Відображено записів: ` + filteredDocs.length;
+        if (fRight) fRight.textContent = `Реєстр ОСПЗ · ` + REFERENCE_DATE;
+      }
+    }
+
+    function openOperatingPortDetail(portId) {
+      var port = OPERATING_PORTS.find(function(p) { return p.id === portId; });
+      if (!port) return;
+      state.modalMode = `detail`;
+      showModalShell(port.name + ` (` + port.locode + `)`, `Оперативний статус ДП «АМПУ» · ` + port.statusLabel, false);
+
+      var bodyEl = document.getElementById(`modal-body`);
+      var fLeft = document.getElementById(`modal-footer-left`);
+      var fRight = document.getElementById(`modal-footer-right`);
+      var badgeCls = port.statusType === `unrestricted` ? `badge-sage` : `badge-amber`;
+
+      if (bodyEl) {
+        bodyEl.innerHTML = `<div class="detail-grid">` +
+          `<div class="detail-card"><span class="field-label">Поточний статус</span><span class="badge ${badgeCls}" style="align-self:flex-start;">${port.statusLabel}</span></div>` +
+          `<div class="detail-card"><span class="field-label">Формат роботи</span><strong style="font-size:var(--subhead-size);">${port.format}</strong></div>` +
+          `<div class="detail-card"><span class="field-label">Активні причали</span><strong style="font-family:var(--font-label);font-size:var(--subhead-size);">${port.berthsActive}</strong></div>` +
+          `<div class="detail-card"><span class="field-label">Макс. прохідна осадка</span><strong style="font-family:var(--font-label);font-size:var(--subhead-size);">${port.draftMax}</strong></div>` +
+        `</div>` +
+        `<div class="detail-card" style="margin-top:var(--space-md);">` +
+          `<span class="field-label">Оперативна примітка чергового диспетчера</span>` +
+          `<p style="margin:0;color:var(--on-surface);line-height:1.5;">${port.note}</p>` +
+        `</div>`;
+      }
+      if (fLeft) fLeft.textContent = `Код UN/LOCODE: ` + port.locode;
+      if (fRight) fRight.textContent = `ДП «АМПУ» · ` + REFERENCE_DATE + ` · ` + (state.lastSyncTime || formatTimeNow());
+    }
+
+    function openChannelDetail(channelId) {
+      var ch = CHANNELS.find(function(c) { return c.id === channelId; });
+      if (!ch) return;
+      state.modalMode = `detail`;
+      showModalShell(ch.name, `Навігаційний та безпековий режим судноплавного шляху`, false);
+
+      var bodyEl = document.getElementById(`modal-body`);
+      var fLeft = document.getElementById(`modal-footer-left`);
+      var fRight = document.getElementById(`modal-footer-right`);
+      var badgeCls = ch.statusType === `open` ? `badge-sage` : (ch.statusType === `restricted` ? `badge-amber` : `badge-error`);
+
+      if (bodyEl) {
+        bodyEl.innerHTML = `<div class="detail-grid">` +
+          `<div class="detail-card"><span class="field-label">Статус проходу</span><span class="badge ${badgeCls}" style="align-self:flex-start;">${ch.statusLabel}</span></div>` +
+          `<div class="detail-card"><span class="field-label">Допустима осадка</span><strong style="font-family:var(--font-label);font-size:var(--subhead-size);">${ch.maxDraft}</strong></div>` +
+          `<div class="detail-card"><span class="field-label">Режим руху</span><strong>${ch.mode}</strong></div>` +
+        `</div>` +
+        `<div class="detail-card" style="margin-top:var(--space-md);">` +
+          `<span class="field-label">Детальна інформація по каналу</span>` +
+          `<p style="margin:0;color:var(--on-surface);line-height:1.5;">${ch.details}</p>` +
+        `</div>`;
+      }
+      if (fLeft) fLeft.textContent = `Ділянка: ` + ch.shortDesc;
+      if (fRight) fRight.textContent = `ДП «АМПУ» · ` + REFERENCE_DATE + ` · ` + (state.lastSyncTime || formatTimeNow());
+    }
+
+    function openSarKpiModal(kpiKey) {
+      var item = SAR_KPI_DETAILS[kpiKey];
+      if (!item) return;
+      state.modalMode = `detail`;
+      showModalShell(item.title, `Журнал оперативної зміни КП «МПРС» за останні 24 години`, false);
+
+      var bodyEl = document.getElementById(`modal-body`);
+      var fLeft = document.getElementById(`modal-footer-left`);
+      var fRight = document.getElementById(`modal-footer-right`);
+
+      if (bodyEl) {
+        var rows = item.events.map(function(ev) {
+          return `<tr>` +
+            `<td style="font-family:var(--font-label);white-space:nowrap;">${ev.time}</td>` +
+            `<td><strong>${ev.vessel}</strong></td>` +
+            `<td style="font-size:var(--label-size);color:var(--on-surface-variant);">${ev.channel}</td>` +
+            `<td>${ev.action}</td>` +
+            `<td><span class="badge badge-sage">${ev.status}</span></td>` +
+          `</tr>`;
+        }).join(``);
+        bodyEl.innerHTML = `<table class="data-table">` +
+          `<thead><tr><th>Час</th><th>Судно / Операція</th><th>Канал / Район</th><th>Вжиті заходи</th><th>Результат</th></tr></thead>` +
+          `<tbody>${rows}</tbody>` +
+        `</table>`;
+      }
+      if (fLeft) fLeft.textContent = `Записів у журналі: ` + item.events.length;
+      if (fRight) fRight.textContent = `МРКЦ Одеса · ` + REFERENCE_DATE + ` · ` + (state.lastSyncTime || formatTimeNow());
+    }
+
+    function openSarDetailsModal() {
+      state.modalMode = `detail`;
+      showModalShell(
+        `1.1.6 Склад сил та засобів КП «МПРС» у постійній готовності`,
+        `На чергуванні: ` + state.sar.unitsOnDuty + ` з ` + state.sar.unitsTotal + ` одиниць пошуково-рятувального флоту та берегових груп`,
+        false
+      );
+      var bodyEl = document.getElementById(`modal-body`);
+      var fLeft = document.getElementById(`modal-footer-left`);
+      var fRight = document.getElementById(`modal-footer-right`);
+
+      if (bodyEl) {
+        var rows = SAR_UNITS.map(function(u) {
+          var bCls = u.status === `На чергуванні` ? `badge-sage` : `badge-muted`;
+          return `<tr>` +
+            `<td><strong>${u.unit}</strong></td>` +
+            `<td>${u.base}</td>` +
+            `<td><span class="badge ${bCls}">${u.status}</span></td>` +
+            `<td style="font-family:var(--font-label);">${u.readiness}</td>` +
+          `</tr>`;
+        }).join(``);
+        bodyEl.innerHTML = `<table class="data-table">` +
+          `<thead><tr><th>Рятувальна одиниця / Підрозділ</th><th>Пункт базування</th><th>Статус</th><th>Готовність</th></tr></thead>` +
+          `<tbody>${rows}</tbody>` +
+        `</table>`;
+      }
+      if (fLeft) fLeft.textContent = `Усього одиниць у реєстрі: ` + SAR_UNITS.length;
+      if (fRight) fRight.textContent = `КП «МПРС» · ` + REFERENCE_DATE;
+    }
+
+    function openVesselsModal() {
+      state.modalMode = `detail`;
+      showModalShell(
+        `2.4 Конвенційні судна під прапором України та свідоцтва ISSC`,
+        `Загальна кількість суден: 114 · Видані Міжнародні свідоцтва про охорону судна (ISSC): 108`,
+        false
+      );
+      var bodyEl = document.getElementById(`modal-body`);
+      var fLeft = document.getElementById(`modal-footer-left`);
+      var fRight = document.getElementById(`modal-footer-right`);
+
+      if (bodyEl) {
+        var rows = VESSEL_BREAKDOWN.map(function(v) {
+          var pct = Math.round((v.issc / v.total) * 100);
+          return `<tr>` +
+            `<td><strong>${v.category}</strong></td>` +
+            `<td class="num-cell">${v.total}</td>` +
+            `<td class="num-cell" style="color:var(--tertiary);font-weight:600;">${v.issc}</td>` +
+            `<td class="num-cell">${pct}%</td>` +
+            `<td style="font-size:var(--label-size);color:var(--on-surface-variant);">${v.note}</td>` +
+          `</tr>`;
+        }).join(``);
+        bodyEl.innerHTML = `<table class="data-table">` +
+          `<thead><tr><th>Категорія суден (SOLAS / ISPS)</th><th class="num-cell">Суден</th><th class="num-cell">ISSC</th><th class="num-cell">Охоплення</th><th>Примітка</th></tr></thead>` +
+          `<tbody>${rows}</tbody>` +
+        `</table>`;
+      }
+      if (fLeft) fLeft.textContent = `Сумарно: 114 суден / 108 чинних ISSC (94.7%)`;
+      if (fRight) fRight.textContent = `Реєстр прапора України · ` + REFERENCE_DATE;
+    }
+
+    async function loadExternalJsonIfAvailable() {
+      if (window.location && window.location.protocol === `file:`) return;
+      try {
+        var resp = await fetch(`./dashboard-data.json`, { cache: `no-store` });
+        if (resp && resp.ok) {
+          var jsonData = await resp.json();
+          applyDataset(jsonData);
+        }
+      } catch (e) {
+        // Fallback inline data remains active
+      }
+    }
+
+    async function initDashboard() {
+      var savedTheme = `ministry`;
+      try {
+        var lsTheme = localStorage.getItem(THEME_STORAGE_KEY);
+        if (lsTheme && VALID_THEMES.indexOf(lsTheme) !== -1) savedTheme = lsTheme;
+      } catch (e) {}
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          var saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (typeof saved.theme === `string` && VALID_THEMES.indexOf(saved.theme) !== -1) savedTheme = saved.theme;
+            if (typeof saved.autoRefresh === `boolean`) state.autoRefresh = saved.autoRefresh;
+            if (saved.sar && typeof saved.sar === `object`) {
+              if (typeof saved.sar.safety24h === `number`) state.sar.safety24h = saved.sar.safety24h;
+              if (typeof saved.sar.safetyYtd === `number`) state.sar.safetyYtd = saved.sar.safetyYtd;
+            }
+          }
+        } catch (e) {}
+      }
+
+      await loadExternalJsonIfAvailable();
+
+      renderSarMetrics();
+      renderOperatingPorts();
+      renderChannels();
+      renderSecurityCounters();
+      updateClocksAndTimestamps(true);
+      updateAutoRefreshUI();
+      setTheme(savedTheme);
+
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+
+      document.addEventListener(`keydown`, function(ev) {
+        if (ev.key === `Escape`) closeModal();
+      });
+
+      setInterval(function() {
+        updateClocksAndTimestamps(false);
+        if (state.autoRefresh) {
+          state.countdown -= 1;
+          if (state.countdown <= 0) {
+            state.countdown = AUTO_REFRESH_PERIOD;
+            performTelemetryTick();
+          }
+          updateAutoRefreshUI();
         }
       }, 1000);
-    }
 
-    // ================= МОДАЛЬНІ ВІКНА =================
-    function openModal(id) {
-      document.getElementById(id).classList.remove("hidden");
-      document.getElementById(id).classList.add("flex");
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.add("hidden");
-      document.getElementById(id).classList.remove("flex");
-    }
-
-    // Модалка Портів
-    let currentPortsList = [];
-    function openPortsModal(filterType = 'all') {
-      const ps = currentDashboardState.portSecurity || DEFAULT_DATA.portSecurity;
-      currentPortsList = [];
-      
-      (ps.portsOpenList || []).forEach(p => currentPortsList.push({ name: p, status: 'open', label: 'Відкритий' }));
-      (ps.portsClosedList || []).forEach(p => currentPortsList.push({ name: p, status: 'closed', label: 'Закритий' }));
-      (ps.portsInactiveList || []).forEach(p => currentPortsList.push({ name: p, status: 'inactive', label: 'Недіючий' }));
-
-      document.getElementById("modal-ports-filter-select").value = filterType;
-      document.getElementById("modal-ports-search").value = "";
-      filterPortsList();
-      openModal("modal-ports");
-    }
-
-    function filterPortsList() {
-      const search = document.getElementById("modal-ports-search").value.toLowerCase();
-      const filter = document.getElementById("modal-ports-filter-select").value;
-      const container = document.getElementById("modal-ports-container");
-
-      const filtered = currentPortsList.filter(item => {
-        const matchesSearch = item.name.toLowerCase().includes(search);
-        const matchesFilter = filter === 'all' || item.status === filter;
-        return matchesSearch && matchesFilter;
-      });
-
-      if (filtered.length === 0) {
-        container.innerHTML = `<div class="p-4 text-center text-slate-500">За вашим запитом портів не знайдено</div>`;
-        return;
-      }
-
-      container.innerHTML = filtered.map(item => {
-        let badgeColor = "bg-slate-800 text-slate-400 border-slate-700";
-        if (item.status === 'open') badgeColor = "bg-emerald-950 text-emerald-300 border-emerald-800";
-        if (item.status === 'closed') badgeColor = "bg-rose-950 text-rose-300 border-rose-800";
-        return `
-          <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-between">
-            <span class="font-bold text-slate-200">${item.name}</span>
-            <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${badgeColor}">${item.label}</span>
-          </div>
-        `;
-      }).join("");
-    }
-
-    // Модалка Портових засобів
-    let currentFacilitiesList = [];
-    function openFacilitiesModal(filterType = 'all') {
-      const ps = currentDashboardState.portSecurity || DEFAULT_DATA.portSecurity;
-      currentFacilitiesList = [];
-      
-      (ps.facilitiesOpenList || []).forEach(f => currentFacilitiesList.push({ name: f, status: 'open', label: 'Відкритий засіб' }));
-      (ps.facilitiesInactiveList || []).forEach(f => currentFacilitiesList.push({ name: f, status: 'inactive', label: 'Недіючий засіб' }));
-
-      document.getElementById("modal-fac-filter-select").value = filterType;
-      document.getElementById("modal-fac-search").value = "";
-      filterFacilitiesList();
-      openModal("modal-facilities");
-    }
-
-    function filterFacilitiesList() {
-      const search = document.getElementById("modal-fac-search").value.toLowerCase();
-      const filter = document.getElementById("modal-fac-filter-select").value;
-      const container = document.getElementById("modal-fac-container");
-
-      const filtered = currentFacilitiesList.filter(item => {
-        const matchesSearch = item.name.toLowerCase().includes(search);
-        const matchesFilter = filter === 'all' || item.status === filter;
-        return matchesSearch && matchesFilter;
-      });
-
-      if (filtered.length === 0) {
-        container.innerHTML = `<div class="p-4 text-center text-slate-500">Портових засобів не знайдено</div>`;
-        return;
-      }
-
-      container.innerHTML = filtered.map(item => {
-        let badgeColor = item.status === 'open' ? "bg-emerald-950 text-emerald-300 border-emerald-800" : "bg-slate-800 text-slate-400 border-slate-700";
-        return `
-          <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-between">
-            <span class="font-bold text-slate-200">${item.name}</span>
-            <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${badgeColor}">${item.label}</span>
-          </div>
-        `;
-      }).join("");
-    }
-
-    // Експорт
-    function openExportModal() {
-      const text = `ОПЕРАТИВНЕ ЗВЕДЕННЯ МОРСЬКОЇ ІНФРАСТРУКТУРИ
-Дата створення: ${new Date().toLocaleString('uk-UA')}
-
-1.1 КП МПРС:
-- Сигнали лиха: 24г = ${currentDashboardState.mprs.distressSignals24h}, З року = ${currentDashboardState.mprs.distressSignalsYTD}
-- Пошуково-рятувальні операції: 24г = ${currentDashboardState.mprs.sarOperations24h}, З року = ${currentDashboardState.mprs.sarOperationsYTD}
-- Врятовано осіб: 24г = ${currentDashboardState.mprs.rescuedPersons24h}, З року = ${currentDashboardState.mprs.rescuedPersonsYTD}
-- Готовність сил: ${currentDashboardState.mprs.readyUnitsOnDuty} на чергуванні з ${currentDashboardState.mprs.readyUnitsTotal} всього
-
-1.2 ДП АМПУ:
-- Працюючих портів: ${currentDashboardState.ampu.portsStatus.length}
-- Стан каналів: Суліна (${currentDashboardState.ampu.sulinaChannel}), Бистре (${currentDashboardState.ampu.bystreMouth})
-
-2. PortSecurity:
-- Порти: Всього = ${currentDashboardState.portSecurity.portsTotal}, Відкритих = ${currentDashboardState.portSecurity.portsOpen}, Закритих = ${currentDashboardState.portSecurity.portsClosed}
-- Портові засоби: Всього = ${currentDashboardState.portSecurity.facilitiesTotal}, Відкритих = ${currentDashboardState.portSecurity.facilitiesOpen}
-- Конвенційні судна під прапором UA: ${currentDashboardState.portSecurity.uaConventionShips}`;
-      
-      document.getElementById("export-text-area").value = text;
-      openModal("modal-export");
-    }
-
-    function copyExportText() {
-      const area = document.getElementById("export-text-area");
-      area.select();
-      document.execCommand("copy");
-      alert("Оперативне зведення скопійовано у буфер обміну!");
-    }
-
-    function downloadExportJSON() {
-      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(currentDashboardState, null, 2));
-      const anchor = document.createElement('a');
-      anchor.setAttribute("href", dataStr);
-      anchor.setAttribute("download", `dashboard-export-${Date.now()}.json`);
-      document.body.appendChild(anchor);
-      anchor.click();
-      anchor.remove();
-    }
-
-    function toggleFullscreen() {
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen().catch(err => console.log(err));
-      } else {
-        if (document.exitFullscreen) document.exitFullscreen();
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
       }
     }
 
-    // Ініціалізація при завантаженні сторінки
-    document.addEventListener("DOMContentLoaded", () => {
-      renderDashboard(DEFAULT_DATA);
-      loadDashboardData();
-      startTimer();
-    });
+    if (document.readyState === `loading`) {
+      document.addEventListener(`DOMContentLoaded`, initDashboard);
+    } else {
+      initDashboard();
+    }
   </script>
 </body>
 </html>

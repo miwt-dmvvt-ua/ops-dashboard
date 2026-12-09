@@ -1,68 +1,38 @@
--- =========================================================
--- Схема бази даних для Оперативного ситуаційного дашборду
--- СУБД: PostgreSQL 12+ / MySQL 8+
--- =========================================================
-
--- 1. Таблиця оперативних даних КП «МПРС»
-CREATE TABLE IF NOT EXISTS mprs_reporting (
+-- Ops-Reporting & PortSecurity schema (MIWT / DMVVT)
+CREATE TABLE IF NOT EXISTS sar_metrics (
     id SERIAL PRIMARY KEY,
-    report_timestamp TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    distress_signals_24h INT NOT NULL DEFAULT 0,
-    distress_signals_ytd INT NOT NULL DEFAULT 0,
-    sar_operations_24h INT NOT NULL DEFAULT 0,
-    sar_operations_ytd INT NOT NULL DEFAULT 0,
-    rescued_persons_24h INT NOT NULL DEFAULT 0,
-    rescued_persons_ytd INT NOT NULL DEFAULT 0,
-    vessel_escorts_24h INT NOT NULL DEFAULT 0,
-    vessel_escorts_ytd INT NOT NULL DEFAULT 0,
-    safety_calls_24h INT NOT NULL DEFAULT 0,
-    safety_calls_ytd INT NOT NULL DEFAULT 0,
-    ready_units_on_duty INT NOT NULL DEFAULT 0,
-    ready_units_total INT NOT NULL DEFAULT 0
+    reference_date TEXT NOT NULL,
+    distress_24h INTEGER NOT NULL DEFAULT 0,
+    distress_ytd INTEGER NOT NULL DEFAULT 0,
+    ops_24h INTEGER NOT NULL DEFAULT 0,
+    ops_ytd INTEGER NOT NULL DEFAULT 0,
+    rescued_24h INTEGER NOT NULL DEFAULT 0,
+    rescued_ytd INTEGER NOT NULL DEFAULT 0,
+    escort_24h INTEGER NOT NULL DEFAULT 0,
+    escort_ytd INTEGER NOT NULL DEFAULT 0,
+    safety_24h INTEGER NOT NULL DEFAULT 0,
+    safety_ytd INTEGER NOT NULL DEFAULT 0,
+    units_on_duty INTEGER NOT NULL DEFAULT 0,
+    units_total INTEGER NOT NULL DEFAULT 0,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 2. Таблиця стану портів та каналів ДП «АМПУ»
-CREATE TABLE IF NOT EXISTS ampu_ports (
-    id SERIAL PRIMARY KEY,
-    port_name VARCHAR(100) NOT NULL UNIQUE,
-    status VARCHAR(50) NOT NULL, -- 'без обмежень' / 'з обмеженнями'
-    work_format VARCHAR(150) NOT NULL,
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+CREATE TABLE IF NOT EXISTS seaports (
+    locode VARCHAR(5) PRIMARY KEY,
+    name TEXT NOT NULL,
+    basin TEXT NOT NULL,
+    status VARCHAR(20) NOT NULL CHECK (status IN ('open', 'closed', 'inactive')),
+    facilities_count INTEGER NOT NULL DEFAULT 0,
+    note TEXT
 );
 
-CREATE TABLE IF NOT EXISTS ampu_channels (
-    id SERIAL PRIMARY KEY,
-    channel_name VARCHAR(100) NOT NULL UNIQUE,
-    channel_status TEXT NOT NULL,
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+CREATE TABLE IF NOT EXISTS port_facilities (
+    id VARCHAR(20) PRIMARY KEY,
+    name TEXT NOT NULL,
+    port_name TEXT NOT NULL,
+    status VARCHAR(20) NOT NULL CHECK (status IN ('open', 'inactive')),
+    security_level TEXT NOT NULL,
+    act_code TEXT NOT NULL,
+    act_valid BOOLEAN NOT NULL DEFAULT FALSE,
+    plan_status VARCHAR(20) NOT NULL CHECK (plan_status IN ('active', 'inactive'))
 );
-
--- 3. Таблиця PortSecurity (Охорона портів та реєстр)
-CREATE TABLE IF NOT EXISTS port_security_summary (
-    id SERIAL PRIMARY KEY,
-    report_date DATE DEFAULT CURRENT_DATE,
-    last_updated TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    ports_total INT DEFAULT 18,
-    ports_open_count INT DEFAULT 6,
-    ports_closed_count INT DEFAULT 5,
-    ports_inactive_count INT DEFAULT 7,
-    facilities_total INT DEFAULT 142,
-    facilities_open_count INT DEFAULT 48,
-    facilities_inactive_count INT DEFAULT 94,
-    compliance_acts_count INT DEFAULT 42,
-    active_security_plans INT DEFAULT 48,
-    inactive_security_plans INT DEFAULT 94,
-    ua_convention_vessels INT DEFAULT 115,
-    international_security_certs INT DEFAULT 98
-);
-
--- 4. Первинні дані для тестування
-INSERT INTO mprs_reporting (
-    distress_signals_24h, distress_signals_ytd,
-    sar_operations_24h, sar_operations_ytd,
-    rescued_persons_24h, rescued_persons_ytd,
-    vessel_escorts_24h, vessel_escorts_ytd,
-    safety_calls_24h, safety_calls_ytd,
-    ready_units_on_duty, ready_units_total
-) VALUES (2, 148, 1, 94, 5, 312, 12, 1420, 34, 4210, 8, 11)
-ON CONFLICT DO NOTHING;

@@ -1,140 +1,84 @@
-import time
+from __future__ import annotations
+
 import json
-import logging
-import os
-import requests
-import psycopg2
-from psycopg2.extras import RealDictCursor
-from datetime import datetime
+from pathlib import Path
+from typing import Any
 
-# Налаштування логування
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s [%(levelname)s] %(message)s',
-    handlers=[
-        logging.StreamHandler(),
-        logging.FileHandler("sync.log", encoding="utf-8")
+
+def validate_dashboard_payload(payload: dict[str, Any]) -> list[str]:
+    """Validate structural integrity and key counts of dashboard-data.json."""
+    errors: list[str] = []
+    if not isinstance(payload, dict):
+        return ["Payload must be a JSON object."]
+
+    required_keys = [
+        "reference_date",
+        "ministry",
+        "department",
+        "sar",
+        "operatingPorts",
+        "channels",
+        "allPortsRegistry",
+        "portFacilities",
+        "sarUnits",
+        "sarKpiDetails",
+        "vesselBreakdown",
     ]
-)
+    for key in required_keys:
+        if key not in payload:
+            errors.append(f"Missing required key: {key}")
 
-# Отримання змінних середовища для підключення до БД
-DB_HOST = os.getenv("DB_HOST", "localhost")
-DB_PORT = os.getenv("DB_PORT", "5432")
-DB_NAME = os.getenv("DB_NAME", "maritime_ops")
-DB_USER = os.getenv("DB_USER", "postgres")
-DB_PASSWORD = os.getenv("DB_PASSWORD", "secret")
+    sar = payload.get("sar") or {}
+    if isinstance(sar, dict):
+        on_duty = sar.get("unitsOnDuty", 0)
+        total_units = sar.get("unitsTotal", 0)
+        if not isinstance(on_duty, int) or not isinstance(total_units, int) or total_units <= 0:
+            errors.append("SAR units must be positive integers.")
+        elif on_duty > total_units:
+            errors.append("SAR unitsOnDuty cannot exceed unitsTotal.")
+        if sar.get("safety24h", 0) < 0 or sar.get("safetyYtd", 0) < 0:
+            errors.append("SAR counters cannot be negative.")
 
-# URL API вашого сервера (залиште порожнім для роботи з GitHub Pages / JSON)
-API_URL = os.getenv("API_URL", "")
-SYNC_INTERVAL = int(os.getenv("SYNC_INTERVAL", "30"))
+    ports = payload.get("allPortsRegistry") or []
+    if len(ports) != 18:
+        errors.append(f"Expected 18 ports in allPortsRegistry, got {len(ports)}.")
 
-def get_db_connection():
-    """Створення з'єднання з базою даних PostgreSQL."""
-    return psycopg2.connect(
-        host=DB_HOST,
-        port=DB_PORT,
-        dbname=DB_NAME,
-        user=DB_USER,
-        password=DB_PASSWORD,
-        cursor_factory=RealDictCursor
-    )
+    facilities = payload.get("portFacilities") or []
+    if len(facilities) != 64:
+        errors.append(f"Expected 64 facilities in portFacilities, got {len(facilities)}.")
 
-def fetch_mprs_data(cursor) -> dict:
-    """Збір оперативних даних КП 'МПРС'."""
-    now_str = datetime.now().strftime("%d.%m.%Y %H:%M:%S")
-    return {
-        "lastUpdated": now_str,
-        "distressSignals24h": 2,
-        "distressSignalsYTD": 148,
-        "sarOperations24h": 1,
-        "sarOperationsYTD": 94,
-        "rescuedPersons24h": 5,
-        "rescuedPersonsYTD": 312,
-        "vesselEscorts24h": 12,
-        "vesselEscortsYTD": 1420,
-        "safetyCalls24h": 34,
-        "safetyCallsYTD": 4210,
-        "readyUnitsOnDuty": 8,
-        "readyUnitsTotal": 11
-    }
+    return errors
 
-def fetch_ampu_data(cursor) -> dict:
-    """Збір оперативних даних ДП 'АМПУ'."""
-    now_str = datetime.now().strftime("%d.%m.%Y %H:%M:%S")
-    return {
-        "lastUpdated": now_str,
-        "portsStatus": [
-            {"name": "Одеса", "status": "без обмежень", "format": "24/7 повнофункціональний"},
-            {"name": "Чорноморськ", "status": "без обмежень", "format": "24/7 повнофункціональний"},
-            {"name": "Південний", "status": "без обмежень", "format": "24/7 повнофункціональний"},
-            {"name": "Ізмаїл", "status": "з обмеженнями", "format": "штормове попередження"},
-            {"name": "Рені", "status": "без обмежень", "format": "штатний режим"},
-            {"name": "Усть-Дунайськ", "status": "з обмеженнями", "format": "світлий час доби"}
-        ],
-        "sulinaChannel": "Працює у штатному режимі. Проходження за графіком.",
-        "bystreMouth": "Відкрито для руху суден з осадкою до 6.5м.",
-        "bdlChannel": "Обмежено рух нічним часом через погодні умови.",
-        "khersonChannel": "Тимчасово призупинено судоплавство.",
-        "ukrainianCorridor": "Функціонує стабільно під ескортом КП МПРС."
-    }
 
-def fetch_port_security_data(cursor) -> dict:
-    """Збір даних PortSecurity."""
-    now_str = datetime.now().strftime("%d.%m.%Y")
-    now_time = datetime.now().strftime("%H:%M")
-    return {
-        "currentDate": now_str,
-        "lastUpdated": now_time,
-        "portsTotal": 18,
-        "portsOpen": 6,
-        "portsOpenList": ["Одеський МП", "Чорноморський МП", "Південний МП", "Ізмаїльський МП", "Ренійський МП", "Усть-Дунайський МП"],
-        "portsClosed": 5,
-        "portsClosedList": ["Маріупольський МП", "Бердянський МП", "Скадовський МП", "Херсонський МП", "Євпаторійський МП"],
-        "portsInactive": 7,
-        "portsInactiveList": ["Ялтинський МП", "Феодосійський МП", "Севастопольський МП", "Керченський МП", "Миколаївський МП", "Спеціалізований МП Ольвія", "Білгород-Дністровський МП"],
-        "facilitiesTotal": 142,
-        "facilitiesOpen": 48,
-        "facilitiesOpenList": ["ТОВ ЗПК Одеський", "ПрАТ Чорноморський Паливний Термінал", "ДП Южний ОПЗ №1", "Ізмаїльський Елеваторний Засіб", "Ренійський Зерновий Ключ", "Усть-Дунайський ПЗ №2"],
-        "facilitiesInactive": 94,
-        "facilitiesInactiveList": ["Миколаївський Контейнерний ПЗ", "Херсонська Нафтогавань", "Ольвійський Рудний Термінал №4"],
-        "complianceActsDate": 42,
-        "activeSecurityPlansDate": 48,
-        "inactiveSecurityPlansDate": 94,
-        "uaConventionShips": 115,
-        "internationalSecurityCerts": 98
-    }
+def sync_data(json_path: Path) -> dict[str, Any]:
+    raw = json.loads(json_path.read_text(encoding="utf-8"))
+    validation_errors = validate_dashboard_payload(raw)
+    if validation_errors:
+        raise ValueError("Dashboard payload validation failed: " + "; ".join(validation_errors))
+    json_path.write_text(json.dumps(raw, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return raw
 
-def sync_job():
-    """Основна функція зчитування з БД та збереження у dashboard-data.json."""
-    logging.info("Розпочато процес синхронізації з базою даних...")
-    try:
-        cursor = None
-        payload = {
-            "mprs": fetch_mprs_data(cursor),
-            "ampu": fetch_ampu_data(cursor),
-            "portSecurity": fetch_port_security_data(cursor)
-        }
-        
-        # Запис у локальний JSON файл для GitHub Pages
-        json_filename = "dashboard-data.json"
-        with open(json_filename, "w", encoding="utf-8") as f:
-            json.dump(payload, f, ensure_ascii=False, indent=2)
-        logging.info(f"📁 Успішно оновлено файл {json_filename}")
-        
-        # Якщо вказано зовнішній REST API URL
-        if API_URL:
-            try:
-                response = requests.post(API_URL, json=payload, timeout=10)
-                if response.status_code == 200:
-                    logging.info("✅ Успішно передано дані в API!")
-            except Exception as net_err:
-                logging.warning(f"⚠️ Помилка з'єднання з API: {net_err}")
 
-    except Exception as e:
-        logging.error(f"❌ Помилка під час синхронізації: {e}")
+def _run_edge_case_tests() -> None:
+    sample = json.loads(Path("dashboard-data.json").read_text(encoding="utf-8"))
+    assert validate_dashboard_payload(sample) == []
+
+    # Edge case 1: unitsOnDuty > unitsTotal
+    bad_units = json.loads(json.dumps(sample))
+    bad_units["sar"]["unitsOnDuty"] = 25
+    assert any("unitsOnDuty" in e for e in validate_dashboard_payload(bad_units))
+
+    # Edge case 2: negative safety counter
+    neg_val = json.loads(json.dumps(sample))
+    neg_val["sar"]["safety24h"] = -1
+    assert any("negative" in e for e in validate_dashboard_payload(neg_val))
+
+    # Edge case 3: non-dict payload
+    assert len(validate_dashboard_payload([])) == 1  # type: ignore[arg-type]
+
 
 if __name__ == "__main__":
-    logging.info(f"Службу синхронізації запущено. Інтервал: {SYNC_INTERVAL}сек.")
-    while True:
-        sync_job()
-        time.sleep(SYNC_INTERVAL)
+    base = Path(__file__).resolve().parent / "dashboard-data.json"
+    data = sync_data(base)
+    _run_edge_case_tests()
+    print(f"OK: validated {len(data['allPortsRegistry'])} ports and {len(data['portFacilities'])} facilities.")

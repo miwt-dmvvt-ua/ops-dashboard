@@ -6,7 +6,6 @@ from typing import Any
 
 
 def validate_dashboard_payload(payload: dict[str, Any]) -> list[str]:
-    """Validate structural integrity and key counts of dashboard-data.json."""
     errors: list[str] = []
     if not isinstance(payload, dict):
         return ["Payload must be a JSON object."]
@@ -63,17 +62,14 @@ def _run_edge_case_tests() -> None:
     sample = json.loads(Path("dashboard-data.json").read_text(encoding="utf-8"))
     assert validate_dashboard_payload(sample) == []
 
-    # Edge case 1: unitsOnDuty > unitsTotal
     bad_units = json.loads(json.dumps(sample))
     bad_units["sar"]["unitsOnDuty"] = 25
     assert any("unitsOnDuty" in e for e in validate_dashboard_payload(bad_units))
 
-    # Edge case 2: negative safety counter
     neg_val = json.loads(json.dumps(sample))
     neg_val["sar"]["safety24h"] = -1
     assert any("negative" in e for e in validate_dashboard_payload(neg_val))
 
-    # Edge case 3: non-dict payload
     assert len(validate_dashboard_payload([])) == 1  # type: ignore[arg-type]
 
 

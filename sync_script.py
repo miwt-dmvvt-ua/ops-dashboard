@@ -24,7 +24,7 @@ DB_NAME = os.getenv("DB_NAME", "maritime_ops")
 DB_USER = os.getenv("DB_USER", "postgres")
 DB_PASSWORD = os.getenv("DB_PASSWORD", "secret")
 
-# API URL (залиште порожнім при використанні GitHub Pages)
+# URL API вашого сервера (залиште порожнім для роботи з GitHub Pages / JSON)
 API_URL = os.getenv("API_URL", "")
 SYNC_INTERVAL = int(os.getenv("SYNC_INTERVAL", "30"))
 
@@ -75,58 +75,28 @@ def fetch_ampu_data(cursor) -> dict:
         "bystreMouth": "Відкрито для руху суден з осадкою до 6.5м.",
         "bdlChannel": "Обмежено рух нічним часом через погодні умови.",
         "khersonChannel": "Тимчасово призупинено судоплавство.",
-        "ukrainianCorridor": "Функціонує стабільно під ескортом та спостереженням."
+        "ukrainianCorridor": "Функціонує стабільно під ескортом КП МПРС."
     }
 
 def fetch_port_security_data(cursor) -> dict:
     """Збір даних PortSecurity."""
     now_str = datetime.now().strftime("%d.%m.%Y")
-    now_time = datetime.now().strftime("%d.%m.%Y %H:%M")
+    now_time = datetime.now().strftime("%H:%M")
     return {
         "currentDate": now_str,
         "lastUpdated": now_time,
         "portsTotal": 18,
         "portsOpen": 6,
-        "portsOpenList": [
-            "Одеський морський порт",
-            "Чорноморський морський порт",
-            "Морський порт Південний",
-            "Ізмаїльський морський порт",
-            "Ренійський морський порт",
-            "Усть-Дунайський морський порт"
-        ],
+        "portsOpenList": ["Одеський МП", "Чорноморський МП", "Південний МП", "Ізмаїльський МП", "Ренійський МП", "Усть-Дунайський МП"],
         "portsClosed": 5,
-        "portsClosedList": [
-            "Маріупольський морський порт",
-            "Бердянський морський порт",
-            "Скадовський морський порт",
-            "Херсонський морський порт",
-            "Євпаторійський морський порт"
-        ],
+        "portsClosedList": ["Маріупольський МП", "Бердянський МП", "Скадовський МП", "Херсонський МП", "Євпаторійський МП"],
         "portsInactive": 7,
-        "portsInactiveList": [
-            "Ялтинський морський порт",
-            "Феодосійський морський порт",
-            "Севастопольський морський порт",
-            "Керченський морський порт",
-            "Миколаївський морський порт",
-            "Морський порт Ольвіія",
-            "Білгород-Дністровський морський порт"
-        ],
+        "portsInactiveList": ["Ялтинський МП", "Феодосійський МП", "Севастопольський МП", "Керченський МП", "Миколаївський МП", "Спеціалізований МП Ольвія", "Білгород-Дністровський МП"],
         "facilitiesTotal": 142,
         "facilitiesOpen": 48,
-        "facilitiesOpenList": [
-            "Одеський ЗПК (Термінал 1)",
-            "Чорноморський ЗПК (Термінал 2)",
-            "Південний ОПЗ Термінал",
-            "Ізмаїльський Елеваторний Засіб",
-            "Ренійський Елеваторний Засіб"
-        ],
+        "facilitiesOpenList": ["ТОВ ЗПК Одеський", "ПрАТ Чорноморський Паливний Термінал", "ДП Южний ОПЗ №1", "Ізмаїльський Елеваторний Засіб", "Ренійський Зерновий Ключ", "Усть-Дунайський ПЗ №2"],
         "facilitiesInactive": 94,
-        "facilitiesInactiveList": [
-            "Миколаївський Вport Засіб",
-            "Херсонська Нафтогавань Засіб"
-        ],
+        "facilitiesInactiveList": ["Миколаївський Контейнерний ПЗ", "Херсонська Нафтогавань", "Ольвійський Рудний Термінал №4"],
         "complianceActsDate": 42,
         "activeSecurityPlansDate": 48,
         "inactiveSecurityPlansDate": 94,
@@ -135,8 +105,8 @@ def fetch_port_security_data(cursor) -> dict:
     }
 
 def sync_job():
-    """Основна функція зчитування з БД та збереження у JSON / API."""
-    logging.info("Розпочато процес синхронізації...")
+    """Основна функція зчитування з БД та збереження у dashboard-data.json."""
+    logging.info("Розпочато процес синхронізації з базою даних...")
     try:
         cursor = None
         payload = {
@@ -151,17 +121,17 @@ def sync_job():
             json.dump(payload, f, ensure_ascii=False, indent=2)
         logging.info(f"📁 Успішно оновлено файл {json_filename}")
         
-        # Надсилання POST запиту, якщо вказано API_URL
+        # Якщо вказано зовнішній REST API URL
         if API_URL:
             try:
                 response = requests.post(API_URL, json=payload, timeout=10)
                 if response.status_code == 200:
                     logging.info("✅ Успішно передано дані в API!")
             except Exception as net_err:
-                logging.warning(f"⚠️ Мережева помилка підключення до API: {net_err}")
+                logging.warning(f"⚠️ Помилка з'єднання з API: {net_err}")
 
     except Exception as e:
-        logging.error(f"❌ Помилка під час виконання синхронізації: {e}")
+        logging.error(f"❌ Помилка під час синхронізації: {e}")
 
 if __name__ == "__main__":
     logging.info(f"Службу синхронізації запущено. Інтервал: {SYNC_INTERVAL}сек.")

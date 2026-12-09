@@ -1,4 +1,9 @@
--- Створення структури таблиць для оперативного дашборду
+-- =========================================================
+-- Схема бази даних для Оперативного ситуаційного дашборду
+-- СУБД: PostgreSQL 12+ / MySQL 8+
+-- =========================================================
+
+-- 1. Таблиця оперативних даних КП «МПРС»
 CREATE TABLE IF NOT EXISTS mprs_reporting (
     id SERIAL PRIMARY KEY,
     report_timestamp TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
@@ -16,13 +21,23 @@ CREATE TABLE IF NOT EXISTS mprs_reporting (
     ready_units_total INT NOT NULL DEFAULT 0
 );
 
+-- 2. Таблиця стану портів та каналів ДП «АМПУ»
 CREATE TABLE IF NOT EXISTS ampu_ports (
     id SERIAL PRIMARY KEY,
     port_name VARCHAR(100) NOT NULL UNIQUE,
-    status VARCHAR(50) NOT NULL,
-    work_format VARCHAR(150) NOT NULL
+    status VARCHAR(50) NOT NULL, -- 'без обмежень' / 'з обмеженнями'
+    work_format VARCHAR(150) NOT NULL,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS ampu_channels (
+    id SERIAL PRIMARY KEY,
+    channel_name VARCHAR(100) NOT NULL UNIQUE,
+    channel_status TEXT NOT NULL,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 3. Таблиця PortSecurity (Охорона портів та реєстр)
 CREATE TABLE IF NOT EXISTS port_security_summary (
     id SERIAL PRIMARY KEY,
     report_date DATE DEFAULT CURRENT_DATE,
@@ -41,7 +56,13 @@ CREATE TABLE IF NOT EXISTS port_security_summary (
     international_security_certs INT DEFAULT 98
 );
 
--- Тестовий первинний запис даних
-INSERT INTO mprs_reporting (distress_signals_24h, distress_signals_ytd, sar_operations_24h, sar_operations_ytd, rescued_persons_24h, rescued_persons_ytd, vessel_escorts_24h, vessel_escorts_ytd, safety_calls_24h, safety_calls_ytd, ready_units_on_duty, ready_units_total)
-VALUES (2, 148, 1, 94, 5, 312, 12, 1420, 34, 4210, 8, 11)
+-- 4. Первинні дані для тестування
+INSERT INTO mprs_reporting (
+    distress_signals_24h, distress_signals_ytd,
+    sar_operations_24h, sar_operations_ytd,
+    rescued_persons_24h, rescued_persons_ytd,
+    vessel_escorts_24h, vessel_escorts_ytd,
+    safety_calls_24h, safety_calls_ytd,
+    ready_units_on_duty, ready_units_total
+) VALUES (2, 148, 1, 94, 5, 312, 12, 1420, 34, 4210, 8, 11)
 ON CONFLICT DO NOTHING;

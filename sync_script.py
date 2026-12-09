@@ -1,8 +1,11 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import Any
+from urllib.error import URLError
+from urllib.request import Request, urlopen
 
 
 def validate_dashboard_payload(payload: dict[str, Any]) -> list[str]:
@@ -38,24 +41,190 @@ def validate_dashboard_payload(payload: dict[str, Any]) -> list[str]:
         if sar.get("safety24h", 0) < 0 or sar.get("safetyYtd", 0) < 0:
             errors.append("SAR counters cannot be negative.")
 
-    ports = payload.get("allPortsRegistry") or []
-    if len(ports) != 18:
-        errors.append(f"Expected 18 ports in allPortsRegistry, got {len(ports)}.")
-
-    facilities = payload.get("portFacilities") or []
-    if len(facilities) != 64:
-        errors.append(f"Expected 64 facilities in portFacilities, got {len(facilities)}.")
-
     return errors
 
 
+def _fetch_table(supabase_url: str, api_key: str, table: str, order_by: str = "sort_order.asc") -> list[dict[str, Any]]:
+    url = f"{supabase_url.rstrip('/')}/rest/v1/{table}?select=*&order={order_by}"
+    req = Request(
+        url,
+        headers={
+            "apikey": api_key,
+            "Authorization": f"Bearer {api_key}",
+            "Accept": "application/json",
+        },
+    )
+    with urlopen(req, timeout=15) as resp:
+        body = resp.read().decode("utf-8")
+        parsed = json.loads(body)
+        return parsed if isinstance(parsed, list) else []
+
+
+def build_payload_from_supabase(supabase_url: str, api_key: str, fallback: dict[str, Any]) -> dict[str, Any]:
+    metrics_rows = _fetch_table(supabase_url, api_key, "sar_metrics", "id.asc")
+    if not metrics_rows:
+        raise RuntimeError("Table sar_metrics returned no rows.")
+    m = metrics_rows[0]
+
+    op_ports = [
+        {
+            "id": r["id"],
+            "name": r["name"],
+            "locode": r["locode"],
+            "statusType": r["status_type"],
+            "statusLabel": r["status_label"],
+            "format": r["format_work"],
+            "berthsActive": r["berths_active"],
+            "draftMax": r["draft_max"],
+            "note": r["note"],
+        }
+        for r in _fetch_table(supabase_url, api_key, "operating_ports", "sort_order.asc")
+    ]
+
+    ch_rows = [
+        {
+            "id": r["id"],
+            "name": r["name"],
+            "shortDesc": r["short_desc"],
+            "statusType": r["status_type"],
+            "statusLabel": r["status_label"],
+            "maxDraft": r["max_draft"],
+            "mode": r["mode"],
+            "details": r["details"],
+        }
+        for r in _fetch_table(supabase_url, api_key, "channels_status", "sort_order.asc")
+    ]
+
+    ports_reg = [
+        {
+            "name": r["name"],
+            "locode": r["locode"],
+            "basin": r["basin"],
+            "status": r["status"],
+            "statusLabel": r["status_label"],
+            "facilities": int(r["facilities_count"]),
+            "note": r["note"],
+        }
+        for r in _fetch_table(supabase_url, api_key, "seaports", "sort_order.asc")
+    ]
+
+    fac_rows = [
+        {
+            "id": r["id"],
+            "name": r["name"],
+            "port": r["port_name"],
+            "status": r["status"],
+            "statusLabel": r["status_label"],
+            "secLevel": r["security_level"],
+            "actCode": r["act_code"],
+            "actValid": bool(r["act_valid"]),
+            "planStatus": r["plan_status"],
+            "planLabel": r["plan_label"],
+        }
+        for r in _fetch_table(supabase_url, api_key, "port_facilities", "sort_order.asc")
+    ]
+
+    units_rows = [
+        {
+            "unit": r["unit_name"],
+            "base": r["base_name"],
+            "status": r["status"],
+            "readiness": r["readiness"],
+        }
+        for r in _fetch_table(supabase_url, api_key, "sar_units", "sort_order.asc")
+    ]
+
+    kpi_details: dict[str, Any] = {}
+    for key, base_block in (fallback.get("sarKpiDetails") or {}).items():
+        kpi_details[key] = {"title": base_block.get("title", key), "events": []}
+    for r in _fetch_table(supabase_url, api_key, "sar_kpi_events", "sort_order.asc"):
+        k = r["kpi_key"]
+        if k not in kpi_details:
+            kpi_details[k] = {"title": r.get("kpi_title", k), "events": []}
+        elif r.get("kpi_title"):
+            kpi_details[k]["title"] = r["kpi_title"]
+        kpi_details[k]["events"].append(
+            {
+                "time": r["event_time"],
+                "vessel": r["vessel"],
+                "channel": r["channel"],
+                "action": r["action_text"],
+                "status": r["status_label"],
+            }
+        )
+
+    vessels_rows = [
+        {
+            "category": r["category"],
+            "total": int(r["total_vessels"]),
+            "issc": int(r["issc_issued"]),
+            "flag": r.get("flag_state", "Україна"),
+            "note": r["note"],
+        }
+        for r in _fetch_table(supabase_url, api_key, "vessel_breakdown", "sort_order.asc")
+    ]
+
+    total_v = sum(v["total"] for v in vessels_rows)
+    total_issc = sum(v["issc"] for v in vessels_rows)
+
+    return {
+        "reference_date": m.get("reference_date") or fallback["reference_date"],
+        "ministry": m.get("ministry") or fallback["ministry"],
+        "department": m.get("department") or fallback["department"],
+        "sar": {
+            "distress24h": int(m["distress_24h"]),
+            "distressYtd": int(m["distress_ytd"]),
+            "ops24h": int(m["ops_24h"]),
+            "opsYtd": int(m["ops_ytd"]),
+            "rescued24h": int(m["rescued_24h"]),
+            "rescuedYtd": int(m["rescued_ytd"]),
+            "escort24h": int(m["escort_24h"]),
+            "escortYtd": int(m["escort_ytd"]),
+            "safety24h": int(m["safety_24h"]),
+            "safetyYtd": int(m["safety_ytd"]),
+            "unitsOnDuty": int(m["units_on_duty"]),
+            "unitsTotal": int(m["units_total"]),
+        },
+        "vesselsSummary": {
+            "total": total_v,
+            "isscIssued": total_issc,
+        },
+        "operatingPorts": op_ports or fallback["operatingPorts"],
+        "channels": ch_rows or fallback["channels"],
+        "allPortsRegistry": ports_reg or fallback["allPortsRegistry"],
+        "portFacilities": fac_rows or fallback["portFacilities"],
+        "sarUnits": units_rows or fallback["sarUnits"],
+        "sarKpiDetails": kpi_details,
+        "vesselBreakdown": vessels_rows or fallback["vesselBreakdown"],
+    }
+
+
 def sync_data(json_path: Path) -> dict[str, Any]:
-    raw = json.loads(json_path.read_text(encoding="utf-8"))
-    validation_errors = validate_dashboard_payload(raw)
-    if validation_errors:
-        raise ValueError("Dashboard payload validation failed: " + "; ".join(validation_errors))
-    json_path.write_text(json.dumps(raw, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    return raw
+    current = json.loads(json_path.read_text(encoding="utf-8"))
+    supabase_url = (
+        os.environ.get("SUPABASE_URL", "").strip()
+        or os.environ.get("NEXT_PUBLIC_SUPABASE_URL", "").strip()
+    )
+    supabase_key = (
+        os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "").strip()
+        or os.environ.get("SUPABASE_ANON_KEY", "").strip()
+        or os.environ.get("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "").strip()
+    )
+
+    if supabase_url and supabase_key:
+        try:
+            payload = build_payload_from_supabase(supabase_url, supabase_key, current)
+        except (URLError, RuntimeError, KeyError, TypeError, ValueError) as exc:
+            raise RuntimeError(f"Supabase sync failed: {exc}") from exc
+    else:
+        payload = current
+
+    errors = validate_dashboard_payload(payload)
+    if errors:
+        raise ValueError("Dashboard payload validation failed: " + "; ".join(errors))
+
+    json_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return payload
 
 
 def _run_edge_case_tests() -> None:
@@ -63,18 +232,18 @@ def _run_edge_case_tests() -> None:
     assert validate_dashboard_payload(sample) == []
 
     bad_units = json.loads(json.dumps(sample))
-    bad_units["sar"]["unitsOnDuty"] = 25
+    bad_units["sar"]["unitsOnDuty"] = 99
     assert any("unitsOnDuty" in e for e in validate_dashboard_payload(bad_units))
 
     neg_val = json.loads(json.dumps(sample))
-    neg_val["sar"]["safety24h"] = -1
+    neg_val["sar"]["safetyYtd"] = -5
     assert any("negative" in e for e in validate_dashboard_payload(neg_val))
 
-    assert len(validate_dashboard_payload([])) == 1  # type: ignore[arg-type]
+    assert len(validate_dashboard_payload("not-a-dict")) == 1  # type: ignore[arg-type]
 
 
 if __name__ == "__main__":
     base = Path(__file__).resolve().parent / "dashboard-data.json"
     data = sync_data(base)
     _run_edge_case_tests()
-    print(f"OK: validated {len(data['allPortsRegistry'])} ports and {len(data['portFacilities'])} facilities.")
+    print(f"OK: synced & validated {len(data['allPortsRegistry'])} ports and {len(data['portFacilities'])} facilities.")

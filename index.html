@@ -1696,6 +1696,11 @@
     var THEME_STORAGE_KEY = `miwt_dmvvt_dashboard_theme_v1`;
     var VALID_THEMES = [`ministry`, `aurora`, `light`];
 
+    var SUPABASE_CONFIG = {
+      url: `https://bwbbchtyrjuapmgffwnb.supabase.co`,
+      anonKey: `sb_publishable_QN5a5daGNsZSsj8jG7kUTA_RA3osyNZ`
+    };
+
     var state = {
       theme: `ministry`,
       autoRefresh: true,
@@ -1927,13 +1932,17 @@
       updateAutoRefreshUI();
     }
 
-    function performTelemetryTick() {
-      var deltaSafety = Math.random() < 0.45 ? 1 : 0;
-      if (deltaSafety > 0) {
-        state.sar.safety24h += deltaSafety;
-        state.sar.safetyYtd += deltaSafety;
+    async function performTelemetryTick() {
+      if (SUPABASE_CONFIG.url && SUPABASE_CONFIG.anonKey) {
+        await refreshLiveSource();
+      } else {
+        var deltaSafety = Math.random() < 0.45 ? 1 : 0;
+        if (deltaSafety > 0) {
+          state.sar.safety24h += deltaSafety;
+          state.sar.safetyYtd += deltaSafety;
+        }
+        renderSarMetrics();
       }
-      renderSarMetrics();
       updateClocksAndTimestamps(true);
       persistDashboardState();
     }
@@ -2299,6 +2308,160 @@
       }
       if (fLeft) fLeft.textContent = `Сумарно: 114 суден / 108 чинних ISSC (94.7%)`;
       if (fRight) fRight.textContent = `Реєстр прапора України · ` + REFERENCE_DATE;
+    }
+
+    function fetchSupabaseTable(table, orderBy) {
+      var url = SUPABASE_CONFIG.url.replace(/\/+$/, ``) + `/rest/v1/` + table + `?select=*&order=` + encodeURIComponent(orderBy || `sort_order.asc`);
+      return fetch(url, {
+        cache: `no-store`,
+        headers: {
+          apikey: SUPABASE_CONFIG.anonKey,
+          Authorization: `Bearer ` + SUPABASE_CONFIG.anonKey
+        }
+      }).then(function(r) {
+        if (!r.ok) throw new Error(`HTTP ` + r.status + ` on ` + table);
+        return r.json();
+      });
+    }
+
+    async function loadLiveDataFromSupabase() {
+      if (!SUPABASE_CONFIG.url || !SUPABASE_CONFIG.anonKey) return false;
+      try {
+        var results = await Promise.all([
+          fetchSupabaseTable(`sar_metrics`, `id.asc`),
+          fetchSupabaseTable(`operating_ports`, `sort_order.asc`),
+          fetchSupabaseTable(`channels_status`, `sort_order.asc`),
+          fetchSupabaseTable(`seaports`, `sort_order.asc`),
+          fetchSupabaseTable(`port_facilities`, `sort_order.asc`),
+          fetchSupabaseTable(`sar_units`, `sort_order.asc`),
+          fetchSupabaseTable(`sar_kpi_events`, `sort_order.asc`),
+          fetchSupabaseTable(`vessel_breakdown`, `sort_order.asc`)
+        ]);
+        var mRows = results[0];
+        if (!Array.isArray(mRows) || mRows.length === 0) return false;
+        var m = mRows[0];
+
+        var kpiMap = {};
+        Object.keys(SAR_KPI_DETAILS || {}).forEach(function(k) {
+          kpiMap[k] = { title: SAR_KPI_DETAILS[k].title, events: [] };
+        });
+        (results[6] || []).forEach(function(ev) {
+          var k = ev.kpi_key;
+          if (!kpiMap[k]) kpiMap[k] = { title: ev.kpi_title || k, events: [] };
+          else if (ev.kpi_title) kpiMap[k].title = ev.kpi_title;
+          kpiMap[k].events.push({
+            time: ev.event_time,
+            vessel: ev.vessel,
+            channel: ev.channel,
+            action: ev.action_text,
+            status: ev.status_label
+          });
+        });
+
+        var vesselsList = (results[7] || []).map(function(v) {
+          return {
+            category: v.category,
+            total: Number(v.total_vessels) || 0,
+            issc: Number(v.issc_issued) || 0,
+            flag: v.flag_state || `Україна`,
+            note: v.note || ``
+          };
+        });
+
+        applyDataset({
+          reference_date: m.reference_date,
+          ministry: m.ministry,
+          department: m.department,
+          sar: {
+            distress24h: Number(m.distress_24h) || 0,
+            distressYtd: Number(m.distress_ytd) || 0,
+            ops24h: Number(m.ops_24h) || 0,
+            opsYtd: Number(m.ops_ytd) || 0,
+            rescued24h: Number(m.rescued_24h) || 0,
+            rescuedYtd: Number(m.rescued_ytd) || 0,
+            escort24h: Number(m.escort_24h) || 0,
+            escortYtd: Number(m.escort_ytd) || 0,
+            safety24h: Number(m.safety_24h) || 0,
+            safetyYtd: Number(m.safety_ytd) || 0,
+            unitsOnDuty: Number(m.units_on_duty) || 0,
+            unitsTotal: Number(m.units_total) || 1
+          },
+          operatingPorts: (results[1] || []).map(function(p) {
+            return {
+              id: p.id,
+              name: p.name,
+              locode: p.locode,
+              statusType: p.status_type,
+              statusLabel: p.status_label,
+              format: p.format_work,
+              berthsActive: p.berths_active,
+              draftMax: p.draft_max,
+              note: p.note
+            };
+          }),
+          channels: (results[2] || []).map(function(c) {
+            return {
+              id: c.id,
+              name: c.name,
+              shortDesc: c.short_desc,
+              statusType: c.status_type,
+              statusLabel: c.status_label,
+              maxDraft: c.max_draft,
+              mode: c.mode,
+              details: c.details
+            };
+          }),
+          allPortsRegistry: (results[3] || []).map(function(pr) {
+            return {
+              name: pr.name,
+              locode: pr.locode,
+              basin: pr.basin,
+              status: pr.status,
+              statusLabel: pr.status_label,
+              facilities: Number(pr.facilities_count) || 0,
+              note: pr.note
+            };
+          }),
+          portFacilities: (results[4] || []).map(function(f) {
+            return {
+              id: f.id,
+              name: f.name,
+              port: f.port_name,
+              status: f.status,
+              statusLabel: f.status_label,
+              secLevel: f.security_level,
+              actCode: f.act_code,
+              actValid: Boolean(f.act_valid),
+              planStatus: f.plan_status,
+              planLabel: f.plan_label
+            };
+          }),
+          sarUnits: (results[5] || []).map(function(u) {
+            return {
+              unit: u.unit_name,
+              base: u.base_name,
+              status: u.status,
+              readiness: u.readiness
+            };
+          }),
+          sarKpiDetails: kpiMap,
+          vesselBreakdown: vesselsList
+        });
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function refreshLiveSource() {
+      var loadedFromDb = await loadLiveDataFromSupabase();
+      if (!loadedFromDb) {
+        await refreshLiveSource();
+      }
+      renderSarMetrics();
+      renderOperatingPorts();
+      renderChannels();
+      renderSecurityCounters();
     }
 
     async function loadExternalJsonIfAvailable() {

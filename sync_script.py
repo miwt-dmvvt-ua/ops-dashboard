@@ -2,12 +2,11 @@ import time
 import json
 import logging
 import os
+import subprocess
 import requests
-import psycopg2
-from psycopg2.extras import RealDictCursor
 from datetime import datetime
 
-# Налаштування логування
+# Налаштування формату логування
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s [%(levelname)s] %(message)s',
@@ -17,36 +16,20 @@ logging.basicConfig(
     ]
 )
 
-# Отримання змінних середовища для підключення до БД
+# Параметри конфігурації через змінні середовища
 DB_HOST = os.getenv("DB_HOST", "localhost")
 DB_PORT = os.getenv("DB_PORT", "5432")
 DB_NAME = os.getenv("DB_NAME", "maritime_ops")
 DB_USER = os.getenv("DB_USER", "postgres")
 DB_PASSWORD = os.getenv("DB_PASSWORD", "secret")
 
-# API URL (залиште порожнім, якщо використовуєте статичний JSON для GitHub Pages)
-API_URL = os.getenv("API_URL", "")
-SYNC_INTERVAL = int(os.getenv("SYNC_INTERVAL", "30")) # Секунди між оновленнями
+# Автономне автооновлення у Git (True/False)
+AUTO_GIT_PUSH = os.getenv("AUTO_GIT_PUSH", "false").lower() == "true"
+SYNC_INTERVAL = int(os.getenv("SYNC_INTERVAL", "30"))
 
-def get_db_connection():
-    """Створення з'єднання з базою даних PostgreSQL."""
-    return psycopg2.connect(
-        host=DB_HOST,
-        port=DB_PORT,
-        dbname=DB_NAME,
-        user=DB_USER,
-        password=DB_PASSWORD,
-        cursor_factory=RealDictCursor
-    )
-
-def fetch_mprs_data(cursor) -> dict:
-    """Збір оперативних даних КП 'МПРС'."""
+def fetch_mprs_data(cursor=None) -> dict:
+    """Збір оперативно-аналітичної інформації КП 'МПРС'."""
     now_str = datetime.now().strftime("%d.%m.%Y %H:%M:%S")
-    
-    # Приклад SQL запиту (розкоментуйте для реальної БД):
-    # cursor.execute("SELECT signals_24h, signals_ytd, ops_24h, ops_ytd, rescued_24h, rescued_ytd, escort_24h, escort_ytd, safety_24h, safety_ytd, ready_units, total_units FROM mprs_stats ORDER BY created_at DESC LIMIT 1;")
-    # row = cursor.fetchone()
-    
     return {
         "lastUpdated": now_str,
         "distressSignals24h": 2,
@@ -63,10 +46,9 @@ def fetch_mprs_data(cursor) -> dict:
         "readyUnitsTotal": 11
     }
 
-def fetch_ampu_data(cursor) -> dict:
-    """Збір оперативних даних ДП 'АМПУ'."""
+def fetch_ampu_data(cursor=None) -> dict:
+    """Збір інформації ДП 'АМПУ' щодо стану портів та каналів."""
     now_str = datetime.now().strftime("%d.%m.%Y %H:%M:%S")
-    
     return {
         "lastUpdated": now_str,
         "portsStatus": [
@@ -84,11 +66,10 @@ def fetch_ampu_data(cursor) -> dict:
         "ukrainianCorridor": "Функціонує стабільно під ескортом та спостереженням."
     }
 
-def fetch_port_security_data(cursor) -> dict:
-    """Збір даних PortSecurity (охорона портів та реєстр)."""
+def fetch_port_security_data(cursor=None) -> dict:
+    """Збір даних PortSecurity щодо охорони та реєстру суден."""
     now_str = datetime.now().strftime("%d.%m.%Y")
     now_time = datetime.now().strftime("%d.%m.%Y %H:%M")
-    
     return {
         "currentDate": now_str,
         "lastUpdated": now_time,
@@ -111,48 +92,42 @@ def fetch_port_security_data(cursor) -> dict:
         "internationalSecurityCerts": 98
     }
 
-def sync_job():
-    """Основна функція зчитування з БД та збереження у JSON / відправки в API."""
-    logging.info("Розпочато процес синхронізації...")
-    
+def git_auto_push():
+    """Автоматичний push даних у GitHub репозиторій."""
     try:
-        # Розкоментуйте для реалього підключення до БД:
-        # conn = get_db_connection()
-        # cursor = conn.cursor()
+        subprocess.run(["git", "add", "dashboard-data.json"], check=True)
+        subprocess.run(["git", "commit", "-m", "auto: update dashboard data [skip ci]"], check=True)
+        subprocess.run(["git", "push"], check=True)
+        logging.info("🚀 Зміни успішно відправлено в GitHub!")
+    except Exception as err:
+        logging.warning(f"⚠️ Не вдалося відправити через Git: {err}")
+
+def sync_job():
+    """Основний цикл формування актуального зведення."""
+    logging.info("Запуск циклу синхронізації...")
+    try:
         cursor = None
-        
-        mprs_data = fetch_mprs_data(cursor)
-        ampu_data = fetch_ampu_data(cursor)
-        security_data = fetch_port_security_data(cursor)
-        
         payload = {
-            "mprs": mprs_data,
-            "ampu": ampu_data,
-            "portSecurity": security_data
+            "mprs": fetch_mprs_data(cursor),
+            "ampu": fetch_ampu_data(cursor),
+            "portSecurity": fetch_port_security_data(cursor)
         }
         
-        # 1. Запис у локальний JSON файл для GitHub Pages / статики
+        # 1. Збереження у файл dashboard-data.json
         json_filename = "dashboard-data.json"
         with open(json_filename, "w", encoding="utf-8") as f:
             json.dump(payload, f, ensure_ascii=False, indent=2)
-        logging.info(f"📁 Успішно оновлено файл {json_filename}")
-        
-        # 2. Якщо задано HTTP API_URL — надсилаємо POST запит
-        if API_URL:
-            try:
-                response = requests.post(API_URL, json=payload, timeout=10)
-                if response.status_code == 200:
-                    logging.info("✅ Успішно передано дані в API!")
-                else:
-                    logging.warning(f"⚠️ API відповіло кодом {response.status_code}")
-            except Exception as net_err:
-                logging.warning(f"⚠️ Мережева помилка підключення до API: {net_err}")
+        logging.info(f"📁 Успішно збережено дані у {json_filename}")
+
+        # 2. Автоматична відправка на GitHub, якщо увімкнено AUTO_GIT_PUSH
+        if AUTO_GIT_PUSH:
+            git_auto_push()
 
     except Exception as e:
-        logging.error(f"❌ Помилка під час виконання синхронізації: {e}")
+        logging.error(f"❌ Помилка виконання синхронізації: {e}")
 
 if __name__ == "__main__":
-    logging.info(f"Службу синхронізації запущено. Інтервал: {SYNC_INTERVAL}сек.")
+    logging.info(f"Службу запущено. Інтервал оновлення: {SYNC_INTERVAL} сек.")
     while True:
         sync_job()
         time.sleep(SYNC_INTERVAL)

@@ -1,6 +1,6 @@
 {
   "mprs": {
-    "lastUpdated": "09.12.2026 15:28:20",
+    "lastUpdated": "09.12.2026 15:30:00",
     "distressSignals24h": 2,
     "distressSignalsYTD": 148,
     "sarOperations24h": 1,
@@ -15,7 +15,7 @@
     "readyUnitsTotal": 11
   },
   "ampu": {
-    "lastUpdated": "09.12.2026 15:28:20",
+    "lastUpdated": "09.12.2026 15:30:00",
     "portsStatus": [
       {
         "name": "Одеса",
@@ -56,7 +56,7 @@
   },
   "portSecurity": {
     "currentDate": "09.12.2026",
-    "lastUpdated": "09.12.2026 15:28",
+    "lastUpdated": "09.12.2026 15:30",
     "portsTotal": 18,
     "portsOpen": 6,
     "portsOpenList": [

@@ -60,6 +60,66 @@ def _fetch_table(supabase_url: str, api_key: str, table: str, order_by: str = "s
         return parsed if isinstance(parsed, list) else []
 
 
+
+def _try_fetch_optional_table(supabase_url: str, api_key: str, table: str, order_by: str = "id.asc") -> list[dict[str, Any]] | None:
+    try:
+        return _fetch_table(supabase_url, api_key, table, order_by)
+    except Exception:
+        return None
+
+
+def _build_vessels_from_portsecurity(supabase_url: str, api_key: str, fallback_summary: dict[str, Any], fallback_breakdown: list[dict[str, Any]]) -> tuple[dict[str, int], list[dict[str, Any]]]:
+    """
+    Якщо у базі Supabase присутні таблиці контуру PortSecurity (`convention_vessels` або `vessels_annual_stats`)
+    та містять записи, формує актуальні показники суден і ISSC; інакше повертає значення з `vessel_breakdown` / fallback.
+    """
+    conv_rows = _try_fetch_optional_table(supabase_url, api_key, "convention_vessels", "id.asc")
+    if conv_rows:
+        active_rows = [r for r in conv_rows if r.get("is_active") is not False]
+        total_v = len(active_rows)
+        # Вважаємо судно сертифікованим за ISSC/охорони, якщо є дата свідоцтва або позитивний висновок без «недійсн»/«анульов»/«простроч»
+        issc_cnt = 0
+        for r in active_rows:
+            cert_exp = str(r.get("cert_expiry") or "").strip()
+            excl = str(r.get("conclusion") or "").lower()
+            if cert_exp and not any(bad in excl for bad in ("недійсн", "анульов", "призупин", "відмов")):
+                issc_cnt += 1
+        summary = {"total": total_v, "isscIssued": issc_cnt}
+        breakdown = [
+            {
+                "category": "Конвенційні судна під прапором України (реєстр PortSecurity / SOLAS гл. XI-2)",
+                "total": total_v,
+                "issc": issc_cnt,
+                "flag": "Україна",
+                "note": f"Активних записів у convention_vessels: {total_v} (із зазначеним строком свідоцтва/допуску: {issc_cnt})",
+            }
+        ]
+        return summary, breakdown
+
+    annual_rows = _try_fetch_optional_table(supabase_url, api_key, "vessels_annual_stats", "year.desc")
+    if annual_rows:
+        latest_year = max((int(r["year"]) for r in annual_rows if r.get("year") is not None), default=None)
+        if latest_year is not None:
+            yr_rows = [r for r in annual_rows if int(r.get("year") or 0) == latest_year]
+            if yr_rows:
+                # Використовуємо агреговані суми або останні метрики, якщо є
+                total_v = fallback_summary.get("total", 0)
+                issc_v = fallback_summary.get("isscIssued", 0)
+                mapped = []
+                for idx, r in enumerate(sorted(yr_rows, key=lambda x: int(x.get("metric_order") or idx + 1)), start=1):
+                    val = int(r.get("metric_value") or r.get("total_vessels") or 0)
+                    mapped.append({
+                        "category": str(r.get("metric_name") or f"Показник {idx}"),
+                        "total": val,
+                        "issc": val,
+                        "flag": "Україна",
+                        "note": f"Звітний рік {latest_year} (vessels_annual_stats)",
+                    })
+                return {"total": total_v, "isscIssued": issc_v}, mapped
+
+    return fallback_summary, fallback_breakdown
+
+
 def build_payload_from_supabase(supabase_url: str, api_key: str, fallback: dict[str, Any]) -> dict[str, Any]:
     metrics_rows = _fetch_table(supabase_url, api_key, "sar_metrics", "id.asc")
     if not metrics_rows:
@@ -166,6 +226,12 @@ def build_payload_from_supabase(supabase_url: str, api_key: str, fallback: dict[
 
     total_v = sum(v["total"] for v in vessels_rows)
     total_issc = sum(v["issc"] for v in vessels_rows)
+    vessels_summary, vessels_rows = _build_vessels_from_portsecurity(
+        supabase_url,
+        api_key,
+        {"total": total_v, "isscIssued": total_issc},
+        vessels_rows or fallback["vesselBreakdown"],
+    )
 
     return {
         "reference_date": m.get("reference_date") or fallback["reference_date"],
@@ -185,10 +251,7 @@ def build_payload_from_supabase(supabase_url: str, api_key: str, fallback: dict[
             "unitsOnDuty": int(m["units_on_duty"]),
             "unitsTotal": int(m["units_total"]),
         },
-        "vesselsSummary": {
-            "total": total_v,
-            "isscIssued": total_issc,
-        },
+        "vesselsSummary": vessels_summary,
         "operatingPorts": op_ports or fallback["operatingPorts"],
         "channels": ch_rows or fallback["channels"],
         "allPortsRegistry": ports_reg or fallback["allPortsRegistry"],
@@ -246,4 +309,5 @@ if __name__ == "__main__":
     base = Path(__file__).resolve().parent / "dashboard-data.json"
     data = sync_data(base)
     _run_edge_case_tests()
-    print(f"OK: synced & validated {len(data['allPortsRegistry'])} ports and {len(data['portFacilities'])} facilities.")
+    vs = data.get("vesselsSummary") or {}
+    print(f"OK: synced & validated {len(data['allPortsRegistry'])} ports, {len(data['portFacilities'])} facilities, vessels={vs.get('total')}/ISSC={vs.get('isscIssued')}.")

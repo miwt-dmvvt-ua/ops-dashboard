@@ -301,4 +301,45 @@ INSERT INTO public.vessel_breakdown (sort_order, category, total_vessels, issc_i
 GRANT USAGE ON SCHEMA public TO anon, authenticated;
 GRANT SELECT ON ALL TABLES IN SCHEMA public TO anon, authenticated;
 NOTIFY pgrst, 'reload schema';
+
+-- Контур суден PortSecurity (опціонально для синхронізації конвенційних суден і перевірок)
+CREATE TABLE IF NOT EXISTS public.convention_vessels (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    name TEXT NOT NULL,
+    cert_expiry DATE,
+    assessment_expiry DATE,
+    plan_expiry DATE,
+    shipowner_contacts TEXT,
+    company_cso TEXT,
+    ship_sso TEXT,
+    conclusion TEXT,
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS public.vessel_inspections (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    vessel_name TEXT NOT NULL,
+    cert_issued TEXT,
+    flag TEXT DEFAULT 'Україна',
+    inspection_date DATE NOT NULL,
+    inspection_type TEXT,
+    comments TEXT,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+ALTER TABLE public.convention_vessels ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.vessel_inspections ENABLE ROW LEVEL SECURITY;
+
+DO $$ BEGIN
+    CREATE POLICY "Public read convention_vessels" ON public.convention_vessels FOR SELECT TO anon, authenticated USING (true);
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+
+DO $$ BEGIN
+    CREATE POLICY "Public read vessel_inspections" ON public.vessel_inspections FOR SELECT TO anon, authenticated USING (true);
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+
 COMMIT;

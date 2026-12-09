@@ -1,0 +1,107 @@
+{
+  "mprs": {
+    "lastUpdated": "09.12.2026 15:28:20",
+    "distressSignals24h": 2,
+    "distressSignalsYTD": 148,
+    "sarOperations24h": 1,
+    "sarOperationsYTD": 94,
+    "rescuedPersons24h": 5,
+    "rescuedPersonsYTD": 312,
+    "vesselEscorts24h": 12,
+    "vesselEscortsYTD": 1420,
+    "safetyCalls24h": 34,
+    "safetyCallsYTD": 4210,
+    "readyUnitsOnDuty": 8,
+    "readyUnitsTotal": 11
+  },
+  "ampu": {
+    "lastUpdated": "09.12.2026 15:28:20",
+    "portsStatus": [
+      {
+        "name": "Одеса",
+        "status": "без обмежень",
+        "format": "24/7 повнофункціональний"
+      },
+      {
+        "name": "Чорноморськ",
+        "status": "без обмежень",
+        "format": "24/7 повнофункціональний"
+      },
+      {
+        "name": "Південний",
+        "status": "без обмежень",
+        "format": "24/7 повнофункціональний"
+      },
+      {
+        "name": "Ізмаїл",
+        "status": "з обмеженнями",
+        "format": "штормове попередження"
+      },
+      {
+        "name": "Рені",
+        "status": "без обмежень",
+        "format": "штатний режим"
+      },
+      {
+        "name": "Усть-Дунайськ",
+        "status": "з обмеженнями",
+        "format": "світлий час доби"
+      }
+    ],
+    "sulinaChannel": "Працює у штатному режимі. Проходження за графіком.",
+    "bystreMouth": "Відкрито для руху суден з осадкою до 6.5м.",
+    "bdlChannel": "Обмежено рух нічним часом через погодні умови.",
+    "khersonChannel": "Тимчасово призупинено судоплавство.",
+    "ukrainianCorridor": "Функціонує стабільно під ескортом та спостереженням."
+  },
+  "portSecurity": {
+    "currentDate": "09.12.2026",
+    "lastUpdated": "09.12.2026 15:28",
+    "portsTotal": 18,
+    "portsOpen": 6,
+    "portsOpenList": [
+      "Одеса",
+      "Чорноморськ",
+      "Південний",
+      "Ізмаїл",
+      "Рені",
+      "Усть-Дунайськ"
+    ],
+    "portsClosed": 5,
+    "portsClosedList": [
+      "Маріуполь",
+      "Бердянськ",
+      "Скадовськ",
+      "Херсон",
+      "Євпаторія"
+    ],
+    "portsInactive": 7,
+    "portsInactiveList": [
+      "Ялта",
+      "Феодосія",
+      "Севастополь",
+      "Керч",
+      "Миколаїв",
+      "Ольвіія",
+      "Білгород-Дністровський"
+    ],
+    "facilitiesTotal": 142,
+    "facilitiesOpen": 48,
+    "facilitiesOpenList": [
+      "Одеський ЗПК",
+      "Чорноморський Т-1",
+      "Південний ОПЗ",
+      "Ізмаїльський Елеватор"
+    ],
+    "facilitiesInactive": 94,
+    "facilitiesInactiveList": [
+      "Миколаївський Вport",
+      "Херсонський Нафтогавань"
+    ],
+    "complianceActsDate": 42,
+    "activeSecurityPlansDate": 48,
+    "inactiveSecurityPlansDate": 94,
+    "uaConventionShips": 115,
+    "internationalSecurityCerts": 98
+  }
+}

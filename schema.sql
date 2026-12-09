@@ -41,6 +41,9 @@ CREATE TABLE IF NOT EXISTS port_security_summary (
     international_security_certs INT DEFAULT 98
 );
 
--- Тестовий первинний запис даних
-INSERT INTO mprs_reporting (distress_signals_24h, distress_signals_ytd, sar_operations_24h, sar_operations_ytd, rescued_persons_24h, rescued_persons_ytd, vessel_escorts_24h, vessel_escorts_ytd, safety_calls_24h, safety_calls_ytd, ready_units_on_duty, ready_units_total)
-VALUES (2, 148, 1, 94, 5, 312, 12, 1420, 34, 4210, 8, 11);
+-- Початкове заповнення даними
+INSERT INTO mprs_reporting (
+    distress_signals_24h, distress_signals_ytd, sar_operations_24h, sar_operations_ytd,
+    rescued_persons_24h, rescued_persons_ytd, vessel_escorts_24h, vessel_escorts_ytd,
+    safety_calls_24h, safety_calls_ytd, ready_units_on_duty, ready_units_total
+) VALUES (2, 148, 1, 94, 5, 312, 12, 1420, 34, 4210, 8, 11);

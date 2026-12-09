@@ -2,11 +2,12 @@ import time
 import json
 import logging
 import os
-import subprocess
 import requests
+import psycopg2
+from psycopg2.extras import RealDictCursor
 from datetime import datetime
 
-# Налаштування формату логування
+# Налаштування логування
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s [%(levelname)s] %(message)s',
@@ -16,19 +17,30 @@ logging.basicConfig(
     ]
 )
 
-# Параметри конфігурації через змінні середовища
+# Отримання змінних середовища для підключення до БД
 DB_HOST = os.getenv("DB_HOST", "localhost")
 DB_PORT = os.getenv("DB_PORT", "5432")
 DB_NAME = os.getenv("DB_NAME", "maritime_ops")
 DB_USER = os.getenv("DB_USER", "postgres")
 DB_PASSWORD = os.getenv("DB_PASSWORD", "secret")
 
-# Автономне автооновлення у Git (True/False)
-AUTO_GIT_PUSH = os.getenv("AUTO_GIT_PUSH", "false").lower() == "true"
+# API URL (залиште порожнім при використанні GitHub Pages)
+API_URL = os.getenv("API_URL", "")
 SYNC_INTERVAL = int(os.getenv("SYNC_INTERVAL", "30"))
 
-def fetch_mprs_data(cursor=None) -> dict:
-    """Збір оперативно-аналітичної інформації КП 'МПРС'."""
+def get_db_connection():
+    """Створення з'єднання з базою даних PostgreSQL."""
+    return psycopg2.connect(
+        host=DB_HOST,
+        port=DB_PORT,
+        dbname=DB_NAME,
+        user=DB_USER,
+        password=DB_PASSWORD,
+        cursor_factory=RealDictCursor
+    )
+
+def fetch_mprs_data(cursor) -> dict:
+    """Збір оперативних даних КП 'МПРС'."""
     now_str = datetime.now().strftime("%d.%m.%Y %H:%M:%S")
     return {
         "lastUpdated": now_str,
@@ -46,8 +58,8 @@ def fetch_mprs_data(cursor=None) -> dict:
         "readyUnitsTotal": 11
     }
 
-def fetch_ampu_data(cursor=None) -> dict:
-    """Збір інформації ДП 'АМПУ' щодо стану портів та каналів."""
+def fetch_ampu_data(cursor) -> dict:
+    """Збір оперативних даних ДП 'АМПУ'."""
     now_str = datetime.now().strftime("%d.%m.%Y %H:%M:%S")
     return {
         "lastUpdated": now_str,
@@ -66,8 +78,8 @@ def fetch_ampu_data(cursor=None) -> dict:
         "ukrainianCorridor": "Функціонує стабільно під ескортом та спостереженням."
     }
 
-def fetch_port_security_data(cursor=None) -> dict:
-    """Збір даних PortSecurity щодо охорони та реєстру суден."""
+def fetch_port_security_data(cursor) -> dict:
+    """Збір даних PortSecurity."""
     now_str = datetime.now().strftime("%d.%m.%Y")
     now_time = datetime.now().strftime("%d.%m.%Y %H:%M")
     return {
@@ -75,16 +87,46 @@ def fetch_port_security_data(cursor=None) -> dict:
         "lastUpdated": now_time,
         "portsTotal": 18,
         "portsOpen": 6,
-        "portsOpenList": ["Одеса", "Чорноморськ", "Південний", "Ізмаїл", "Рені", "Усть-Дунайськ"],
+        "portsOpenList": [
+            "Одеський морський порт",
+            "Чорноморський морський порт",
+            "Морський порт Південний",
+            "Ізмаїльський морський порт",
+            "Ренійський морський порт",
+            "Усть-Дунайський морський порт"
+        ],
         "portsClosed": 5,
-        "portsClosedList": ["Маріуполь", "Бердянськ", "Скадовськ", "Херсон", "Євпаторія"],
+        "portsClosedList": [
+            "Маріупольський морський порт",
+            "Бердянський морський порт",
+            "Скадовський морський порт",
+            "Херсонський морський порт",
+            "Євпаторійський морський порт"
+        ],
         "portsInactive": 7,
-        "portsInactiveList": ["Ялта", "Феодосія", "Севастополь", "Керч", "Миколаїв", "Ольвіія", "Білгород-Дністровський"],
+        "portsInactiveList": [
+            "Ялтинський морський порт",
+            "Феодосійський морський порт",
+            "Севастопольський морський порт",
+            "Керченський морський порт",
+            "Миколаївський морський порт",
+            "Морський порт Ольвіія",
+            "Білгород-Дністровський морський порт"
+        ],
         "facilitiesTotal": 142,
         "facilitiesOpen": 48,
-        "facilitiesOpenList": ["Одеський ЗПК", "Чорноморський Т-1", "Південний ОПЗ", "Ізмаїльський Елеватор"],
+        "facilitiesOpenList": [
+            "Одеський ЗПК (Термінал 1)",
+            "Чорноморський ЗПК (Термінал 2)",
+            "Південний ОПЗ Термінал",
+            "Ізмаїльський Елеваторний Засіб",
+            "Ренійський Елеваторний Засіб"
+        ],
         "facilitiesInactive": 94,
-        "facilitiesInactiveList": ["Миколаївський Вport", "Херсонський Нафтогавань"],
+        "facilitiesInactiveList": [
+            "Миколаївський Вport Засіб",
+            "Херсонська Нафтогавань Засіб"
+        ],
         "complianceActsDate": 42,
         "activeSecurityPlansDate": 48,
         "inactiveSecurityPlansDate": 94,
@@ -92,19 +134,9 @@ def fetch_port_security_data(cursor=None) -> dict:
         "internationalSecurityCerts": 98
     }
 
-def git_auto_push():
-    """Автоматичний push даних у GitHub репозиторій."""
-    try:
-        subprocess.run(["git", "add", "dashboard-data.json"], check=True)
-        subprocess.run(["git", "commit", "-m", "auto: update dashboard data [skip ci]"], check=True)
-        subprocess.run(["git", "push"], check=True)
-        logging.info("🚀 Зміни успішно відправлено в GitHub!")
-    except Exception as err:
-        logging.warning(f"⚠️ Не вдалося відправити через Git: {err}")
-
 def sync_job():
-    """Основний цикл формування актуального зведення."""
-    logging.info("Запуск циклу синхронізації...")
+    """Основна функція зчитування з БД та збереження у JSON / API."""
+    logging.info("Розпочато процес синхронізації...")
     try:
         cursor = None
         payload = {
@@ -113,21 +145,26 @@ def sync_job():
             "portSecurity": fetch_port_security_data(cursor)
         }
         
-        # 1. Збереження у файл dashboard-data.json
+        # Запис у локальний JSON файл для GitHub Pages
         json_filename = "dashboard-data.json"
         with open(json_filename, "w", encoding="utf-8") as f:
             json.dump(payload, f, ensure_ascii=False, indent=2)
-        logging.info(f"📁 Успішно збережено дані у {json_filename}")
-
-        # 2. Автоматична відправка на GitHub, якщо увімкнено AUTO_GIT_PUSH
-        if AUTO_GIT_PUSH:
-            git_auto_push()
+        logging.info(f"📁 Успішно оновлено файл {json_filename}")
+        
+        # Надсилання POST запиту, якщо вказано API_URL
+        if API_URL:
+            try:
+                response = requests.post(API_URL, json=payload, timeout=10)
+                if response.status_code == 200:
+                    logging.info("✅ Успішно передано дані в API!")
+            except Exception as net_err:
+                logging.warning(f"⚠️ Мережева помилка підключення до API: {net_err}")
 
     except Exception as e:
-        logging.error(f"❌ Помилка виконання синхронізації: {e}")
+        logging.error(f"❌ Помилка під час виконання синхронізації: {e}")
 
 if __name__ == "__main__":
-    logging.info(f"Службу запущено. Інтервал оновлення: {SYNC_INTERVAL} сек.")
+    logging.info(f"Службу синхронізації запущено. Інтервал: {SYNC_INTERVAL}сек.")
     while True:
         sync_job()
         time.sleep(SYNC_INTERVAL)

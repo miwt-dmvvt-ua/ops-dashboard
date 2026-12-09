@@ -3,259 +3,472 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Оперативний ситуаційний дашборд</title>
-  <!-- Tailwind CSS & Lucide Icons -->
+  <title>Оперативний ситуаційний дашборд морської інфраструктури</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0f9ff',
+              500: '#06b6d4',
+              900: '#083344',
+            }
+          }
+        }
+      }
+    }
+  </script>
   <style>
-    /* Стилізація кастомного скролбару для внутрішніх списків */
-    ::-webkit-scrollbar { width: 4px; height: 4px; }
-    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); }
-    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 2px; }
-    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    /* Стилі для 100vh екрана без прокрутки */
+    html, body {
+      height: 100vh;
+      max-height: 100vh;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.6);
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 h-screen w-screen overflow-hidden flex flex-col p-2.5 font-sans select-none">
+<body class="bg-slate-950 text-slate-100 h-screen w-screen flex flex-col p-2.5 md:p-3 select-none">
 
-  <!-- ШАПКА DASHBOARD -->
-  <header class="flex items-center justify-between bg-slate-900 border border-slate-800 rounded-xl px-4 py-2 mb-2 shrink-0 shadow-lg">
+  <!-- ШАПКА ДАШБОРДУ -->
+  <header class="flex items-center justify-between bg-slate-900/90 border border-slate-800 rounded-xl px-4 py-2 mb-2 shrink-0 shadow-lg backdrop-blur">
     <div class="flex items-center gap-3">
-      <div class="p-1.5 bg-blue-500/10 border border-blue-500/30 rounded-lg text-blue-400">
+      <div class="p-2 bg-cyan-950/80 border border-cyan-800/50 rounded-lg text-cyan-400">
         <i data-lucide="activity" class="w-5 h-5"></i>
       </div>
       <div>
-        <h1 class="text-sm font-black uppercase tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-blue-400 to-indigo-400">
+        <h1 class="text-base md:text-lg font-black uppercase tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-sky-300 to-blue-500">
           Оперативний ситуаційний дашборд морської інфраструктури
         </h1>
-        <p class="text-[10px] text-slate-400 font-medium">КП «МПРС» | ДП «АМПУ» | PortSecurity</p>
+        <p class="text-[11px] md:text-xs text-slate-400 font-medium">
+          Ops-Reporting (КП «МПРС» | ДП «АМПУ») &bull; PortSecurity (Охорона портів та Реєстр)
+        </p>
       </div>
     </div>
-    
+
     <div class="flex items-center gap-3">
-      <!-- Статус синхронізації -->
-      <div id="sync-status-badge" class="flex items-center gap-1.5 px-2.5 py-1 bg-slate-800 border border-slate-700 rounded-lg text-[11px] text-slate-300">
-        <span class="relative flex h-2 w-2">
-          <span id="sync-ping" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-          <span id="sync-dot" class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-        </span>
-        <span id="sync-status-text" class="font-medium">Завантаження...</span>
+      <!-- Індикатор стану -->
+      <div id="status-badge" class="flex items-center gap-1.5 px-2.5 py-1 bg-emerald-950/60 border border-emerald-800/60 text-emerald-400 rounded-full text-xs font-bold">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span id="status-text">Онлайн</span>
       </div>
 
-      <button onclick="fetchDashboardData()" class="px-3 py-1.5 bg-cyan-600 hover:bg-cyan-500 active:bg-cyan-700 text-white rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-md shadow-cyan-900/20">
+      <!-- Годинник / Останній час -->
+      <div class="hidden sm:flex items-center gap-1.5 px-3 py-1 bg-slate-800/80 border border-slate-700/60 text-slate-300 rounded-lg text-xs font-semibold">
+        <i data-lucide="clock" class="w-3.5 h-3.5 text-cyan-400"></i>
+        <span id="clock-display">--:--:--</span>
+      </div>
+
+      <!-- Кнопка оновлення -->
+      <button onclick="manualRefresh()" class="px-3.5 py-1.5 bg-cyan-600 hover:bg-cyan-500 active:scale-95 text-white rounded-lg text-xs font-bold flex items-center gap-2 transition shadow-md shadow-cyan-950">
         <i data-lucide="refresh-cw" class="w-3.5 h-3.5" id="refresh-icon"></i>
         <span>Оновити</span>
       </button>
     </div>
   </header>
 
-  <!-- ОСНОВНА СІТКА (100VH БЕЗ ПРОКРУТКИ) -->
+  <!-- ГОЛОВНА СІТКА НА 100VH (2 БЛОКИ) -->
   <div class="flex-1 grid grid-rows-12 gap-2 overflow-hidden">
-    
-    <!-- 1. ВЕРХНІЙ БЛОК: Ops-Reporting (7 з 12) -->
+
+    <!-- БЛОК 1: Ops-Reporting (7 з 12 рядочків) -->
     <div class="row-span-7 grid grid-cols-12 gap-2 overflow-hidden">
-      
-      <!-- 1.1 КП МПРС -->
-      <section class="col-span-6 bg-slate-900/90 border border-slate-800 rounded-xl p-3 flex flex-col justify-between overflow-hidden shadow-md">
-        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+
+      <!-- 1.1 КП «МПРС» -->
+      <section class="col-span-12 lg:col-span-6 bg-slate-900/95 border border-slate-800 rounded-xl p-3 flex flex-col justify-between overflow-hidden shadow-xl">
+        <!-- Заголовок секції -->
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2 shrink-0">
           <div class="flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
-            <h2 class="text-xs font-bold uppercase tracking-wide text-cyan-300">1.1 КП «МПРС» — Оперативна інформація</h2>
+            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-sm shadow-cyan-400"></span>
+            <h2 class="text-xs md:text-sm font-extrabold text-slate-100 uppercase tracking-wider">
+              1.1 КП «МПРС» — Оперативна інформація
+            </h2>
           </div>
-          <span class="text-[10px] bg-slate-950 border border-slate-800 text-slate-400 px-2 py-0.5 rounded font-mono">
-            Станом на: <strong id="mprs-updated" class="text-slate-200">--:--:--</strong>
+          <span class="text-[11px] font-semibold text-slate-400 bg-slate-800/80 px-2 py-0.5 rounded border border-slate-700/50">
+            Станом на: <strong id="mprs-time" class="text-cyan-300">--:--</strong>
           </span>
         </div>
 
-        <div class="grid grid-cols-2 gap-2 my-auto text-xs">
-          <div class="bg-slate-950/80 border border-slate-800/80 p-2 rounded-lg flex flex-col justify-between">
-            <span class="text-[10px] text-slate-400 block mb-1">1.1.1 Сигнали лиха (прийнято/оброблено)</span>
+        <!-- Сітка показників (2 х 3) -->
+        <div class="grid grid-cols-2 gap-2 my-auto py-1">
+          
+          <!-- 1.1.1 Сигнали лиха -->
+          <div class="bg-slate-950/90 border border-slate-800/90 hover:border-amber-500/40 p-2.5 rounded-lg flex flex-col justify-between transition">
+            <span class="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+              <i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-amber-400"></i>
+              1.1.1 Сигнали лиха (прийнято/оброблено)
+            </span>
             <div class="flex items-baseline justify-between mt-1">
-              <span class="text-[11px] text-slate-400">Доба: <strong id="mprs-distress-24h" class="text-amber-400 font-extrabold text-sm">--</strong></span>
-              <span class="text-[11px] text-slate-400">З початку року: <strong id="mprs-distress-ytd" class="text-slate-100 font-extrabold text-sm">--</strong></span>
+              <div>
+                <span class="text-[11px] text-slate-400 block font-medium">За минулу добу:</span>
+                <span class="text-xl md:text-2xl font-black text-amber-400" id="mprs-1-24">0</span>
+              </div>
+              <div class="text-right">
+                <span class="text-[11px] text-slate-400 block font-medium">З початку року:</span>
+                <span class="text-base md:text-lg font-extrabold text-slate-200" id="mprs-1-ytd">0</span>
+              </div>
             </div>
           </div>
 
-          <div class="bg-slate-950/80 border border-slate-800/80 p-2 rounded-lg flex flex-col justify-between">
-            <span class="text-[10px] text-slate-400 block mb-1">1.1.2 Пошуково-рятувальні операції</span>
+          <!-- 1.1.2 ПР операції -->
+          <div class="bg-slate-950/90 border border-slate-800/90 hover:border-cyan-500/40 p-2.5 rounded-lg flex flex-col justify-between transition">
+            <span class="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+              <i data-lucide="life-buoy" class="w-3.5 h-3.5 text-cyan-400"></i>
+              1.1.2 Проведено ПР операцій
+            </span>
             <div class="flex items-baseline justify-between mt-1">
-              <span class="text-[11px] text-slate-400">Доба: <strong id="mprs-sar-24h" class="text-cyan-400 font-extrabold text-sm">--</strong></span>
-              <span class="text-[11px] text-slate-400">З початку року: <strong id="mprs-sar-ytd" class="text-slate-100 font-extrabold text-sm">--</strong></span>
+              <div>
+                <span class="text-[11px] text-slate-400 block font-medium">За минулу добу:</span>
+                <span class="text-xl md:text-2xl font-black text-cyan-400" id="mprs-2-24">0</span>
+              </div>
+              <div class="text-right">
+                <span class="text-[11px] text-slate-400 block font-medium">З початку року:</span>
+                <span class="text-base md:text-lg font-extrabold text-slate-200" id="mprs-2-ytd">0</span>
+              </div>
             </div>
           </div>
 
-          <div class="bg-slate-950/80 border border-slate-800/80 p-2 rounded-lg flex flex-col justify-between">
-            <span class="text-[10px] text-slate-400 block mb-1">1.1.3 Врятовано / надано допомогу осіб</span>
+          <!-- 1.1.3 Врятовано/допомога -->
+          <div class="bg-slate-950/90 border border-slate-800/90 hover:border-emerald-500/40 p-2.5 rounded-lg flex flex-col justify-between transition">
+            <span class="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+              <i data-lucide="user-check" class="w-3.5 h-3.5 text-emerald-400"></i>
+              1.1.3 Врятовано / надано допомогу
+            </span>
             <div class="flex items-baseline justify-between mt-1">
-              <span class="text-[11px] text-slate-400">Доба: <strong id="mprs-rescued-24h" class="text-emerald-400 font-extrabold text-sm">--</strong></span>
-              <span class="text-[11px] text-slate-400">З початку року: <strong id="mprs-rescued-ytd" class="text-slate-100 font-extrabold text-sm">--</strong></span>
+              <div>
+                <span class="text-[11px] text-slate-400 block font-medium">За минулу добу:</span>
+                <span class="text-xl md:text-2xl font-black text-emerald-400" id="mprs-3-24">0 осіб</span>
+              </div>
+              <div class="text-right">
+                <span class="text-[11px] text-slate-400 block font-medium">З початку року:</span>
+                <span class="text-base md:text-lg font-extrabold text-slate-200" id="mprs-3-ytd">0</span>
+              </div>
             </div>
           </div>
 
-          <div class="bg-slate-950/80 border border-slate-800/80 p-2 rounded-lg flex flex-col justify-between">
-            <span class="text-[10px] text-slate-400 block mb-1">1.1.4 ПР забезпечення переходу суден</span>
+          <!-- 1.1.4 ПР забезпечення переходу -->
+          <div class="bg-slate-950/90 border border-slate-800/90 hover:border-indigo-500/40 p-2.5 rounded-lg flex flex-col justify-between transition">
+            <span class="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5 text-indigo-400"></i>
+              1.1.4 ПР забезпечення переходу
+            </span>
             <div class="flex items-baseline justify-between mt-1">
-              <span class="text-[11px] text-slate-400">Доба: <strong id="mprs-escort-24h" class="text-indigo-400 font-extrabold text-sm">--</strong></span>
-              <span class="text-[11px] text-slate-400">З початку року: <strong id="mprs-escort-ytd" class="text-slate-100 font-extrabold text-sm">--</strong></span>
+              <div>
+                <span class="text-[11px] text-slate-400 block font-medium">За минулу добу:</span>
+                <span class="text-xl md:text-2xl font-black text-indigo-400" id="mprs-4-24">0</span>
+              </div>
+              <div class="text-right">
+                <span class="text-[11px] text-slate-400 block font-medium">З початку року:</span>
+                <span class="text-base md:text-lg font-extrabold text-slate-200" id="mprs-4-ytd">0</span>
+              </div>
             </div>
           </div>
 
-          <div class="bg-slate-950/80 border border-slate-800/80 p-2 rounded-lg flex flex-col justify-between">
-            <span class="text-[10px] text-slate-400 block mb-1">1.1.5 Виклики категорії «Safety»</span>
+          <!-- 1.1.5 Повідомлення Safety -->
+          <div class="bg-slate-950/90 border border-slate-800/90 hover:border-sky-500/40 p-2.5 rounded-lg flex flex-col justify-between transition">
+            <span class="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+              <i data-lucide="radio" class="w-3.5 h-3.5 text-sky-400"></i>
+              1.1.5 Виклики категорії «Safety»
+            </span>
             <div class="flex items-baseline justify-between mt-1">
-              <span class="text-[11px] text-slate-400">Доба: <strong id="mprs-safety-24h" class="text-sky-400 font-extrabold text-sm">--</strong></span>
-              <span class="text-[11px] text-slate-400">З початку року: <strong id="mprs-safety-ytd" class="text-slate-100 font-extrabold text-sm">--</strong></span>
+              <div>
+                <span class="text-[11px] text-slate-400 block font-medium">За минулу добу:</span>
+                <span class="text-xl md:text-2xl font-black text-sky-400" id="mprs-5-24">0</span>
+              </div>
+              <div class="text-right">
+                <span class="text-[11px] text-slate-400 block font-medium">З початку року:</span>
+                <span class="text-base md:text-lg font-extrabold text-slate-200" id="mprs-5-ytd">0</span>
+              </div>
             </div>
           </div>
 
-          <div class="bg-slate-950/90 border border-cyan-800/50 p-2 rounded-lg flex flex-col justify-between bg-cyan-950/20">
-            <span class="text-[10px] text-cyan-300 font-medium block mb-1">1.1.6 Одиниці ПР у готовності</span>
+          <!-- 1.1.6 Одиниці готовності -->
+          <div class="bg-gradient-to-br from-slate-950 via-slate-950 to-emerald-950/40 border border-emerald-800/60 p-2.5 rounded-lg flex flex-col justify-between shadow-inner">
+            <span class="text-xs font-bold text-emerald-300 flex items-center gap-1.5">
+              <i data-lucide="anchor" class="w-3.5 h-3.5 text-emerald-400"></i>
+              1.1.6 ПР одиниці у готовності
+            </span>
             <div class="flex items-baseline justify-between mt-1">
-              <span class="text-[11px] text-slate-300">На чергуванні: <strong id="mprs-ready-duty" class="text-emerald-400 font-extrabold text-sm">--</strong></span>
-              <span class="text-[11px] text-slate-300">Всього: <strong id="mprs-ready-total" class="text-slate-100 font-extrabold text-sm">--</strong></span>
+              <div>
+                <span class="text-[11px] text-emerald-400 font-semibold block">На чергуванні:</span>
+                <span class="text-xl md:text-2xl font-black text-emerald-400" id="mprs-6-duty">0</span>
+              </div>
+              <div class="text-right">
+                <span class="text-[11px] text-slate-400 block font-medium">Всього:</span>
+                <span class="text-base md:text-lg font-extrabold text-slate-200" id="mprs-6-total">0</span>
+              </div>
             </div>
           </div>
+
         </div>
       </section>
 
-      <!-- 1.2 ДП АМПУ -->
-      <section class="col-span-6 bg-slate-900/90 border border-slate-800 rounded-xl p-3 flex flex-col justify-between overflow-hidden shadow-md">
-        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+      <!-- 1.2 ДП «АМПУ» -->
+      <section class="col-span-12 lg:col-span-6 bg-slate-900/95 border border-slate-800 rounded-xl p-3 flex flex-col justify-between overflow-hidden shadow-xl">
+        <!-- Заголовок секції -->
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2 shrink-0">
           <div class="flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-blue-400"></span>
-            <h2 class="text-xs font-bold uppercase tracking-wide text-blue-300">1.2 ДП «АМПУ» — Стан портів та каналів</h2>
+            <span class="w-2.5 h-2.5 rounded-full bg-blue-500 shadow-sm shadow-blue-500"></span>
+            <h2 class="text-xs md:text-sm font-extrabold text-slate-100 uppercase tracking-wider">
+              1.2 ДП «АМПУ» — Стан портів та судоплавних каналів
+            </h2>
           </div>
-          <span class="text-[10px] bg-slate-950 border border-slate-800 text-slate-400 px-2 py-0.5 rounded font-mono">
-            Станом на: <strong id="ampu-updated" class="text-slate-200">--:--:--</strong>
+          <span class="text-[11px] font-semibold text-slate-400 bg-slate-800/80 px-2 py-0.5 rounded border border-slate-700/50">
+            Станом на: <strong id="ampu-time" class="text-blue-300">--:--</strong>
           </span>
         </div>
 
-        <div class="grid grid-cols-12 gap-2 my-auto text-xs overflow-hidden h-[calc(100%-2rem)]">
-          <!-- Списочна інформація про порти -->
-          <div class="col-span-6 bg-slate-950/80 border border-slate-800/80 p-2 rounded-lg flex flex-col overflow-hidden">
-            <span class="text-[10px] text-slate-400 font-bold block mb-1.5 uppercase tracking-wider">Працюючі порти зі звіту:</span>
-            <div id="ampu-ports-list" class="space-y-1.5 overflow-y-auto pr-1 text-[11px]">
-              <div class="text-slate-500 text-center py-2">Завантаження...</div>
+        <!-- 2 колонки: Працюючі порти + Канали -->
+        <div class="grid grid-cols-12 gap-2 my-auto py-1 h-full overflow-hidden">
+          
+          <!-- Ліва колонка: Спис Портів -->
+          <div class="col-span-6 bg-slate-950/90 border border-slate-800/90 rounded-lg p-2.5 flex flex-col overflow-hidden">
+            <span class="text-xs font-bold text-slate-200 border-b border-slate-800 pb-1.5 mb-1.5 flex items-center justify-between shrink-0">
+              <span class="flex items-center gap-1.5">
+                <i data-lucide="navigation" class="w-3.5 h-3.5 text-blue-400"></i>
+                Працюючі порти зі звіту
+              </span>
+              <span class="text-[10px] text-emerald-400 font-semibold bg-emerald-950/80 border border-emerald-800/80 px-1.5 py-0.2 rounded">
+                Активні
+              </span>
+            </span>
+
+            <div id="ampu-ports-container" class="space-y-1.5 overflow-y-auto custom-scrollbar pr-1 flex-1">
+              <!-- Завантажується динамічно -->
             </div>
           </div>
 
-          <!-- Стан каналів -->
-          <div class="col-span-6 bg-slate-950/80 border border-slate-800/80 p-2 rounded-lg flex flex-col justify-between">
-            <span class="text-[10px] text-slate-400 font-bold block mb-1 uppercase tracking-wider">Стан судноплавних каналів:</span>
-            <div class="space-y-1.5 text-[11px]">
-              <div class="bg-slate-900/60 p-1.5 rounded border border-slate-800/50 flex flex-col">
-                <span class="text-[10px] text-slate-400">Канал Суліна:</span>
-                <strong id="channel-sulina" class="text-emerald-400 font-semibold text-[11px]">--</strong>
+          <!-- Права колонка: Стан Каналів -->
+          <div class="col-span-6 bg-slate-950/90 border border-slate-800/90 rounded-lg p-2.5 flex flex-col overflow-hidden">
+            <span class="text-xs font-bold text-slate-200 border-b border-slate-800 pb-1.5 mb-1.5 flex items-center gap-1.5 shrink-0">
+              <i data-lucide="waves" class="w-3.5 h-3.5 text-cyan-400"></i>
+              Стан судоплавних каналів
+            </span>
+
+            <div class="space-y-1.5 overflow-y-auto custom-scrollbar pr-1 flex-1 text-xs">
+              
+              <!-- Канал Суліна -->
+              <div class="bg-slate-900/80 border border-slate-800/80 p-1.5 rounded flex flex-col gap-0.5">
+                <div class="flex items-center justify-between font-bold">
+                  <span class="text-slate-200">Канал Суліна</span>
+                  <span class="text-[10px] text-emerald-400 bg-emerald-950 px-1.5 py-0.2 rounded border border-emerald-800">Штатний</span>
+                </div>
+                <p class="text-[11px] text-slate-400 font-medium" id="chan-sulina">Працює у штатному режимі.</p>
               </div>
-              <div class="bg-slate-900/60 p-1.5 rounded border border-slate-800/50 flex flex-col">
-                <span class="text-[10px] text-slate-400">МПК гирло «Бистре»:</span>
-                <strong id="channel-bystre" class="text-cyan-400 font-semibold text-[11px]">--</strong>
+
+              <!-- МПК гирло Бистре -->
+              <div class="bg-slate-900/80 border border-slate-800/80 p-1.5 rounded flex flex-col gap-0.5">
+                <div class="flex items-center justify-between font-bold">
+                  <span class="text-slate-200">МПК гирло «Бистре»</span>
+                  <span class="text-[10px] text-cyan-400 bg-cyan-950 px-1.5 py-0.2 rounded border border-cyan-800">Відкрито</span>
+                </div>
+                <p class="text-[11px] text-slate-400 font-medium" id="chan-bystre">Відкрито для суден з осадкою до 6.5м.</p>
               </div>
-              <div class="bg-slate-900/60 p-1.5 rounded border border-slate-800/50 flex flex-col">
-                <span class="text-[10px] text-slate-400">Бузько-Дніпровсько-Лиманський (БДЛК):</span>
-                <strong id="channel-bdl" class="text-amber-400 font-semibold text-[11px]">--</strong>
+
+              <!-- БДЛК -->
+              <div class="bg-slate-900/80 border border-slate-800/80 p-1.5 rounded flex flex-col gap-0.5">
+                <div class="flex items-center justify-between font-bold">
+                  <span class="text-slate-200">БДЛК канал</span>
+                  <span class="text-[10px] text-amber-400 bg-amber-950 px-1.5 py-0.2 rounded border border-amber-800">Обмежено</span>
+                </div>
+                <p class="text-[11px] text-slate-400 font-medium" id="chan-bdl">Обмежено рух нічним часом.</p>
               </div>
-              <div class="bg-slate-900/60 p-1.5 rounded border border-slate-800/50 flex flex-col">
-                <span class="text-[10px] text-slate-400">Херсонський морський канал:</span>
-                <strong id="channel-kherson" class="text-rose-400 font-semibold text-[11px]">--</strong>
+
+              <!-- Херсонський канал -->
+              <div class="bg-slate-900/80 border border-slate-800/80 p-1.5 rounded flex flex-col gap-0.5">
+                <div class="flex items-center justify-between font-bold">
+                  <span class="text-slate-200">Херсонський канал</span>
+                  <span class="text-[10px] text-rose-400 bg-rose-950 px-1.5 py-0.2 rounded border border-rose-800">Призупинено</span>
+                </div>
+                <p class="text-[11px] text-slate-400 font-medium" id="chan-kherson">Тимчасово призупинено судоплавство.</p>
               </div>
-              <div class="bg-slate-900/60 p-1.5 rounded border border-slate-800/50 flex flex-col">
-                <span class="text-[10px] text-slate-400">Український морський коридор:</span>
-                <strong id="channel-corridor" class="text-emerald-400 font-semibold text-[11px]">--</strong>
+
+              <!-- Український морський коридор -->
+              <div class="bg-slate-900/80 border border-slate-800/80 p-1.5 rounded flex flex-col gap-0.5">
+                <div class="flex items-center justify-between font-bold">
+                  <span class="text-slate-200">Морський коридор (Одеса)</span>
+                  <span class="text-[10px] text-emerald-400 bg-emerald-950 px-1.5 py-0.2 rounded border border-emerald-800">Стабільно</span>
+                </div>
+                <p class="text-[11px] text-slate-400 font-medium" id="chan-corridor">Функціонує під ескортом.</p>
               </div>
+
             </div>
           </div>
+
         </div>
       </section>
+
     </div>
 
-    <!-- 2. НИЖНІЙ БЛОК: PortSecurity (5 з 12) -->
-    <section class="row-span-5 bg-slate-900/90 border border-slate-800 rounded-xl p-3 flex flex-col justify-between overflow-hidden shadow-md">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
+    <!-- БЛОК 2: PortSecurity (5 з 12 рядочків) -->
+    <section class="row-span-5 bg-slate-900/95 border border-slate-800 rounded-xl p-3 flex flex-col justify-between overflow-hidden shadow-xl">
+      <!-- Заголовок секції -->
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2 shrink-0">
         <div class="flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-          <h2 class="text-xs font-bold uppercase tracking-wide text-emerald-300">
-            2. PortSecurity — Охорона портів, портових засобів та Реєстр суден
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-sm shadow-emerald-400"></span>
+          <h2 class="text-xs md:text-sm font-extrabold text-slate-100 uppercase tracking-wider">
+            2. PortSecurity — Зведена інформація охорони портів та Реєстр конвенційних суден
           </h2>
         </div>
-        <div class="flex items-center gap-3 text-[10px] text-slate-400 font-mono">
+        <div class="flex items-center gap-3 text-[11px] font-semibold text-slate-400">
           <span>Поточна дата: <strong id="sec-current-date" class="text-slate-200">--.--.----</strong></span>
-          <span>|</span>
-          <span>Оновлено: <strong id="sec-updated" class="text-slate-200">--:--</strong></span>
+          <span class="bg-slate-800/80 px-2 py-0.5 rounded border border-slate-700/50">
+            Оновлено: <strong id="sec-updated-time" class="text-emerald-300">--:--</strong>
+          </span>
         </div>
       </div>
 
-      <div class="grid grid-cols-4 gap-2 my-auto text-xs">
+      <!-- Сітка з 4 колонок -->
+      <div class="grid grid-cols-12 gap-2 my-auto py-1">
         
         <!-- 2.1 Порти -->
-        <div class="bg-slate-950/80 border border-slate-800 p-2 rounded-lg flex flex-col justify-between">
-          <div class="flex items-center justify-between border-b border-slate-800/80 pb-1 mb-1">
-            <span class="text-[10px] text-slate-400 font-bold uppercase">2.1 Порти</span>
-            <span class="text-[11px] text-slate-300 font-extrabold">Всього: <strong id="sec-ports-total">--</strong></span>
+        <div class="col-span-3 bg-slate-950/90 border border-slate-800/90 p-2.5 rounded-lg flex flex-col justify-between">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
+            <span class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+              <i data-lucide="shield" class="w-3.5 h-3.5 text-emerald-400"></i>
+              2.1 Порти
+            </span>
+            <span class="text-xs font-black text-slate-100 bg-slate-800 px-2 py-0.5 rounded">
+              Всього: <span id="sec-ports-total">18</span>
+            </span>
           </div>
-          <div class="space-y-1">
-            <button onclick="openModal('Відкриті порти', securityLists.portsOpen)" class="w-full flex items-center justify-between p-1 rounded hover:bg-slate-900 border border-emerald-900/40 bg-emerald-950/20 text-emerald-400 transition text-[11px]">
-              <span>Відкриті:</span>
-              <span class="font-extrabold flex items-center gap-1"><span id="sec-ports-open">--</span> <i data-lucide="chevron-right" class="w-3 h-3"></i></span>
+
+          <div class="space-y-1.5 mt-2">
+            <!-- Відкриті -->
+            <button onclick="openModal('Відкриті порти', 'portsOpenList')" class="w-full flex items-center justify-between bg-emerald-950/40 hover:bg-emerald-900/50 border border-emerald-800/50 px-2.5 py-1.5 rounded transition text-xs group">
+              <span class="text-emerald-300 font-semibold flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Відкритих
+              </span>
+              <div class="flex items-center gap-1">
+                <strong class="text-base font-black text-emerald-400" id="sec-ports-open">6</strong>
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-emerald-500 group-hover:translate-x-0.5 transition-transform"></i>
+              </div>
             </button>
-            <button onclick="openModal('Закриті порти', securityLists.portsClosed)" class="w-full flex items-center justify-between p-1 rounded hover:bg-slate-900 border border-rose-900/40 bg-rose-950/20 text-rose-400 transition text-[11px]">
-              <span>Закриті:</span>
-              <span class="font-extrabold flex items-center gap-1"><span id="sec-ports-closed">--</span> <i data-lucide="chevron-right" class="w-3 h-3"></i></span>
+
+            <!-- Закриті -->
+            <button onclick="openModal('Закриті порти', 'portsClosedList')" class="w-full flex items-center justify-between bg-rose-950/40 hover:bg-rose-900/50 border border-rose-800/50 px-2.5 py-1.5 rounded transition text-xs group">
+              <span class="text-rose-300 font-semibold flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-rose-400"></span> Закритих
+              </span>
+              <div class="flex items-center gap-1">
+                <strong class="text-base font-black text-rose-400" id="sec-ports-closed">5</strong>
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-rose-500 group-hover:translate-x-0.5 transition-transform"></i>
+              </div>
             </button>
-            <button onclick="openModal('Недіючі порти', securityLists.portsInactive)" class="w-full flex items-center justify-between p-1 rounded hover:bg-slate-900 border border-slate-800 text-slate-400 transition text-[11px]">
-              <span>Недіючі:</span>
-              <span class="font-extrabold flex items-center gap-1"><span id="sec-ports-inactive">--</span> <i data-lucide="chevron-right" class="w-3 h-3"></i></span>
+
+            <!-- Недіючі -->
+            <button onclick="openModal('Недіючі порти', 'portsInactiveList')" class="w-full flex items-center justify-between bg-slate-900 hover:bg-slate-800 border border-slate-700/60 px-2.5 py-1.5 rounded transition text-xs group">
+              <span class="text-slate-400 font-semibold flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-slate-500"></span> Недіючих
+              </span>
+              <div class="flex items-center gap-1">
+                <strong class="text-base font-black text-slate-300" id="sec-ports-inactive">7</strong>
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400 group-hover:translate-x-0.5 transition-transform"></i>
+              </div>
             </button>
           </div>
         </div>
 
         <!-- 2.2 Портові засоби -->
-        <div class="bg-slate-950/80 border border-slate-800 p-2 rounded-lg flex flex-col justify-between">
-          <div class="flex items-center justify-between border-b border-slate-800/80 pb-1 mb-1">
-            <span class="text-[10px] text-slate-400 font-bold uppercase">2.2 Портові засоби</span>
-            <span class="text-[11px] text-slate-300 font-extrabold">Всього: <strong id="sec-fac-total">--</strong></span>
+        <div class="col-span-3 bg-slate-950/90 border border-slate-800/90 p-2.5 rounded-lg flex flex-col justify-between">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
+            <span class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+              <i data-lucide="building-2" class="w-3.5 h-3.5 text-cyan-400"></i>
+              2.2 Портові засоби
+            </span>
+            <span class="text-xs font-black text-slate-100 bg-slate-800 px-2 py-0.5 rounded">
+              Всього: <span id="sec-fac-total">142</span>
+            </span>
           </div>
-          <div class="space-y-1.5 my-auto">
-            <button onclick="openModal('Відкриті портові засоби', securityLists.facOpen)" class="w-full flex items-center justify-between p-1.5 rounded hover:bg-slate-900 border border-emerald-900/40 bg-emerald-950/20 text-emerald-400 transition text-[11px]">
-              <span>Відкриті:</span>
-              <span class="font-extrabold flex items-center gap-1"><span id="sec-fac-open">--</span> <i data-lucide="chevron-right" class="w-3 h-3"></i></span>
+
+          <div class="space-y-2 mt-2">
+            <!-- Відкриті засоби -->
+            <button onclick="openModal('Відкриті портові засоби', 'facilitiesOpenList')" class="w-full flex items-center justify-between bg-emerald-950/40 hover:bg-emerald-900/50 border border-emerald-800/50 px-2.5 py-2 rounded transition text-xs group">
+              <span class="text-emerald-300 font-semibold flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Відкритих
+              </span>
+              <div class="flex items-center gap-1">
+                <strong class="text-lg font-black text-emerald-400" id="sec-fac-open">48</strong>
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-emerald-500 group-hover:translate-x-0.5 transition-transform"></i>
+              </div>
             </button>
-            <button onclick="openModal('Недіючі портові засоби', securityLists.facInactive)" class="w-full flex items-center justify-between p-1.5 rounded hover:bg-slate-900 border border-slate-800 text-slate-400 transition text-[11px]">
-              <span>Недіючі:</span>
-              <span class="font-extrabold flex items-center gap-1"><span id="sec-fac-inactive">--</span> <i data-lucide="chevron-right" class="w-3 h-3"></i></span>
+
+            <!-- Недіючі засоби -->
+            <button onclick="openModal('Недіючі портові засоби', 'facilitiesInactiveList')" class="w-full flex items-center justify-between bg-slate-900 hover:bg-slate-800 border border-slate-700/60 px-2.5 py-2 rounded transition text-xs group">
+              <span class="text-slate-400 font-semibold flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-slate-500"></span> Недіючих
+              </span>
+              <div class="flex items-center gap-1">
+                <strong class="text-lg font-black text-slate-300" id="sec-fac-inactive">94</strong>
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400 group-hover:translate-x-0.5 transition-transform"></i>
+              </div>
             </button>
           </div>
         </div>
 
-        <!-- 2.3 Акти відповідності та Плани -->
-        <div class="bg-slate-950/80 border border-slate-800 p-2 rounded-lg flex flex-col justify-between">
-          <span class="text-[10px] text-slate-400 font-bold uppercase border-b border-slate-800/80 pb-1 mb-1 block">2.3 Акти та Плани охорони</span>
-          <div class="space-y-1 text-[11px]">
-            <div class="flex justify-between items-center p-1 bg-slate-900/50 rounded">
-              <span class="text-slate-300">Актів про відповідність:</span>
-              <strong id="sec-acts" class="text-cyan-400 font-extrabold">--</strong>
+        <!-- 2.3 Акти та Плани охорони -->
+        <div class="col-span-3 bg-slate-950/90 border border-slate-800/90 p-2.5 rounded-lg flex flex-col justify-between">
+          <span class="text-xs font-bold text-slate-200 border-b border-slate-800 pb-1.5 flex items-center gap-1.5">
+            <i data-lucide="file-check-2" class="w-3.5 h-3.5 text-indigo-400"></i>
+            2.3 Акти та Плани охорони
+          </span>
+
+          <div class="space-y-1.5 mt-2 text-xs">
+            <div class="flex justify-between items-center bg-slate-900/80 border border-slate-800 p-1.5 rounded">
+              <span class="text-slate-300 font-medium">Актів про відповідність:</span>
+              <strong class="text-base font-black text-cyan-400" id="sec-compliance-acts">42</strong>
             </div>
-            <div class="flex justify-between items-center p-1 bg-slate-900/50 rounded">
-              <span class="text-slate-300">Діючих планів охорони:</span>
-              <strong id="sec-plans-active" class="text-emerald-400 font-extrabold">--</strong>
+
+            <div class="flex justify-between items-center bg-slate-900/80 border border-slate-800 p-1.5 rounded">
+              <span class="text-slate-300 font-medium">Діючих планів охорони:</span>
+              <strong class="text-base font-black text-emerald-400" id="sec-active-plans">48</strong>
             </div>
-            <div class="flex justify-between items-center p-1 bg-slate-900/50 rounded">
-              <span class="text-slate-400">Недіючих планів:</span>
-              <strong id="sec-plans-inactive" class="text-slate-400 font-extrabold">--</strong>
+
+            <div class="flex justify-between items-center bg-slate-900/80 border border-slate-800 p-1.5 rounded">
+              <span class="text-slate-400 font-medium">Недіючих планів:</span>
+              <strong class="text-base font-black text-slate-400" id="sec-inactive-plans">94</strong>
             </div>
           </div>
         </div>
 
-        <!-- 2.4 Реєстр конвенційних суден -->
-        <div class="bg-slate-950/90 border border-blue-900/60 p-2 rounded-lg flex flex-col justify-between bg-blue-950/20">
-          <span class="text-[10px] text-blue-300 font-bold uppercase border-b border-blue-800/40 pb-1 mb-1 block">2.4 Реєстр суден (прапор UA)</span>
-          <div class="space-y-2 my-auto text-[11px]">
-            <div class="bg-slate-900/80 border border-blue-900/40 p-1.5 rounded flex items-center justify-between">
-              <span class="text-slate-300 text-[10px]">Конвенційні судна:</span>
-              <strong id="sec-ships-ua" class="text-blue-400 font-black text-sm">--</strong>
+        <!-- 2.4 Реєстр суден -->
+        <div class="col-span-3 bg-gradient-to-br from-slate-950 via-slate-950 to-blue-950/40 border border-blue-900/60 p-2.5 rounded-lg flex flex-col justify-between shadow-inner">
+          <span class="text-xs font-bold text-blue-300 border-b border-slate-800 pb-1.5 flex items-center gap-1.5">
+            <i data-lucide="ship" class="w-3.5 h-3.5 text-blue-400"></i>
+            2.4 Реєстр конвенційних суден
+          </span>
+
+          <div class="space-y-2 mt-2">
+            <div class="bg-slate-900/90 border border-blue-900/40 p-2 rounded flex items-center justify-between">
+              <div>
+                <span class="text-[11px] text-slate-400 font-medium block">Судна під прапором України:</span>
+                <span class="text-xs text-blue-300 font-semibold">(на поточну дату)</span>
+              </div>
+              <strong class="text-xl md:text-2xl font-black text-blue-400" id="sec-ua-ships">115</strong>
             </div>
-            <div class="bg-slate-900/80 border border-blue-900/40 p-1.5 rounded flex items-center justify-between">
-              <span class="text-slate-300 text-[10px]">Міжнародні свідоцтва:</span>
-              <strong id="sec-certs" class="text-cyan-400 font-black text-sm">--</strong>
+
+            <div class="bg-slate-900/90 border border-cyan-900/40 p-2 rounded flex items-center justify-between">
+              <div>
+                <span class="text-[11px] text-slate-400 font-medium block">Видані Міжнародні свідоцтва:</span>
+                <span class="text-xs text-cyan-300 font-semibold">(з охорони суден)</span>
+              </div>
+              <strong class="text-xl md:text-2xl font-black text-cyan-400" id="sec-certs">98</strong>
             </div>
           </div>
         </div>
@@ -265,36 +478,50 @@
 
   </div>
 
-  <!-- МОДАЛЬНЕ ВІКНО ДЛЯ ДЕТАЛЬНИХ СПИСКІВ -->
-  <div id="list-modal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-800 rounded-xl max-w-md w-full p-4 shadow-2xl flex flex-col max-h-[80vh]">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-3">
-        <h3 id="modal-title" class="text-xs font-extrabold uppercase text-cyan-400">Перелік</h3>
-        <button onclick="closeModal()" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800">
-          <i data-lucide="x" class="w-4 h-4"></i>
+  <!-- МОДАЛЬНЕ ВІКНО ДЛЯ ПЕРЕЛІКУ ОБ'ЄКТІВ -->
+  <div id="list-modal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl flex flex-col max-h-[80vh] animate-in fade-in zoom-in-95 duration-150">
+      
+      <!-- Заголовок модального вікна -->
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-800 bg-slate-950/50">
+        <div class="flex items-center gap-2">
+          <i data-lucide="list" class="w-5 h-5 text-cyan-400"></i>
+          <h3 id="modal-title" class="text-sm md:text-base font-bold text-slate-100">Перелік об'єктів</h3>
+        </div>
+        <button onclick="closeModal()" class="p-1 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <div id="modal-content" class="overflow-y-auto space-y-1.5 text-xs pr-1"></div>
-      <button onclick="closeModal()" class="mt-4 w-full py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-xs font-bold transition">
-        Закрити
-      </button>
+
+      <!-- Пошук по списку -->
+      <div class="p-3 border-b border-slate-800/80 bg-slate-900">
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3 top-2.5"></i>
+          <input type="text" id="modal-search" oninput="filterModalList()" placeholder="Пошук у списку..." class="w-full bg-slate-950 border border-slate-700/70 rounded-xl pl-9 pr-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-cyan-500 transition" />
+        </div>
+      </div>
+
+      <!-- Вміст списку -->
+      <div id="modal-body" class="p-4 overflow-y-auto custom-scrollbar flex-1 space-y-1.5 text-xs">
+        <!-- Елементи завантажуються динамічно -->
+      </div>
+
+      <!-- Підвал модалки -->
+      <div class="px-5 py-2.5 bg-slate-950/50 border-t border-slate-800 text-right">
+        <button onclick="closeModal()" class="px-4 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold rounded-lg transition">
+          Закрити
+        </button>
+      </div>
+
     </div>
   </div>
 
-  <!-- СКТИПТ ЗАВАНТАЖЕННЯ ДАНИХ -->
+  <!-- СКРИПТ ЛОГІКИ ТА ДИНАМІЧНОГО ОНОВЛЕННЯ -->
   <script>
-    let securityLists = {
-      portsOpen: [],
-      portsClosed: [],
-      portsInactive: [],
-      facOpen: [],
-      facInactive: []
-    };
-
-    // Фолбек дані на випадок відсутності JSON на сервері
-    const fallbackData = {
+    // Початковий (фолбек) стан даних у разі відсутності JSON
+    let dashboardState = {
       mprs: {
-        lastUpdated: new Date().toLocaleTimeString('uk-UA'),
+        lastUpdated: "09.12.2026 15:30:00",
         distressSignals24h: 2,
         distressSignalsYTD: 148,
         sarOperations24h: 1,
@@ -309,7 +536,7 @@
         readyUnitsTotal: 11
       },
       ampu: {
-        lastUpdated: new Date().toLocaleTimeString('uk-UA'),
+        lastUpdated: "09.12.2026 15:30:00",
         portsStatus: [
           { name: "Одеса", status: "без обмежень", format: "24/7 повнофункціональний" },
           { name: "Чорноморськ", status: "без обмежень", format: "24/7 повнофункціональний" },
@@ -318,27 +545,27 @@
           { name: "Рені", status: "без обмежень", format: "штатний режим" },
           { name: "Усть-Дунайськ", status: "з обмеженнями", format: "світлий час доби" }
         ],
-        sulinaChannel: "Працює у штатному режимі",
-        bystreMouth: "Відкрито для руху суден з осадкою до 6.5м",
-        bdlChannel: "Обмежено рух нічним часом",
-        khersonChannel: "Тимчасово призупинено судоплавство",
-        ukrainianCorridor: "Функціонує стабільно під ескортом"
+        sulinaChannel: "Працює у штатному режимі. Проходження за графіком.",
+        bystreMouth: "Відкрито для руху суден з осадкою до 6.5м.",
+        bdlChannel: "Обмежено рух нічним часом через погодні умови.",
+        khersonChannel: "Тимчасово призупинено судоплавство.",
+        ukrainianCorridor: "Функціонує стабільно під ескортом та спостереженням."
       },
       portSecurity: {
-        currentDate: new Date().toLocaleDateString('uk-UA'),
-        lastUpdated: new Date().toLocaleTimeString('uk-UA', {hour: '2-digit', minute:'2-digit'}),
+        currentDate: "09.12.2026",
+        lastUpdated: "09.12.2026 15:30",
         portsTotal: 18,
         portsOpen: 6,
-        portsOpenList: ["Одеса", "Чорноморськ", "Південний", "Ізмаїл", "Рені", "Усть-Дунайськ"],
+        portsOpenList: ["Одеський МП", "Чорноморський МП", "МП Південний", "Ізмаїльський МП", "Ренійський МП", "Усть-Дунайський МП"],
         portsClosed: 5,
-        portsClosedList: ["Маріуполь", "Бердянськ", "Скадовськ", "Херсон", "Євпаторія"],
+        portsClosedList: ["Маріупольський МП", "Бердянський МП", "Скадовський МП", "Херсонський МП", "Євпаторійський МП"],
         portsInactive: 7,
-        portsInactiveList: ["Ялта", "Феодосія", "Севастополь", "Керч", "Миколаїв", "Ольвіія", "Білгород-Дністровський"],
+        portsInactiveList: ["Ялтинський МП", "Феодосійський МП", "Севастопольський МП", "Керченський МП", "Миколаївський МП", "МП Ольвіія", "Білгород-Дністровський МП"],
         facilitiesTotal: 142,
         facilitiesOpen: 48,
-        facilitiesOpenList: ["Одеський ЗПК", "Чорноморський Т-1", "Південний ОПЗ", "Ізмаїльський Елеватор"],
+        facilitiesOpenList: ["Одеський ЗПК (Термінал 1)", "Чорноморський ЗПК (Термінал 2)", "Південний ОПЗ", "Ізмаїльський Елеваторний Засіб", "Ренійський Елеватор"],
         facilitiesInactive: 94,
-        facilitiesInactiveList: ["Миколаївський Вport", "Херсонський Нафтогавань"],
+        facilitiesInactiveList: ["Миколаївський Вport Засіб", "Херсонська Нафтогавань Засіб"],
         complianceActsDate: 42,
         activeSecurityPlansDate: 48,
         inactiveSecurityPlansDate: 94,
@@ -347,145 +574,189 @@
       }
     };
 
-    function updateDOM(data) {
-      // 1.1 МПРС
-      document.getElementById("mprs-updated").innerText = data.mprs.lastUpdated || "--:--:--";
-      document.getElementById("mprs-distress-24h").innerText = data.mprs.distressSignals24h;
-      document.getElementById("mprs-distress-ytd").innerText = data.mprs.distressSignalsYTD;
-      document.getElementById("mprs-sar-24h").innerText = data.mprs.sarOperations24h;
-      document.getElementById("mprs-sar-ytd").innerText = data.mprs.sarOperationsYTD;
-      document.getElementById("mprs-rescued-24h").innerText = data.mprs.rescuedPersons24h + " осіб";
-      document.getElementById("mprs-rescued-ytd").innerText = data.mprs.rescuedPersonsYTD;
-      document.getElementById("mprs-escort-24h").innerText = data.mprs.vesselEscorts24h;
-      document.getElementById("mprs-escort-ytd").innerText = data.mprs.vesselEscortsYTD;
-      document.getElementById("mprs-safety-24h").innerText = data.mprs.safetyCalls24h;
-      document.getElementById("mprs-safety-ytd").innerText = data.mprs.safetyCallsYTD;
-      document.getElementById("mprs-ready-duty").innerText = data.mprs.readyUnitsOnDuty;
-      document.getElementById("mprs-ready-total").innerText = data.mprs.readyUnitsTotal;
+    let activeModalItems = [];
 
-      // 1.2 АМПУ
-      document.getElementById("ampu-updated").innerText = data.ampu.lastUpdated || "--:--:--";
-      
-      const ampuPortsContainer = document.getElementById("ampu-ports-list");
-      ampuPortsContainer.innerHTML = "";
-      if (data.ampu.portsStatus && data.ampu.portsStatus.length > 0) {
-        data.ampu.portsStatus.forEach(p => {
-          const isRestricted = p.status.includes("обмежен");
-          const badgeColor = isRestricted ? "bg-amber-950/60 text-amber-400 border-amber-800/50" : "bg-emerald-950/60 text-emerald-400 border-emerald-800/50";
-          ampuPortsContainer.innerHTML += `
-            <div class="p-1.5 rounded bg-slate-900/60 border border-slate-800/60 flex flex-col gap-0.5">
-              <div class="flex justify-between items-center">
-                <strong class="text-slate-200 text-[11px]">${p.name}</strong>
-                <span class="px-1.5 py-0.2 rounded text-[9px] border ${badgeColor}">${p.status}</span>
-              </div>
-              <span class="text-[10px] text-slate-400">${p.format}</span>
-            </div>
-          `;
-        });
-      } else {
-        ampuPortsContainer.innerHTML = `<div class="text-slate-500 text-center py-2">Немає даних</div>`;
+    // Функція відображення даних в елементах сторінки
+    function renderDashboard(data) {
+      if (!data) return;
+
+      // 1.1 КП МПРС
+      if (data.mprs) {
+        document.getElementById("mprs-time").innerText = data.mprs.lastUpdated || "--:--";
+        document.getElementById("mprs-1-24").innerText = data.mprs.distressSignals24h ?? 0;
+        document.getElementById("mprs-1-ytd").innerText = data.mprs.distressSignalsYTD ?? 0;
+        document.getElementById("mprs-2-24").innerText = data.mprs.sarOperations24h ?? 0;
+        document.getElementById("mprs-2-ytd").innerText = data.mprs.sarOperationsYTD ?? 0;
+        document.getElementById("mprs-3-24").innerText = (data.mprs.rescuedPersons24h ?? 0) + " осіб";
+        document.getElementById("mprs-3-ytd").innerText = data.mprs.rescuedPersonsYTD ?? 0;
+        document.getElementById("mprs-4-24").innerText = data.mprs.vesselEscorts24h ?? 0;
+        document.getElementById("mprs-4-ytd").innerText = data.mprs.vesselEscortsYTD ?? 0;
+        document.getElementById("mprs-5-24").innerText = data.mprs.safetyCalls24h ?? 0;
+        document.getElementById("mprs-5-ytd").innerText = data.mprs.safetyCallsYTD ?? 0;
+        document.getElementById("mprs-6-duty").innerText = data.mprs.readyUnitsOnDuty ?? 0;
+        document.getElementById("mprs-6-total").innerText = data.mprs.readyUnitsTotal ?? 0;
       }
 
-      document.getElementById("channel-sulina").innerText = data.ampu.sulinaChannel || "--";
-      document.getElementById("channel-bystre").innerText = data.ampu.bystreMouth || "--";
-      document.getElementById("channel-bdl").innerText = data.ampu.bdlChannel || "--";
-      document.getElementById("channel-kherson").innerText = data.ampu.khersonChannel || "--";
-      document.getElementById("channel-corridor").innerText = data.ampu.ukrainianCorridor || "--";
+      // 1.2 ДП АМПУ
+      if (data.ampu) {
+        document.getElementById("ampu-time").innerText = data.ampu.lastUpdated || "--:--";
+        
+        // Порти
+        const portsContainer = document.getElementById("ampu-ports-container");
+        if (portsContainer && Array.isArray(data.ampu.portsStatus)) {
+          portsContainer.innerHTML = data.ampu.portsStatus.map(p => {
+            const isOk = p.status === "без обмежень";
+            return `
+              <div class="bg-slate-900/90 border border-slate-800 p-1.5 rounded flex items-center justify-between">
+                <div>
+                  <strong class="text-slate-100 text-xs block font-bold">${p.name}</strong>
+                  <span class="text-[10px] text-slate-400 font-medium">${p.format || ''}</span>
+                </div>
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${isOk ? 'bg-emerald-950 text-emerald-400 border border-emerald-800' : 'bg-amber-950 text-amber-400 border border-amber-800'}">
+                  ${p.status}
+                </span>
+              </div>
+            `;
+          }).join('');
+        }
+
+        // Канали
+        if (data.ampu.sulinaChannel) document.getElementById("chan-sulina").innerText = data.ampu.sulinaChannel;
+        if (data.ampu.bystreMouth) document.getElementById("chan-bystre").innerText = data.ampu.bystreMouth;
+        if (data.ampu.bdlChannel) document.getElementById("chan-bdl").innerText = data.ampu.bdlChannel;
+        if (data.ampu.khersonChannel) document.getElementById("chan-kherson").innerText = data.ampu.khersonChannel;
+        if (data.ampu.ukrainianCorridor) document.getElementById("chan-corridor").innerText = data.ampu.ukrainianCorridor;
+      }
 
       // 2. PortSecurity
-      document.getElementById("sec-current-date").innerText = data.portSecurity.currentDate || "--.--.----";
-      document.getElementById("sec-updated").innerText = data.portSecurity.lastUpdated || "--:--";
+      if (data.portSecurity) {
+        document.getElementById("sec-current-date").innerText = data.portSecurity.currentDate || "--.--.----";
+        document.getElementById("sec-updated-time").innerText = data.portSecurity.lastUpdated || "--:--";
 
-      document.getElementById("sec-ports-total").innerText = data.portSecurity.portsTotal;
-      document.getElementById("sec-ports-open").innerText = data.portSecurity.portsOpen;
-      document.getElementById("sec-ports-closed").innerText = data.portSecurity.portsClosed;
-      document.getElementById("sec-ports-inactive").innerText = data.portSecurity.portsInactive;
+        document.getElementById("sec-ports-total").innerText = data.portSecurity.portsTotal ?? 18;
+        document.getElementById("sec-ports-open").innerText = data.portSecurity.portsOpen ?? 0;
+        document.getElementById("sec-ports-closed").innerText = data.portSecurity.portsClosed ?? 0;
+        document.getElementById("sec-ports-inactive").innerText = data.portSecurity.portsInactive ?? 0;
 
-      document.getElementById("sec-fac-total").innerText = data.portSecurity.facilitiesTotal;
-      document.getElementById("sec-fac-open").innerText = data.portSecurity.facilitiesOpen;
-      document.getElementById("sec-fac-inactive").innerText = data.portSecurity.facilitiesInactive;
+        document.getElementById("sec-fac-total").innerText = data.portSecurity.facilitiesTotal ?? 142;
+        document.getElementById("sec-fac-open").innerText = data.portSecurity.facilitiesOpen ?? 0;
+        document.getElementById("sec-fac-inactive").innerText = data.portSecurity.facilitiesInactive ?? 0;
 
-      document.getElementById("sec-acts").innerText = data.portSecurity.complianceActsDate;
-      document.getElementById("sec-plans-active").innerText = data.portSecurity.activeSecurityPlansDate;
-      document.getElementById("sec-plans-inactive").innerText = data.portSecurity.inactiveSecurityPlansDate;
+        document.getElementById("sec-compliance-acts").innerText = data.portSecurity.complianceActsDate ?? 0;
+        document.getElementById("sec-active-plans").innerText = data.portSecurity.activeSecurityPlansDate ?? 0;
+        document.getElementById("sec-inactive-plans").innerText = data.portSecurity.inactiveSecurityPlansDate ?? 0;
 
-      document.getElementById("sec-ships-ua").innerText = data.portSecurity.uaConventionShips;
-      document.getElementById("sec-certs").innerText = data.portSecurity.internationalSecurityCerts;
-
-      // Збереження списків для модального вікна
-      securityLists.portsOpen = data.portSecurity.portsOpenList || [];
-      securityLists.portsClosed = data.portSecurity.portsClosedList || [];
-      securityLists.portsInactive = data.portSecurity.portsInactiveList || [];
-      securityLists.facOpen = data.portSecurity.facilitiesOpenList || [];
-      securityLists.facInactive = data.portSecurity.facilitiesInactiveList || [];
+        document.getElementById("sec-ua-ships").innerText = data.portSecurity.uaConventionShips ?? 0;
+        document.getElementById("sec-certs").innerText = data.portSecurity.internationalSecurityCerts ?? 0;
+      }
     }
 
+    // Асинхронне завантаження з JSON файлу
     async function fetchDashboardData() {
+      const badge = document.getElementById("status-badge");
+      const badgeText = document.getElementById("status-text");
       const refreshIcon = document.getElementById("refresh-icon");
-      const statusText = document.getElementById("sync-status-text");
-      const statusBadge = document.getElementById("sync-status-badge");
-      const ping = document.getElementById("sync-ping");
-      const dot = document.getElementById("sync-dot");
 
       if (refreshIcon) refreshIcon.classList.add("animate-spin");
-      statusText.innerText = "Оновлення...";
 
       try {
-        // Клієнтський запит із забіганням кешування (cache busting query)
-        const response = await fetch('./dashboard-data.json?t=' + Date.now());
-        if (!response.ok) {
-          throw new Error('HTTP ' + response.status);
+        // Додаємо timestamp для запобігання кешуванню на GitHub Pages
+        const response = await fetch('./dashboard-data.json?t=' + Date.now(), { cache: 'no-store' });
+        
+        if (response.ok) {
+          const freshData = await response.json();
+          dashboardState = freshData;
+          renderDashboard(dashboardState);
+
+          if (badge && badgeText) {
+            badge.className = "flex items-center gap-1.5 px-2.5 py-1 bg-emerald-950/60 border border-emerald-800/60 text-emerald-400 rounded-full text-xs font-bold";
+            badgeText.innerText = "Онлайн (БД)";
+          }
+        } else {
+          throw new Error("HTTP " + response.status);
         }
-        const data = await response.json();
-        updateDOM(data);
-
-        statusText.innerText = "Актуально (Онлайн)";
-        statusBadge.className = "flex items-center gap-1.5 px-2.5 py-1 bg-emerald-950/40 border border-emerald-800/60 rounded-lg text-[11px] text-emerald-300";
-        ping.className = "animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75";
-        dot.className = "relative inline-flex rounded-full h-2 w-2 bg-emerald-500";
       } catch (err) {
-        console.warn("Не вдалося завантажити dashboard-data.json, використовується локальне зведення:", err);
-        updateDOM(fallbackData);
+        console.warn("Помилка підвантаження JSON. Використовується локальний стан:", err);
+        renderDashboard(dashboardState);
 
-        statusText.innerText = "Фолбек режим";
-        statusBadge.className = "flex items-center gap-1.5 px-2.5 py-1 bg-amber-950/40 border border-amber-800/60 rounded-lg text-[11px] text-amber-300";
-        ping.className = "hidden";
-        dot.className = "relative inline-flex rounded-full h-2 w-2 bg-amber-500";
+        if (badge && badgeText) {
+          badge.className = "flex items-center gap-1.5 px-2.5 py-1 bg-amber-950/60 border border-amber-800/60 text-amber-400 rounded-full text-xs font-bold";
+          badgeText.innerText = "Фолбек режим";
+        }
       } finally {
-        if (refreshIcon) setTimeout(() => refreshIcon.classList.remove("animate-spin"), 500);
+        if (refreshIcon) setTimeout(() => refreshIcon.classList.remove("animate-spin"), 400);
       }
     }
 
-    function openModal(title, items) {
-      document.getElementById("modal-title").innerText = title;
-      const content = document.getElementById("modal-content");
-      content.innerHTML = "";
-      
-      if (!items || items.length === 0) {
-        content.innerHTML = `<div class="text-slate-500 text-center py-4">Список порожній</div>`;
-      } else {
-        items.forEach((item, index) => {
-          content.innerHTML += `
-            <div class="p-2 rounded bg-slate-950 border border-slate-800 flex items-center justify-between text-slate-200">
-              <span class="text-slate-400 font-mono text-[10px]">${index + 1}.</span>
-              <span class="font-medium">${item}</span>
-            </div>
-          `;
-        });
+    // Ручне оновлення кнопкою
+    function manualRefresh() {
+      fetchDashboardData();
+      updateClock();
+    }
+
+    // Годинник у реальному часі
+    function updateClock() {
+      const clock = document.getElementById("clock-display");
+      if (clock) {
+        clock.innerText = new Date().toLocaleTimeString('uk-UA');
       }
-      document.getElementById("list-modal").classList.remove("hidden");
+    }
+
+    // Логіка модального вікна списків
+    function openModal(title, key) {
+      const modal = document.getElementById("list-modal");
+      const modalTitle = document.getElementById("modal-title");
+      const modalSearch = document.getElementById("modal-search");
+
+      modalTitle.innerText = title;
+      if (modalSearch) modalSearch.value = "";
+
+      const items = dashboardState.portSecurity && dashboardState.portSecurity[key]
+        ? dashboardState.portSecurity[key]
+        : [];
+
+      activeModalItems = items;
+      renderModalList(items);
+
+      modal.classList.remove("hidden");
     }
 
     function closeModal() {
       document.getElementById("list-modal").classList.add("hidden");
     }
 
-    // Автоініціалізація та таймер оновлення
+    function renderModalList(items) {
+      const modalBody = document.getElementById("modal-body");
+      if (!items || items.length === 0) {
+        modalBody.innerHTML = `<p class="text-slate-400 italic text-center py-4">Список порожній або відсутні дані.</p>`;
+        return;
+      }
+
+      modalBody.innerHTML = items.map((item, idx) => `
+        <div class="bg-slate-950 border border-slate-800 p-2.5 rounded-lg flex items-center justify-between hover:border-slate-700 transition">
+          <span class="font-semibold text-slate-200">${idx + 1}. ${item}</span>
+          <span class="text-[10px] text-emerald-400 bg-emerald-950/80 px-2 py-0.5 rounded border border-emerald-800">
+            Об'єкт охороняється
+          </span>
+        </div>
+      `).join('');
+    }
+
+    function filterModalList() {
+      const query = document.getElementById("modal-search").value.toLowerCase();
+      const filtered = activeModalItems.filter(i => i.toLowerCase().includes(query));
+      renderModalList(filtered);
+    }
+
+    // Ініціалізація при завантаженні сторінки
     document.addEventListener("DOMContentLoaded", () => {
       lucide.createIcons();
+      renderDashboard(dashboardState);
       fetchDashboardData();
-      // Автооновлення кожні 30 секунд
-      setInterval(fetchDashboardData, 30000);
+
+      updateClock();
+      setInterval(updateClock, 1000);
+      setInterval(fetchDashboardData, 30000); // Автооновлення кожні 30 секунд
     });
   </script>
 </body>

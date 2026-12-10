@@ -131,21 +131,21 @@
       --muted-border: color-mix(in srgb, var(--secondary) 38%, transparent);
       --backdrop-scrim: color-mix(in srgb, var(--background) 84%, transparent);
       --panel-shadow: 0 24px 56px color-mix(in srgb, var(--background) 88%, transparent);
-      --display-size: clamp(1.35rem, 1.1rem + 0.9vw, 1.75rem);
-      --headline-size: clamp(1.08rem, 0.98rem + 0.35vw, 1.24rem);
-      --subhead-size: clamp(0.98rem, 0.92rem + 0.2vw, 1.08rem);
-      --body-size: clamp(0.95rem, 0.9rem + 0.14vw, 1rem);
-      --label-size: 0.8125rem;
-      --kpi-label-size: clamp(0.84rem, 0.8rem + 0.14vw, 0.92rem);
-      --kpi-hero-size: clamp(1.65rem, 1.3rem + 1.3vw, 2.35rem);
-      --kpi-sub-size: clamp(1.02rem, 0.9rem + 0.38vw, 1.2rem);
+      --display-size: clamp(1.2rem, 1rem + 0.85vw, 1.65rem);
+      --headline-size: clamp(1rem, 0.94rem + 0.3vw, 1.18rem);
+      --subhead-size: clamp(0.94rem, 0.88rem + 0.18vw, 1.04rem);
+      --body-size: clamp(0.88rem, 0.84rem + 0.12vw, 0.96rem);
+      --label-size: 0.78rem;
+      --kpi-label-size: clamp(0.78rem, 0.75rem + 0.12vw, 0.88rem);
+      --kpi-hero-size: clamp(1.38rem, 1.05rem + 1.1vw, 2.15rem);
+      --kpi-sub-size: clamp(0.95rem, 0.85rem + 0.32vw, 1.15rem);
       --space-2xs: 0.15rem;
       --space-xs: 0.3rem;
       --space-sm: 0.5rem;
-      --space-sm-md: 0.75rem;
-      --space-md: 1rem;
-      --space-lg: 1.5rem;
-      --space-xl: 2.5rem;
+      --space-sm-md: 0.7rem;
+      --space-md: 0.95rem;
+      --space-lg: 1.4rem;
+      --space-xl: 2.2rem;
       --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
       --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
       --dur-micro: 120ms;
@@ -158,12 +158,12 @@
       overflow-x: clip;
       margin: 0;
       padding: 0;
-      height: 100%;
+      min-height: 100%;
       background-color: var(--background);
       color: var(--on-surface);
       font-family: var(--font-body);
       font-size: var(--body-size);
-      line-height: 1.42;
+      line-height: 1.4;
       -webkit-font-smoothing: antialiased;
       transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
     }
@@ -200,15 +200,14 @@
       background: linear-gradient(90deg, #17202b 0%, #121821 100%);
     }
 
+    /* Fluid Dashboard Shell — fills viewport on large screens, scrolls cleanly on compact laptops/mobile without overlap */
     .dashboard-shell {
-      display: grid;
-      grid-template-rows: auto minmax(0, 1fr);
-      height: 100vh;
-      height: 100dvh;
-      max-height: 100vh;
-      overflow: hidden;
-      padding: var(--space-sm-md) var(--space-md);
-      gap: var(--space-sm-md);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding: clamp(0.45rem, 0.8vw, 0.85rem) clamp(0.55rem, 1.1vw, 1.1rem);
+      gap: var(--space-sm);
       max-width: 1920px;
       margin: 0 auto;
     }
@@ -217,18 +216,19 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: var(--space-md);
+      gap: var(--space-sm-md);
       padding-bottom: var(--space-sm);
       border-bottom: var(--hairline-strong);
       flex-shrink: 0;
+      flex-wrap: wrap;
     }
-    .topbar-left { display: flex; align-items: center; gap: var(--space-sm-md); min-width: 0; }
+    .topbar-left { display: flex; align-items: center; gap: var(--space-sm-md); min-width: 0; flex: 1 1 360px; }
     .ministry-emblem {
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 46px;
-      height: 46px;
+      width: 44px;
+      height: 44px;
       border-radius: var(--rounded);
       background: var(--primary-container);
       border: 1px solid var(--cyan-border);
@@ -237,11 +237,11 @@
     }
 
     .topbar-title-group { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-    .ministry-org-line { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.01em; color: var(--warning); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .ministry-dept-line { font-size: 0.78rem; font-weight: 500; color: var(--on-surface-variant); line-height: 1.22; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ministry-org-line { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.01em; color: var(--warning); line-height: 1.25; }
+    .ministry-dept-line { font-size: 0.75rem; font-weight: 500; color: var(--on-surface-variant); line-height: 1.22; }
     .topbar-title { margin: 1px 0 0; font-family: var(--font-headline); font-size: var(--display-size); font-weight: 700; letter-spacing: var(--heading-tracking); line-height: 1.15; color: var(--on-surface); }
     .topbar-subtitle { margin: 0; font-size: var(--label-size); color: var(--on-surface-variant); }
-    .topbar-controls { display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap; justify-content: flex-end; }
+    .topbar-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 
     .theme-switcher {
       display: inline-flex;
@@ -251,19 +251,19 @@
       border-radius: var(--rounded);
       background: var(--surface-container-low);
       border: var(--hairline-strong);
-      min-height: 40px;
+      min-height: 38px;
     }
     .theme-btn {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      min-height: 32px;
-      padding: 4px 10px;
+      gap: 5px;
+      min-height: 30px;
+      padding: 3px 9px;
       border: none;
       border-radius: calc(var(--rounded) - 2px);
       background: transparent;
       color: var(--on-surface-variant);
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 600;
       cursor: pointer;
       transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
@@ -275,19 +275,19 @@
       color: var(--on-primary-container);
       box-shadow: inset 0 0 0 1px var(--cyan-border);
     }
-    .theme-swatch { width: 9px; height: 9px; border-radius: var(--rounded-full); flex-shrink: 0; }
+    .theme-swatch { width: 8px; height: 8px; border-radius: var(--rounded-full); flex-shrink: 0; }
 
     .clock-well {
       display: flex;
       align-items: center;
-      gap: var(--space-sm);
+      gap: var(--space-xs);
       background: var(--surface-container-low);
       border: var(--hairline);
       border-radius: var(--rounded);
-      padding: var(--space-xs) var(--space-sm-md);
-      min-height: 40px;
+      padding: 4px 10px;
+      min-height: 38px;
     }
-    .clock-icon { color: var(--primary); width: 16px; height: 16px; flex-shrink: 0; }
+    .clock-icon { color: var(--primary); width: 15px; height: 15px; flex-shrink: 0; }
     .clock-date { font-family: var(--font-label); font-size: var(--label-size); color: var(--on-surface-variant); font-variant-numeric: tabular-nums; }
     .clock-time { font-family: var(--font-label); font-size: var(--body-size); font-weight: 600; color: var(--on-surface); font-variant-numeric: tabular-nums; }
 
@@ -295,13 +295,13 @@
       display: inline-flex;
       align-items: center;
       gap: var(--space-xs);
-      min-height: 40px;
-      padding: var(--space-xs) var(--space-sm-md);
+      min-height: 38px;
+      padding: 4px 10px;
       border-radius: var(--rounded);
       border: var(--hairline-strong);
       background: var(--surface-container);
       color: var(--on-surface);
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
       transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
@@ -323,15 +323,14 @@
     .page-grid {
       display: grid;
       grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.98fr);
-      gap: var(--space-md);
-      min-height: 0;
-      height: 100%;
+      gap: var(--space-sm-md);
+      flex: 1 0 auto;
       width: 100%;
-      overflow: hidden;
+      align-items: stretch;
     }
     .page-grid * { min-width: 0; }
 
-    .main-section { display: flex; flex-direction: column; gap: var(--space-sm); min-height: 0; height: 100%; }
+    .main-section { display: flex; flex-direction: column; gap: var(--space-sm); }
     .section-banner {
       display: flex;
       align-items: center;
@@ -343,6 +342,7 @@
       border-left: 3px solid var(--primary);
       border-radius: var(--rounded);
       flex-shrink: 0;
+      flex-wrap: wrap;
     }
     .section-banner.security-banner { border-left-color: var(--tertiary); }
     .section-heading {
@@ -359,7 +359,7 @@
     }
     .section-code {
       font-family: var(--font-label);
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       font-weight: 700;
       color: var(--primary);
       background: var(--cyan-tint);
@@ -370,7 +370,7 @@
       letter-spacing: var(--label-tracking);
     }
     .security-banner .section-code { color: var(--tertiary); background: var(--sage-tint); border-color: var(--sage-border); }
-    .timestamp-readout { font-family: var(--font-label); font-size: 0.78rem; color: var(--on-surface-variant); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .timestamp-readout { font-family: var(--font-label); font-size: 0.75rem; color: var(--on-surface-variant); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
     .sync-status-btn {
       display: inline-flex;
@@ -381,7 +381,7 @@
       border-radius: var(--rounded);
       padding: 3px 9px;
       font-family: var(--font-label);
-      font-size: 0.75rem;
+      font-size: 0.73rem;
       color: var(--tertiary);
       cursor: pointer;
       white-space: nowrap;
@@ -401,7 +401,7 @@
       padding: 2px 8px;
       min-height: 26px;
       font-family: var(--font-label);
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       font-weight: 600;
       color: var(--on-surface-variant);
       cursor: pointer;
@@ -420,17 +420,17 @@
       padding: var(--space-sm-md);
       display: flex;
       flex-direction: column;
-      gap: var(--space-xs);
-      min-height: 0;
+      gap: var(--space-sm);
     }
     .panel-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: var(--space-sm);
+      gap: var(--space-xs);
       padding-bottom: var(--space-xs);
       border-bottom: var(--hairline);
       flex-shrink: 0;
+      flex-wrap: wrap;
     }
     .panel-title { margin: 0; font-family: var(--font-headline); font-size: var(--subhead-size); font-weight: 600; color: var(--on-surface); letter-spacing: var(--heading-tracking); }
     .panel-actions { display: flex; align-items: center; gap: var(--space-xs); flex-wrap: wrap; }
@@ -443,32 +443,40 @@
       border: var(--hairline);
       border-radius: var(--rounded);
       color: var(--primary);
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 600;
-      padding: var(--space-xs) var(--space-sm);
-      min-height: 30px;
+      padding: 4px 9px;
+      min-height: 28px;
       cursor: pointer;
+      white-space: nowrap;
       transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
     }
     .link-btn:hover { background: var(--primary-container); border-color: var(--cyan-border); }
 
-    .ops-panels { display: grid; grid-template-rows: minmax(0, 0.86fr) minmax(0, 1.14fr); gap: var(--space-sm); min-height: 0; flex: 1; }
-    .sar-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); min-height: 0; flex: 1; }
+    .ops-panels { display: flex; flex-direction: column; gap: var(--space-sm); flex: 1; }
+    .ops-panels > .panel:first-child { flex: 0 0 auto; }
+    .ops-panels > .panel:last-child { flex: 1 0 auto; }
+
+    .sar-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
 
     .kpi-tile {
       background: var(--background);
       border: var(--hairline);
       border-radius: var(--rounded);
-      padding: var(--space-sm) var(--space-sm-md);
+      padding: 0.55rem 0.7rem;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: var(--space-xs);
+      gap: 6px;
       text-align: left;
       cursor: pointer;
       color: inherit;
+      min-height: 102px;
       transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
-      min-height: 0;
     }
     .kpi-tile:hover { background: var(--surface-container-high); border-color: var(--outline); }
     .kpi-tile:active { transform: scale(0.99); }
@@ -476,119 +484,158 @@
       font-size: var(--kpi-label-size);
       color: var(--on-surface);
       font-weight: 500;
-      line-height: 1.25;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
+      line-height: 1.28;
     }
-    .kpi-figures { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-sm); margin-top: auto; }
+    .kpi-figures { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-xs); margin-top: auto; }
     .kpi-primary-block { display: flex; flex-direction: column; gap: 2px; }
-    .kpi-hero { font-family: var(--font-headline); font-size: var(--kpi-hero-size); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: var(--heading-tracking); line-height: 1; color: var(--on-surface); }
+    .kpi-value-row { display: inline-flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+    .kpi-hero { font-family: var(--font-headline); font-size: var(--kpi-hero-size); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: var(--heading-tracking); line-height: 1.05; color: var(--on-surface); }
     .kpi-hero.accent-cyan { color: var(--primary); }
     .kpi-hero.accent-sage { color: var(--tertiary); }
     .kpi-hero.accent-amber { color: var(--warning); }
-    .kpi-period { font-size: 0.76rem; font-weight: 500; color: var(--on-surface-variant); }
+    .kpi-period { font-size: 0.74rem; font-weight: 500; color: var(--on-surface-variant); }
     .kpi-ytd-block {
       display: flex;
       flex-direction: column;
       align-items: flex-end;
       gap: 2px;
-      padding: var(--space-xs) var(--space-sm);
+      padding: 4px 8px;
       background: var(--surface-container-low);
       border: var(--hairline);
       border-radius: var(--rounded);
+      flex-shrink: 0;
     }
     .kpi-ytd-val { font-family: var(--font-label); font-size: var(--kpi-sub-size); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--on-surface); line-height: 1.1; }
-    .kpi-ytd-label { font-size: 0.72rem; color: var(--on-surface-variant); }
-    .readiness-bar-track { width: 100%; height: 6px; border-radius: var(--rounded-full); background: var(--surface-container); overflow: hidden; margin-top: var(--space-2xs); }
+    .kpi-ytd-label { font-size: 0.7rem; color: var(--on-surface-variant); white-space: nowrap; }
+    .readiness-bar-track { width: 100%; height: 6px; border-radius: var(--rounded-full); background: var(--surface-container); overflow: hidden; margin-top: 2px; flex-shrink: 0; }
     .readiness-bar-fill { height: 100%; background: var(--tertiary); border-radius: var(--rounded-full); transition: width var(--dur-short) var(--ease-out); }
 
-    .ampu-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: var(--space-sm); min-height: 0; flex: 1; }
-    .sub-well { background: var(--background); border: var(--hairline); border-radius: var(--rounded); padding: var(--space-xs) var(--space-sm); display: flex; flex-direction: column; gap: var(--space-xs); min-height: 0; }
+    /* Trend Indicator Badges (Lightning Up / Down / Stable) */
+    .trend-indicator { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .trend-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: var(--rounded);
+      flex-shrink: 0;
+      transition: transform var(--dur-micro) var(--ease-out);
+    }
+    .trend-pill svg { width: 14px; height: 14px; display: block; }
+    .trend-up {
+      color: var(--tertiary);
+      background: var(--sage-tint);
+      border: 1px solid var(--sage-border);
+    }
+    .trend-down {
+      color: var(--error);
+      background: var(--error-tint);
+      border: 1px solid var(--error-border);
+    }
+    .trend-flat {
+      color: var(--primary);
+      background: var(--cyan-tint);
+      border: 1px solid var(--cyan-border);
+    }
+
+    .ampu-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: var(--space-sm); flex: 1; }
+    .sub-well { background: var(--background); border: var(--hairline); border-radius: var(--rounded); padding: var(--space-xs) var(--space-sm); display: flex; flex-direction: column; gap: 6px; }
     .sub-well-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 0.76rem;
+      gap: 6px;
+      font-size: 0.74rem;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: var(--label-tracking);
       color: var(--on-surface-variant);
-      padding-bottom: 4px;
+      padding-bottom: 5px;
       border-bottom: var(--hairline);
       flex-shrink: 0;
     }
-    .status-list { display: flex; flex-direction: column; justify-content: space-between; gap: 3px; flex: 1; min-height: 0; }
+    .status-list { display: flex; flex-direction: column; gap: 5px; flex: 1; justify-content: space-between; }
     .list-row-btn {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: var(--space-sm);
       width: 100%;
-      padding: 2px var(--space-sm);
+      padding: 6px 10px;
+      min-height: 40px;
       background: var(--surface-container-low);
       border: var(--hairline);
       border-radius: var(--rounded);
       color: var(--on-surface);
       text-align: left;
       cursor: pointer;
-      flex: 1;
-      min-height: 0;
+      flex: 1 0 auto;
       transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
     }
     .list-row-btn:hover { background: var(--surface-container-high); border-color: var(--outline); }
-    .row-main { display: flex; flex-direction: column; gap: 0; min-width: 0; line-height: 1.18; }
-    .row-name { font-weight: 600; font-size: clamp(0.84rem, 0.81rem + 0.12vw, 0.94rem); color: var(--on-surface); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .row-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; line-height: 1.24; }
+    .row-name { font-weight: 600; font-size: clamp(0.84rem, 0.81rem + 0.12vw, 0.93rem); color: var(--on-surface); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .row-meta { font-size: clamp(0.71rem, 0.69rem + 0.06vw, 0.78rem); color: var(--on-surface-variant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: var(--rounded); font-size: 0.75rem; font-weight: 600; white-space: nowrap; flex-shrink: 0; }
+    .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: var(--rounded); font-size: 0.74rem; font-weight: 600; white-space: nowrap; flex-shrink: 0; }
     .badge-sage { background: var(--sage-tint); color: var(--tertiary); border: 1px solid var(--sage-border); }
     .badge-amber { background: var(--amber-tint); color: var(--warning); border: 1px solid var(--amber-border); }
     .badge-error { background: var(--error-tint); color: var(--error); border: 1px solid var(--error-border); }
     .badge-cyan { background: var(--cyan-tint); color: var(--primary); border: 1px solid var(--cyan-border); }
     .badge-muted { background: var(--muted-tint); color: var(--on-surface-variant); border: 1px solid var(--muted-border); }
 
-    .security-stack { display: grid; grid-template-rows: minmax(0, 1.06fr) minmax(0, 0.96fr) minmax(0, 0.92fr) minmax(0, 0.98fr); gap: var(--space-sm); min-height: 0; flex: 1; }
-    .sec-panel { background: var(--panel-gradient); border: var(--hairline); border-radius: var(--rounded-lg); padding: var(--space-xs) var(--space-sm-md); display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-xs); min-height: 0; }
-    .sec-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); flex-shrink: 0; }
+    .security-stack { display: flex; flex-direction: column; gap: var(--space-sm); flex: 1; }
+    .sec-panel {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-sm) var(--space-sm-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 7px;
+      flex: 1 0 auto;
+    }
+    .sec-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-xs); flex-shrink: 0; flex-wrap: wrap; }
     .sec-title { margin: 0; font-family: var(--font-headline); font-size: var(--subhead-size); font-weight: 600; color: var(--on-surface); display: flex; align-items: center; gap: var(--space-xs); }
-    .sec-actions { display: flex; align-items: center; gap: var(--space-xs); }
+    .sec-actions { display: flex; align-items: center; gap: var(--space-xs); flex-wrap: wrap; }
     .sec-total-pill {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 600;
       color: var(--primary);
       background: var(--cyan-tint);
       border: 1px solid var(--cyan-border);
-      padding: 3px 10px;
+      padding: 3px 9px;
       border-radius: var(--rounded);
       cursor: pointer;
+      white-space: nowrap;
       transition: background-color var(--dur-micro) var(--ease-out);
     }
     .sec-total-pill:hover { background: var(--primary-container); }
 
-    .cards-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-sm); flex: 1; min-height: 0; }
-    .cards-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); flex: 1; min-height: 0; }
+    .cards-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-sm); flex: 1 0 auto; }
+    .cards-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); flex: 1 0 auto; }
     .sec-stat-btn {
       background: var(--background);
       border: var(--hairline);
       border-radius: var(--rounded);
-      padding: var(--space-xs) var(--space-sm-md);
+      padding: 0.45rem 0.7rem;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 2px;
+      gap: 4px;
+      min-height: 82px;
       cursor: pointer;
       color: inherit;
       text-align: left;
       transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
-      min-height: 0;
     }
     .sec-stat-btn:hover { background: var(--surface-container-high); border-color: var(--primary); }
     .sec-stat-top { display: flex; align-items: center; justify-content: space-between; width: 100%; gap: var(--space-xs); }
-    .sec-stat-label { font-size: 0.8rem; font-weight: 600; color: var(--on-surface-variant); text-transform: uppercase; letter-spacing: var(--label-tracking); }
-    .sec-stat-arrow { width: 15px; height: 15px; color: var(--secondary); flex-shrink: 0; transition: color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
+    .sec-stat-label { font-size: 0.76rem; font-weight: 600; color: var(--on-surface-variant); text-transform: uppercase; letter-spacing: var(--label-tracking); }
+    .sec-stat-arrow { width: 14px; height: 14px; color: var(--secondary); flex-shrink: 0; transition: color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
     .sec-stat-btn:hover .sec-stat-arrow { color: var(--primary); transform: translateX(2px); }
     .sec-stat-num { font-family: var(--font-headline); font-size: var(--kpi-hero-size); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.05; letter-spacing: var(--heading-tracking); }
     .num-sage { color: var(--tertiary); }
@@ -596,9 +643,9 @@
     .num-muted { color: var(--on-surface-variant); }
     .num-cyan { color: var(--primary); }
     .num-error { color: var(--error); }
-    .sec-stat-hint { font-size: 0.78rem; color: var(--on-surface-variant); }
+    .sec-stat-hint { font-size: 0.74rem; color: var(--on-surface-variant); line-height: 1.2; }
 
-    .ratio-bar { display: flex; width: 100%; height: 6px; border-radius: var(--rounded-full); overflow: hidden; background: var(--surface-container); gap: var(--space-2xs); flex-shrink: 0; }
+    .ratio-bar { display: flex; width: 100%; height: 6px; border-radius: var(--rounded-full); overflow: hidden; background: var(--surface-container); gap: var(--space-2xs); flex-shrink: 0; margin-top: 2px; }
     .ratio-seg-sage { background: var(--tertiary); transition: width var(--dur-short) var(--ease-out); }
     .ratio-seg-amber { background: var(--warning); transition: width var(--dur-short) var(--ease-out); }
     .ratio-seg-muted { background: var(--secondary); transition: width var(--dur-short) var(--ease-out); }
@@ -623,7 +670,8 @@
       box-shadow: var(--panel-shadow);
       width: 100%;
       max-width: 1080px;
-      max-height: 86vh;
+      max-height: 88vh;
+      max-height: 88dvh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -679,7 +727,7 @@
     .field-label { font-size: 0.78rem; color: var(--on-surface-variant); font-weight: 500; }
     .field-input { min-height: 38px; padding: var(--space-xs) var(--space-sm-md); border-radius: var(--rounded); border: var(--hairline-strong); background: var(--background); color: var(--on-surface); font-size: var(--body-size); }
 
-    .modal-body { padding: var(--space-md) var(--space-lg); overflow: auto; flex: 1; }
+    .modal-body { padding: var(--space-md) var(--space-lg); overflow: auto; -webkit-overflow-scrolling: touch; flex: 1; }
     .data-table { width: 100%; border-collapse: collapse; font-size: var(--body-size); }
     .data-table th {
       text-align: left;
@@ -711,6 +759,7 @@
       font-family: var(--font-label);
       font-size: 0.78rem;
       color: var(--on-surface-variant);
+      flex-wrap: wrap;
     }
 
     .detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: var(--space-md); }
@@ -719,24 +768,41 @@
     .diag-section-title:first-child { margin-top: 0; }
     .empty-state { padding: var(--space-xl); text-align: center; color: var(--on-surface-variant); display: flex; flex-direction: column; align-items: center; gap: var(--space-sm); }
 
-    @media (max-width: 1220px) {
-      .topbar { flex-direction: column; align-items: flex-start; }
-      .topbar-controls { width: 100%; justify-content: flex-start; }
+    /* Adaptive Breakpoints for Laptops, Tablets, Ultra-Wide & Mobile */
+    @media (max-width: 1400px) {
+      .topbar { flex-direction: column; align-items: stretch; gap: var(--space-sm); }
+      .topbar-controls { justify-content: flex-start; }
     }
-    @media (max-width: 980px) {
-      .dashboard-shell { height: auto; max-height: none; overflow-y: auto; }
-      .page-grid { grid-template-columns: 1fr; height: auto; overflow: visible; }
-      .ops-panels, .security-stack { grid-template-rows: auto; }
-      .sar-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto; }
+
+    @media (max-width: 1120px) {
+      .page-grid { grid-template-columns: 1fr; }
+      .ops-panels > .panel:last-child { flex: initial; }
+    }
+
+    @media (max-width: 760px) {
+      .sar-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .ampu-grid { grid-template-columns: 1fr; }
-    }
-    @media (max-width: 640px) {
-      .dashboard-shell { padding: var(--space-sm); }
-      .ministry-org-line, .ministry-dept-line { white-space: normal; }
-      .btn-control, .clock-well, .theme-switcher { min-height: 44px; }
-      .sar-grid, .cards-3, .cards-2 { grid-template-columns: 1fr; }
+      .cards-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .cards-3 > :last-child { grid-column: 1 / -1; }
       .modal-backdrop { padding: var(--space-sm); }
+      .modal-header, .modal-toolbar, .modal-body, .modal-footer { padding: var(--space-sm-md); }
     }
+
+    @media (max-width: 540px) {
+      .dashboard-shell { padding: var(--space-sm); gap: var(--space-sm); }
+      .topbar-left { align-items: flex-start; flex-basis: auto; }
+      .topbar-controls { width: 100%; }
+      .theme-switcher { width: 100%; justify-content: space-between; min-height: 44px; }
+      .theme-btn { flex: 1; justify-content: center; padding: 4px 6px; font-size: 0.72rem; }
+      .clock-well, .btn-control { min-height: 44px; flex: 1 1 auto; justify-content: center; }
+      .sar-grid, .cards-3, .cards-2 { grid-template-columns: 1fr; }
+      .cards-3 > :last-child { grid-column: auto; }
+      .row-name, .row-meta { white-space: normal; }
+      .list-row-btn { align-items: flex-start; padding: 8px 10px; }
+      .field-group { max-width: none; min-width: 100%; }
+      .modal-dialog { max-height: 92dvh; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
     }
@@ -825,7 +891,10 @@
                 <div class="kpi-label">Сигнали лиха (отримано та опрацьовано)</div>
                 <div class="kpi-figures">
                   <div class="kpi-primary-block">
-                    <span class="kpi-hero accent-cyan" id="sar-distress-24h">0</span>
+                    <span class="kpi-value-row">
+                      <span class="kpi-hero accent-cyan" id="sar-distress-24h">0</span>
+                      <span class="trend-indicator" id="trend-sar-distress-24h"></span>
+                    </span>
                     <span class="kpi-period">за 24 год</span>
                   </div>
                   <div class="kpi-ytd-block">
@@ -839,7 +908,10 @@
                 <div class="kpi-label">Пошуково-рятувальні операції</div>
                 <div class="kpi-figures">
                   <div class="kpi-primary-block">
-                    <span class="kpi-hero accent-cyan" id="sar-ops-24h">0</span>
+                    <span class="kpi-value-row">
+                      <span class="kpi-hero accent-cyan" id="sar-ops-24h">0</span>
+                      <span class="trend-indicator" id="trend-sar-ops-24h"></span>
+                    </span>
                     <span class="kpi-period">за 24 год</span>
                   </div>
                   <div class="kpi-ytd-block">
@@ -853,7 +925,10 @@
                 <div class="kpi-label">Врятовано / надано допомогу особам</div>
                 <div class="kpi-figures">
                   <div class="kpi-primary-block">
-                    <span class="kpi-hero accent-sage" id="sar-rescued-24h">0</span>
+                    <span class="kpi-value-row">
+                      <span class="kpi-hero accent-sage" id="sar-rescued-24h">0</span>
+                      <span class="trend-indicator" id="trend-sar-rescued-24h"></span>
+                    </span>
                     <span class="kpi-period">за 24 год</span>
                   </div>
                   <div class="kpi-ytd-block">
@@ -867,7 +942,10 @@
                 <div class="kpi-label">Супровід суден рятувальними засобами</div>
                 <div class="kpi-figures">
                   <div class="kpi-primary-block">
-                    <span class="kpi-hero" id="sar-escort-24h">0</span>
+                    <span class="kpi-value-row">
+                      <span class="kpi-hero" id="sar-escort-24h">0</span>
+                      <span class="trend-indicator" id="trend-sar-escort-24h"></span>
+                    </span>
                     <span class="kpi-period">за 24 год</span>
                   </div>
                   <div class="kpi-ytd-block">
@@ -881,7 +959,10 @@
                 <div class="kpi-label">Повідомлення категорії «Безпека» (Safety)</div>
                 <div class="kpi-figures">
                   <div class="kpi-primary-block">
-                    <span class="kpi-hero accent-amber" id="sar-safety-24h">0</span>
+                    <span class="kpi-value-row">
+                      <span class="kpi-hero accent-amber" id="sar-safety-24h">0</span>
+                      <span class="trend-indicator" id="trend-sar-safety-24h"></span>
+                    </span>
                     <span class="kpi-period">за 24 год</span>
                   </div>
                   <div class="kpi-ytd-block">
@@ -895,7 +976,10 @@
                 <div class="kpi-label">Одиниці КП «МПРС» у постійній готовності</div>
                 <div class="kpi-figures">
                   <div class="kpi-primary-block">
-                    <span class="kpi-hero accent-sage" id="sar-units-ratio">0 / 0</span>
+                    <span class="kpi-value-row">
+                      <span class="kpi-hero accent-sage" id="sar-units-ratio">0 / 0</span>
+                      <span class="trend-indicator" id="trend-sar-units"></span>
+                    </span>
                     <span class="kpi-period">на чергуванні / усього</span>
                   </div>
                   <div class="kpi-ytd-block">
@@ -966,7 +1050,10 @@
                   <span class="sec-stat-label">Відкриті</span>
                   <i data-lucide="chevron-right" class="sec-stat-arrow" aria-hidden="true"></i>
                 </div>
-                <span class="sec-stat-num num-sage" id="sec-ports-open">0</span>
+                <span class="kpi-value-row">
+                  <span class="sec-stat-num num-sage" id="sec-ports-open">0</span>
+                  <span class="trend-indicator" id="trend-sec-ports-open"></span>
+                </span>
                 <span class="sec-stat-hint">Діючий режим · Перегляд</span>
               </button>
 
@@ -975,7 +1062,10 @@
                   <span class="sec-stat-label">Закриті</span>
                   <i data-lucide="chevron-right" class="sec-stat-arrow" aria-hidden="true"></i>
                 </div>
-                <span class="sec-stat-num num-amber" id="sec-ports-closed">0</span>
+                <span class="kpi-value-row">
+                  <span class="sec-stat-num num-amber" id="sec-ports-closed">0</span>
+                  <span class="trend-indicator" id="trend-sec-ports-closed"></span>
+                </span>
                 <span class="sec-stat-hint">Тимчасово закриті · Список</span>
               </button>
 
@@ -984,7 +1074,10 @@
                   <span class="sec-stat-label">Неактивні</span>
                   <i data-lucide="chevron-right" class="sec-stat-arrow" aria-hidden="true"></i>
                 </div>
-                <span class="sec-stat-num num-muted" id="sec-ports-inactive">0</span>
+                <span class="kpi-value-row">
+                  <span class="sec-stat-num num-muted" id="sec-ports-inactive">0</span>
+                  <span class="trend-indicator" id="trend-sec-ports-inactive"></span>
+                </span>
                 <span class="sec-stat-hint">Окуповані / призуп. · Список</span>
               </button>
             </div>
@@ -1011,7 +1104,10 @@
                   <span class="sec-stat-label">Відкриті</span>
                   <i data-lucide="chevron-right" class="sec-stat-arrow" aria-hidden="true"></i>
                 </div>
-                <span class="sec-stat-num num-sage" id="sec-fac-open">0</span>
+                <span class="kpi-value-row">
+                  <span class="sec-stat-num num-sage" id="sec-fac-open">0</span>
+                  <span class="trend-indicator" id="trend-sec-fac-open"></span>
+                </span>
                 <span class="sec-stat-hint" id="sec-fac-open-hint">0% від загалу · Список засобів</span>
               </button>
 
@@ -1020,7 +1116,10 @@
                   <span class="sec-stat-label">Неактивні</span>
                   <i data-lucide="chevron-right" class="sec-stat-arrow" aria-hidden="true"></i>
                 </div>
-                <span class="sec-stat-num num-muted" id="sec-fac-inactive">0</span>
+                <span class="kpi-value-row">
+                  <span class="sec-stat-num num-muted" id="sec-fac-inactive">0</span>
+                  <span class="trend-indicator" id="trend-sec-fac-inactive"></span>
+                </span>
                 <span class="sec-stat-hint" id="sec-fac-inactive-hint">0% від загалу · Список засобів</span>
               </button>
             </div>
@@ -1047,7 +1146,10 @@
                   <span class="sec-stat-label">Акти відпов.</span>
                   <i data-lucide="chevron-right" class="sec-stat-arrow" aria-hidden="true"></i>
                 </div>
-                <span class="sec-stat-num num-cyan" id="sec-acts-count">0</span>
+                <span class="kpi-value-row">
+                  <span class="sec-stat-num num-cyan" id="sec-acts-count">0</span>
+                  <span class="trend-indicator" id="trend-sec-acts-count"></span>
+                </span>
                 <span class="sec-stat-hint">Чинні SoCPF</span>
               </button>
 
@@ -1056,7 +1158,10 @@
                   <span class="sec-stat-label">Діючі плани</span>
                   <i data-lucide="chevron-right" class="sec-stat-arrow" aria-hidden="true"></i>
                 </div>
-                <span class="sec-stat-num num-sage" id="sec-plans-active">0</span>
+                <span class="kpi-value-row">
+                  <span class="sec-stat-num num-sage" id="sec-plans-active">0</span>
+                  <span class="trend-indicator" id="trend-sec-plans-active"></span>
+                </span>
                 <span class="sec-stat-hint">Схвалені PFSP</span>
               </button>
 
@@ -1065,7 +1170,10 @@
                   <span class="sec-stat-label">Недіючі плани</span>
                   <i data-lucide="chevron-right" class="sec-stat-arrow" aria-hidden="true"></i>
                 </div>
-                <span class="sec-stat-num num-error" id="sec-plans-inactive">0</span>
+                <span class="kpi-value-row">
+                  <span class="sec-stat-num num-error" id="sec-plans-inactive">0</span>
+                  <span class="trend-indicator" id="trend-sec-plans-inactive"></span>
+                </span>
                 <span class="sec-stat-hint">Призупинено</span>
               </button>
             </div>
@@ -1088,7 +1196,10 @@
                   <span class="sec-stat-label">Конвенційні судна</span>
                   <i data-lucide="chevron-right" class="sec-stat-arrow" aria-hidden="true"></i>
                 </div>
-                <span class="sec-stat-num num-cyan" id="sec-vessels-count">0</span>
+                <span class="kpi-value-row">
+                  <span class="sec-stat-num num-cyan" id="sec-vessels-count">0</span>
+                  <span class="trend-indicator" id="trend-sec-vessels-count"></span>
+                </span>
                 <span class="sec-stat-hint">Прапор України (SOLAS / ISPS)</span>
               </button>
 
@@ -1097,7 +1208,10 @@
                   <span class="sec-stat-label">Видані ISSC</span>
                   <i data-lucide="chevron-right" class="sec-stat-arrow" aria-hidden="true"></i>
                 </div>
-                <span class="sec-stat-num num-sage" id="sec-issc-count">0</span>
+                <span class="kpi-value-row">
+                  <span class="sec-stat-num num-sage" id="sec-issc-count">0</span>
+                  <span class="trend-indicator" id="trend-sec-issc-count"></span>
+                </span>
                 <span class="sec-stat-hint" id="sec-issc-hint">0% сертифіковано (ISSC)</span>
               </button>
             </div>
@@ -1140,13 +1254,15 @@
     </div>
   </div>
 
-  <script id="fallback-dashboard-data" type="application/json">{"ministry": "Міністерство з відновлення, інфраструктури та транспорту України", "department": "Департамент морського та внутрішнього водного транспорту", "sar": {"distress24h": 0, "distressYtd": 25, "ops24h": 0, "opsYtd": 254, "rescued24h": 0, "rescuedYtd": 5, "escort24h": 0, "escortYtd": 0, "safety24h": 4, "safetyYtd": 7, "unitsOnDuty": 4, "unitsTotal": 7}, "vesselsSummary": {"total": 114, "isscIssued": 108}, "operatingPorts": [{"id": "pivdennyi", "name": "МТП «Південний»", "locode": "UAYUZ", "statusType": "unrestricted", "statusLabel": "Без обмежень", "format": "Цілодобово (24/7)", "berthsActive": "12 / 14", "draftMax": "18.5 м", "note": "Працює без обмежень."}, {"id": "chornomorsk", "name": "МТП «Чорноморськ»", "locode": "UAILK", "statusType": "unrestricted", "statusLabel": "Без обмежень", "format": "Цілодобово (24/7)", "berthsActive": "14 / 16", "draftMax": "14.5 м", "note": "Без обмежень по енергозабезпеченню"}, {"id": "odessa", "name": "МТП «Одеса»", "locode": "UAODS", "statusType": "unrestricted", "statusLabel": "Без обмежень", "format": "Цілодобово (24/7)", "berthsActive": "18 / 22", "draftMax": "13.5 м", "note": "Без обмежень по енергозабезпеченню"}, {"id": "izmail", "name": "МТП «Ізмаїл»", "locode": "UAIZM", "statusType": "unrestricted", "statusLabel": "Без обмежень", "format": "Цілодобово (24/7)", "berthsActive": "11 / 12", "draftMax": "7.0 м", "note": "Без обмежень по енергозабезпеченню"}, {"id": "reni", "name": "МТП «Рені»", "locode": "UAREN", "statusType": "unrestricted", "statusLabel": "Без обмежень", "format": "Цілодобово (24/7)", "berthsActive": "9 / 10", "draftMax": "7.0 м", "note": "Без обмежень. РП «Орлівка» та паромний комплекс працюють у штатному режимі."}, {"id": "ust-dunaisk", "name": "МТП «Усть-Дунайськ»", "locode": "UAUDY", "statusType": "restricted", "statusLabel": "Обмеження живлення", "format": "Обмеження живлення", "berthsActive": "3 / 4", "draftMax": "5.2 м", "note": "Працює з обмеженнями по енергозабезпеченню"}, {"id": "mykolaiv", "name": "МТП «Миколаїв»", "locode": "UANLV", "statusType": "unrestricted", "statusLabel": "Без обмежень", "format": "Штатний режим", "berthsActive": "0 / 15", "draftMax": "10.3 м", "note": "Працює в штатному режимі"}, {"id": "olvia", "name": "СМП «Ольвія»", "locode": "UAOLV", "statusType": "unrestricted", "statusLabel": "Без обмежень", "format": "Штатний режим", "berthsActive": "0 / 7", "draftMax": "10.5 м", "note": "Працює в штатному режимі"}, {"id": "bilhorod-dnistrovskyi", "name": "МТП «Білгород-Дністровський»", "locode": "UABGD", "statusType": "unrestricted", "statusLabel": "Без обмежень", "format": "Штатний режим", "berthsActive": "2 / 5", "draftMax": "5.5 м", "note": "Працює в штатному режимі"}], "channels": [{"id": "sulina", "name": "Канал Суліна", "shortDesc": "Транзит Дунай — Чорне море", "statusType": "open", "statusLabel": "Відкрито", "maxDraft": "7.32 м", "mode": "Прохід суден відкрито", "details": "Транзитний рух у штатному режимі"}, {"id": "bystre", "name": "МПК гирло «Бистре»", "shortDesc": "Судновий хід р. Дунай — Чорне море", "statusType": "open", "statusLabel": "Відкрито", "maxDraft": "6.50 м", "mode": "Прохід суден до портів Дунаю відкрито", "details": "Прохід суден до портів Дунаю відкрито"}, {"id": "bdlk", "name": "Бузько-Дніпровсько-Лиманський канал", "shortDesc": "Підхід до портів Миколаїв та Ольвія", "statusType": "closed", "statusLabel": "Закрито", "maxDraft": "—", "mode": "Обмеження навігації воєнного стану", "details": "Обмеження навігації воєнного стану"}, {"id": "kherson-ch", "name": "Херсонський морський канал", "shortDesc": "Акваторія Дніпро-Бузького лиману", "statusType": "closed", "statusLabel": "Закрито", "maxDraft": "—", "mode": "Обмеження навігації воєнного стану", "details": "Обмеження навігації воєнного стану"}, {"id": "ua-corridor", "name": "Український морський коридор (Велика Одеса)", "shortDesc": "Одеса · Чорноморськ · Південний", "statusType": "open", "statusLabel": "Відкрито", "maxDraft": "15.0 м", "mode": "Прохід суден коридором відкрито", "details": "Прохід суден коридором до портів Великої Одеси відкрито"}], "allPortsRegistry": [{"name": "Одеса", "locode": "UAODS", "basin": "Чорне море", "status": "open", "statusLabel": "Відкритий", "facilities": 14, "note": "Працює 24/7 через Український морський коридор"}, {"name": "Чорноморськ", "locode": "UAILK", "basin": "Чорне море", "status": "open", "statusLabel": "Відкритий", "facilities": 11, "note": "Працює 24/7, задіяні контейнерні та зернові термінали"}, {"name": "Південний", "locode": "UAYUZ", "basin": "Чорне море", "status": "open", "statusLabel": "Відкритий", "facilities": 9, "note": "Працює з оперативними безпековими обмеженнями"}, {"name": "Ізмаїл", "locode": "UAIZM", "basin": "Дунай", "status": "open", "statusLabel": "Відкритий", "facilities": 7, "note": "Цілодобова перевалка вантажів Дунайського кластера"}, {"name": "Рені", "locode": "UAREN", "basin": "Дунай", "status": "open", "statusLabel": "Відкритий", "facilities": 5, "note": "Працює з обмеженнями за світловим часом та рівнем води"}, {"name": "Усть-Дунайськ", "locode": "UAUDY", "basin": "Дунай", "status": "open", "statusLabel": "Відкритий", "facilities": 2, "note": "Робота за заявками та погодними умовами"}, {"name": "Миколаїв", "locode": "UANLV", "basin": "Бузький лиман", "status": "closed", "statusLabel": "Закритий", "facilities": 6, "note": "Тимчасово закритий через неможливість виходу через БДЛК"}, {"name": "Ольвія", "locode": "UAOLV", "basin": "Бузький лиман", "status": "closed", "statusLabel": "Закритий", "facilities": 2, "note": "Спеціалізований порт; рух суден заблоковано"}, {"name": "Херсон", "locode": "UAKHE", "basin": "Дніпро", "status": "closed", "statusLabel": "Закритий", "facilities": 2, "note": "Закрито через воєнні дії в акваторії р. Дніпро"}, {"name": "Білгород-Дністровський", "locode": "UABGD", "basin": "Дністровський лиман", "status": "closed", "statusLabel": "Закритий", "facilities": 1, "note": "Закритий для суднозаходів; об'єкт в процесі реорганізації"}, {"name": "Скадовськ", "locode": "UASKA", "basin": "Джарилгацька зат.", "status": "closed", "statusLabel": "Закритий", "facilities": 1, "note": "Тимчасово окупований, закритий для міжнародного судноплавства"}, {"name": "Бердянськ", "locode": "UABRD", "basin": "Азовське море", "status": "closed", "statusLabel": "Закритий", "facilities": 1, "note": "Тимчасово окупований, офіційно закритий наказом МІУ"}, {"name": "Маріуполь", "locode": "UAMPW", "basin": "Азовське море", "status": "closed", "statusLabel": "Закритий", "facilities": 3, "note": "Тимчасово окупований, офіційно закритий наказом МІУ"}, {"name": "Севастополь", "locode": "UASVP", "basin": "АР Крим", "status": "inactive", "statusLabel": "Неактивний", "facilities": 0, "note": "Виведений з-під контролю; реєстрація ПЗ неактивна"}, {"name": "Керч", "locode": "UAKER", "basin": "АР Крим", "status": "inactive", "statusLabel": "Неактивний", "facilities": 0, "note": "Виведений з-під контролю; реєстрація ПЗ неактивна"}, {"name": "Феодосія", "locode": "UAFEO", "basin": "АР Крим", "status": "inactive", "statusLabel": "Неактивний", "facilities": 0, "note": "Виведений з-під контролю; реєстрація ПЗ неактивна"}, {"name": "Євпаторія", "locode": "UAEVP", "basin": "АР Крим", "status": "inactive", "statusLabel": "Неактивний", "facilities": 0, "note": "Виведений з-під контролю; реєстрація ПЗ неактивна"}, {"name": "Ялта", "locode": "UAYAL", "basin": "АР Крим", "status": "inactive", "statusLabel": "Неактивний", "facilities": 0, "note": "Виведений з-під контролю; реєстрація ПЗ неактивна"}], "portFacilities": [], "sarUnits": [], "sarKpiDetails": {}, "vesselBreakdown": [{"category": "Суховантажні та балкерні судна", "total": 42, "issc": 41, "flag": "Україна", "note": "Зернові та генеральні перевезення"}, {"category": "Танкери та газовози", "total": 14, "issc": 14, "flag": "Україна", "note": "100% чинні свідоцтва ISSC"}, {"category": "Судна забезпечення, буксири та технічний флот (>500 GT)", "total": 36, "issc": 33, "flag": "Україна", "note": "3 судна на плановому доковому ремонті"}, {"category": "Контейнеровози та судна Ro-Ro / пасажирські", "total": 9, "issc": 9, "flag": "Україна", "note": "100% відповідність Главі XI-2 SOLAS"}, {"category": "Науково-дослідні та рятувальні судна", "total": 13, "issc": 11, "flag": "Україна", "note": "2 судна у процедурі подовження ISSC"}]}</script>
+  <script id="fallback-dashboard-data" type="application/json">{"ministry": "Міністерство з відновлення, інфраструктури та транспорту України", "department": "Департамент морського та внутрішнього водного транспорту", "sar": {"distress24h": 0, "distressYtd": 25, "ops24h": 0, "opsYtd": 254, "rescued24h": 0, "rescuedYtd": 5, "escort24h": 0, "escortYtd": 0, "safety24h": 4, "safetyYtd": 7, "unitsOnDuty": 14, "unitsTotal": 18}, "vesselsSummary": {"total": 114, "isscIssued": 108}, "operatingPorts": [{"id": "pivdennyi", "name": "МТП «Південний»", "locode": "UAYUZ", "statusType": "unrestricted", "statusLabel": "Без обмежень", "format": "Цілодобово (24/7)", "berthsActive": "12 / 14", "draftMax": "18.5 м", "note": "Працює без обмежень."}, {"id": "chornomorsk", "name": "МТП «Чорноморськ»", "locode": "UAILK", "statusType": "unrestricted", "statusLabel": "Без обмежень", "format": "Цілодобово (24/7)", "berthsActive": "14 / 16", "draftMax": "14.5 м", "note": "Без обмежень по енергозабезпеченню"}, {"id": "odessa", "name": "МТП «Одеса»", "locode": "UAODS", "statusType": "unrestricted", "statusLabel": "Без обмежень", "format": "Цілодобово (24/7)", "berthsActive": "18 / 22", "draftMax": "13.5 м", "note": "Без обмежень по енергозабезпеченню"}, {"id": "izmail", "name": "МТП «Ізмаїл»", "locode": "UAIZM", "statusType": "unrestricted", "statusLabel": "Без обмежень", "format": "Цілодобово (24/7)", "berthsActive": "11 / 12", "draftMax": "7.0 м", "note": "Без обмежень по енергозабезпеченню"}, {"id": "reni", "name": "МТП «Рені»", "locode": "UAREN", "statusType": "unrestricted", "statusLabel": "Без обмежень", "format": "Цілодобово (24/7)", "berthsActive": "9 / 10", "draftMax": "7.0 м", "note": "Без обмежень. РП «Орлівка» та паромний комплекс працюють у штатному режимі."}, {"id": "ust-dunaisk", "name": "МТП «Усть-Дунайськ»", "locode": "UAUDY", "statusType": "restricted", "statusLabel": "Обмеження живлення", "format": "Обмеження живлення", "berthsActive": "3 / 4", "draftMax": "5.2 м", "note": "Працює з обмеженнями по енергозабезпеченню"}, {"id": "mykolaiv", "name": "МТП «Миколаїв»", "locode": "UANLV", "statusType": "unrestricted", "statusLabel": "Без обмежень", "format": "Штатний режим", "berthsActive": "0 / 15", "draftMax": "10.3 м", "note": "Працює в штатному режимі"}, {"id": "olvia", "name": "СМП «Ольвія»", "locode": "UAOLV", "statusType": "unrestricted", "statusLabel": "Без обмежень", "format": "Штатний режим", "berthsActive": "0 / 7", "draftMax": "10.5 м", "note": "Працює в штатному режимі"}, {"id": "bilhorod-dnistrovskyi", "name": "МТП «Білгород-Дністровський»", "locode": "UABGD", "statusType": "unrestricted", "statusLabel": "Без обмежень", "format": "Штатний режим", "berthsActive": "2 / 5", "draftMax": "5.5 м", "note": "Працює в штатному режимі"}], "channels": [{"id": "sulina", "name": "Канал Суліна", "shortDesc": "Транзит Дунай — Чорне море", "statusType": "open", "statusLabel": "Відкрито", "maxDraft": "7.32 м", "mode": "Прохід суден відкрито", "details": "Транзитний рух у штатному режимі"}, {"id": "bystre", "name": "МПК гирло «Бистре»", "shortDesc": "Судновий хід р. Дунай — Чорне море", "statusType": "open", "statusLabel": "Відкрито", "maxDraft": "6.50 м", "mode": "Прохід суден до портів Дунаю відкрито", "details": "Прохід суден до портів Дунаю відкрито"}, {"id": "bdlk", "name": "Бузько-Дніпровсько-Лиманський канал", "shortDesc": "Підхід до портів Миколаїв та Ольвія", "statusType": "closed", "statusLabel": "Закрито", "maxDraft": "—", "mode": "Обмеження навігації воєнного стану", "details": "Обмеження навігації воєнного стану"}, {"id": "kherson-ch", "name": "Херсонський морський канал", "shortDesc": "Акваторія Дніпро-Бузького лиману", "statusType": "closed", "statusLabel": "Закрито", "maxDraft": "—", "mode": "Обмеження навігації воєнного стану", "details": "Обмеження навігації воєнного стану"}, {"id": "ua-corridor", "name": "Український морський коридор (Велика Одеса)", "shortDesc": "Одеса · Чорноморськ · Південний", "statusType": "open", "statusLabel": "Відкрито", "maxDraft": "15.0 м", "mode": "Прохід суден коридором відкрито", "details": "Прохід суден коридором до портів Великої Одеси відкрито"}], "allPortsRegistry": [{"name": "Одеса", "locode": "UAODS", "basin": "Чорне море", "status": "open", "statusLabel": "Відкритий", "facilities": 14, "note": "Працює 24/7 через Український морський коридор"}, {"name": "Чорноморськ", "locode": "UAILK", "basin": "Чорне море", "status": "open", "statusLabel": "Відкритий", "facilities": 11, "note": "Працює 24/7, задіяні контейнерні та зернові термінали"}, {"name": "Південний", "locode": "UAYUZ", "basin": "Чорне море", "status": "open", "statusLabel": "Відкритий", "facilities": 9, "note": "Працює з оперативними безпековими обмеженнями"}, {"name": "Ізмаїл", "locode": "UAIZM", "basin": "Дунай", "status": "open", "statusLabel": "Відкритий", "facilities": 7, "note": "Цілодобова перевалка вантажів Дунайського кластера"}, {"name": "Рені", "locode": "UAREN", "basin": "Дунай", "status": "open", "statusLabel": "Відкритий", "facilities": 5, "note": "Працює з обмеженнями за світловим часом та рівнем води"}, {"name": "Усть-Дунайськ", "locode": "UAUDY", "basin": "Дунай", "status": "open", "statusLabel": "Відкритий", "facilities": 2, "note": "Робота за заявками та погодними умовами"}, {"name": "Миколаїв", "locode": "UANLV", "basin": "Бузький лиман", "status": "closed", "statusLabel": "Закритий", "facilities": 6, "note": "Тимчасово закритий через неможливість виходу через БДЛК"}, {"name": "Ольвія", "locode": "UAOLV", "basin": "Бузький лиман", "status": "closed", "statusLabel": "Закритий", "facilities": 2, "note": "Спеціалізований порт; рух суден заблоковано"}, {"name": "Херсон", "locode": "UAKHE", "basin": "Дніпро", "status": "closed", "statusLabel": "Закритий", "facilities": 2, "note": "Закрито через воєнні дії в акваторії р. Дніпро"}, {"name": "Білгород-Дністровський", "locode": "UABGD", "basin": "Дністровський лиман", "status": "closed", "statusLabel": "Закритий", "facilities": 1, "note": "Закритий для суднозаходів; об'єкт в процесі реорганізації"}, {"name": "Скадовськ", "locode": "UASKA", "basin": "Джарилгацька зат.", "status": "closed", "statusLabel": "Закритий", "facilities": 1, "note": "Тимчасово окупований, закритий для міжнародного судноплавства"}, {"name": "Бердянськ", "locode": "UABRD", "basin": "Азовське море", "status": "closed", "statusLabel": "Закритий", "facilities": 1, "note": "Тимчасово окупований, офіційно закритий наказом МІУ"}, {"name": "Маріуполь", "locode": "UAMPW", "basin": "Азовське море", "status": "closed", "statusLabel": "Закритий", "facilities": 3, "note": "Тимчасово окупований, офіційно закритий наказом МІУ"}, {"name": "Севастополь", "locode": "UASVP", "basin": "АР Крим", "status": "inactive", "statusLabel": "Неактивний", "facilities": 0, "note": "Виведений з-під контролю; реєстрація ПЗ неактивна"}, {"name": "Керч", "locode": "UAKER", "basin": "АР Крим", "status": "inactive", "statusLabel": "Неактивний", "facilities": 0, "note": "Виведений з-під контролю; реєстрація ПЗ неактивна"}, {"name": "Феодосія", "locode": "UAFEO", "basin": "АР Крим", "status": "inactive", "statusLabel": "Неактивний", "facilities": 0, "note": "Виведений з-під контролю; реєстрація ПЗ неактивна"}, {"name": "Євпаторія", "locode": "UAEVP", "basin": "АР Крим", "status": "inactive", "statusLabel": "Неактивний", "facilities": 0, "note": "Виведений з-під контролю; реєстрація ПЗ неактивна"}, {"name": "Ялта", "locode": "UAYAL", "basin": "АР Крим", "status": "inactive", "statusLabel": "Неактивний", "facilities": 0, "note": "Виведений з-під контролю; реєстрація ПЗ неактивна"}], "portFacilities": [], "sarUnits": [], "sarKpiDetails": {}, "vesselBreakdown": [{"category": "Суховантажні та балкерні судна", "total": 42, "issc": 41, "flag": "Україна", "note": "Зернові та генеральні перевезення"}, {"category": "Танкери та газовози", "total": 14, "issc": 14, "flag": "Україна", "note": "100% чинні свідоцтва ISSC"}, {"category": "Судна забезпечення, буксири та технічний флот (>500 GT)", "total": 36, "issc": 33, "flag": "Україна", "note": "3 судна на плановому доковому ремонті"}, {"category": "Контейнеровози та судна Ro-Ro / пасажирські", "total": 9, "issc": 9, "flag": "Україна", "note": "100% відповідність Главі XI-2 SOLAS"}, {"category": "Науково-дослідні та рятувальні судна", "total": 13, "issc": 11, "flag": "Україна", "note": "2 судна у процедурі подовження ISSC"}]}</script>
   <script>
     (function () {
       'use strict';
 
       var AUTO_REFRESH_PERIOD = 30;
       var THEME_STORAGE_KEY = 'miwt_dmvvt_dashboard_theme_v2';
+      var TREND_STORAGE_KEY = 'miwt_dmvvt_metrics_history_v1';
+      var TREND_HOLD_MS = 5 * 60 * 1000;
       var VALID_THEMES = ['chief', 'ministry', 'aurora', 'light'];
 
       var SUPABASE_CONFIG = {
@@ -1163,6 +1279,25 @@
         vessels: { title: 'Судна під прапором України та ISSC', tables: ['vessel_breakdown', 'convention_vessels'] }
       };
 
+      var TREND_DOM_MAP = {
+        'sar.distress24h': 'trend-sar-distress-24h',
+        'sar.ops24h': 'trend-sar-ops-24h',
+        'sar.rescued24h': 'trend-sar-rescued-24h',
+        'sar.escort24h': 'trend-sar-escort-24h',
+        'sar.safety24h': 'trend-sar-safety-24h',
+        'sar.unitsOnDuty': 'trend-sar-units',
+        'sec.portsOpen': 'trend-sec-ports-open',
+        'sec.portsClosed': 'trend-sec-ports-closed',
+        'sec.portsInactive': 'trend-sec-ports-inactive',
+        'sec.facOpen': 'trend-sec-fac-open',
+        'sec.facInactive': 'trend-sec-fac-inactive',
+        'sec.actsCount': 'trend-sec-acts-count',
+        'sec.plansActive': 'trend-sec-plans-active',
+        'sec.plansInactive': 'trend-sec-plans-inactive',
+        'sec.vesselsTotal': 'trend-sec-vessels-count',
+        'sec.vesselsIssc': 'trend-sec-issc-count'
+      };
+
       var state = {
         theme: 'chief',
         autoRefresh: true,
@@ -1173,6 +1308,7 @@
         syncMode: 'init',
         syncDiagnostics: [],
         rawTables: {},
+        metricHistory: {},
         sar: {
           distress24h: 0, distressYtd: 0,
           ops24h: 0, opsYtd: 0,
@@ -1262,6 +1398,115 @@
         for (var i = 0; i < children.length && i < segments.length; i++) {
           var widthPct = sum > 0 ? ((Number(segments[i]) || 0) / sum) * 100 : 0;
           children[i].style.width = widthPct.toFixed(1) + '%';
+        }
+      }
+
+      function loadTrendHistory() {
+        try {
+          var raw = localStorage.getItem(TREND_STORAGE_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') state.metricHistory = parsed;
+          }
+        } catch (e) {}
+      }
+
+      function saveTrendHistory() {
+        try {
+          localStorage.setItem(TREND_STORAGE_KEY, JSON.stringify(state.metricHistory));
+        } catch (e) {}
+      }
+
+      function getCurrentMetricSnapshot() {
+        var ports = state.allPortsRegistry;
+        var facs = state.portFacilities;
+        return {
+          'sar.distress24h': Number(state.sar.distress24h) || 0,
+          'sar.ops24h': Number(state.sar.ops24h) || 0,
+          'sar.rescued24h': Number(state.sar.rescued24h) || 0,
+          'sar.escort24h': Number(state.sar.escort24h) || 0,
+          'sar.safety24h': Number(state.sar.safety24h) || 0,
+          'sar.unitsOnDuty': Number(state.sar.unitsOnDuty) || 0,
+          'sec.portsOpen': ports.filter(function (p) { return p.status === 'open'; }).length,
+          'sec.portsClosed': ports.filter(function (p) { return p.status === 'closed'; }).length,
+          'sec.portsInactive': ports.filter(function (p) { return p.status === 'inactive'; }).length,
+          'sec.facOpen': facs.filter(function (f) { return f.status === 'open'; }).length,
+          'sec.facInactive': facs.filter(function (f) { return f.status === 'inactive'; }).length,
+          'sec.actsCount': facs.filter(function (f) { return f.actValid; }).length,
+          'sec.plansActive': facs.filter(function (f) { return f.planStatus === 'active'; }).length,
+          'sec.plansInactive': facs.filter(function (f) { return f.planStatus === 'inactive'; }).length,
+          'sec.vesselsTotal': Number(state.vesselsSummary.total) || 0,
+          'sec.vesselsIssc': Number(state.vesselsSummary.isscIssued) || 0
+        };
+      }
+
+      function evaluateAndRecordTrends() {
+        var snap = getCurrentMetricSnapshot();
+        var nowMs = Date.now();
+        var keys = Object.keys(snap);
+
+        for (var i = 0; i < keys.length; i++) {
+          var k = keys[i];
+          var val = snap[k];
+          var entry = state.metricHistory[k];
+
+          if (!entry || typeof entry.current !== 'number') {
+            state.metricHistory[k] = { current: val, previous: val, trend: 'flat', changedAt: 0 };
+          } else if (val !== entry.current) {
+            state.metricHistory[k] = {
+              current: val,
+              previous: entry.current,
+              trend: val > entry.current ? 'up' : 'down',
+              changedAt: nowMs
+            };
+          } else if (entry.trend !== 'flat' && entry.changedAt && (nowMs - entry.changedAt > TREND_HOLD_MS)) {
+            entry.trend = 'flat';
+            entry.previous = val;
+          }
+        }
+        saveTrendHistory();
+      }
+
+      function buildTrendSvg(trend) {
+        if (trend === 'up') {
+          // Зелена блискавка вгору
+          return '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true">' +
+            '<path d="M9.5 1.5L4.5 8.2H8L6.5 14.5L11.8 7.5H8.3L9.5 1.5Z" fill="currentColor"/>' +
+            '<path d="M12.2 4.6L13.7 2.4L15.2 4.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '</svg>';
+        }
+        if (trend === 'down') {
+          // Червона блискавка вниз
+          return '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true">' +
+            '<path d="M9.5 1.5L4.5 8.2H8L6.5 14.5L11.8 7.5H8.3L9.5 1.5Z" fill="currentColor"/>' +
+            '<path d="M12.2 11.4L13.7 13.6L15.2 11.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '</svg>';
+        }
+        // Синій індикатор стабільності
+        return '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true">' +
+          '<path d="M2 8H5.2L6.6 5.5L9.4 10.5L10.8 8H14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '</svg>';
+      }
+
+      function renderTrendIndicators() {
+        var keys = Object.keys(TREND_DOM_MAP);
+        for (var i = 0; i < keys.length; i++) {
+          var k = keys[i];
+          var el = $(TREND_DOM_MAP[k]);
+          if (!el) continue;
+
+          var entry = state.metricHistory[k] || { trend: 'flat', current: 0, previous: 0 };
+          var trend = entry.trend || 'flat';
+          var cls = trend === 'up' ? 'trend-up' : (trend === 'down' ? 'trend-down' : 'trend-flat');
+          var title = trend === 'up'
+            ? ('Збільшилось: ' + entry.previous + ' → ' + entry.current)
+            : (trend === 'down'
+              ? ('Знизилось: ' + entry.previous + ' → ' + entry.current)
+              : ('Стабільно: ' + entry.current));
+
+          el.innerHTML = '<span class="trend-pill ' + cls + '" title="' + escapeHtml(title) + '" aria-label="' + escapeHtml(title) + '">' +
+            buildTrendSvg(trend) +
+          '</span>';
         }
       }
 
@@ -1536,11 +1781,13 @@
         updateRatioBar('sec-vessels-bar', [isscV, withoutIssc]);
       }
 
-      function renderAll() {
+      function renderAll(recordTrends) {
+        if (recordTrends) evaluateAndRecordTrends();
         renderSarMetrics();
         renderOperatingPorts();
         renderChannels();
         renderSecurityCounters();
+        renderTrendIndicators();
         updateSyncBadgeUI();
       }
 
@@ -2264,7 +2511,7 @@
           var jsonOk = await loadExternalJsonIfAvailable();
           if (jsonOk) state.syncMode = 'json-fallback';
         }
-        renderAll();
+        renderAll(true);
       }
 
       function bindDelegatedEvents() {
@@ -2299,6 +2546,7 @@
 
       async function initDashboard() {
         loadFallbackDataset();
+        loadTrendHistory();
 
         var savedTheme = 'chief';
         try {
@@ -2322,7 +2570,7 @@
           state.syncMode = 'offline-fallback';
         }
 
-        renderAll();
+        renderAll(true);
         updateClocksAndTimestamps(true);
         updateAutoRefreshUI();
         setTheme(savedTheme);

@@ -1,914 +1,192 @@
 <!DOCTYPE html>
-<html lang="uk" data-theme="chief">
+<html lang="uk" data-mode="light" data-sql="0">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="artifact-type" content="dashboard">
-  <meta name="design-style" content="executive-marine-dusk">
+  <meta name="design-style" content="executive-bridge">
   <title>Оперативний дашборд — МІВТ / ДМВВТ</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
- /* =========================================================================
-       EXECUTIVE CHIEF THEME — Calibrated Low-Glare Dusk Palette
-       ========================================================================= */
-    :root[data-theme="chief"] {
-      color-scheme: light;
-      --background: #f2f5f8;
-      --surface-container-low: #f8fafc;
-      --surface-container: #ffffff;
-      --surface-container-high: #e8eef4;
-      --on-surface: #132232;
-      --on-surface-variant: #52657a;
-      --outline: #cbd5e1;
-      --outline-variant: #e2e8f0;
-      --primary: #1a6b82;          /* Шляхетний морський синьо-бірюзовий */
-      --on-primary: #ffffff;
-      --primary-container: #d9eff5;
-      --on-primary-container: #0c3845;
-      --secondary: #4a627a;
-      --tertiary: #2563eb;
-      --positive: #1e8e63;
-      --warning: #c28219;
-      --error: #c83e45;
-      --on-error: #ffffff;
-      --focus: #1a6b82;
-    }
-
-    :root[data-theme="ministry"] {
-      color-scheme: dark;
-      --background: #0b1422;
-      --surface-container-low: #101d30;
-      --surface-container: #15253d;
-      --surface-container-high: #1b2f4d;
-      --on-surface: #f2f5fa;
-      --on-surface-variant: #adc0d9;
-      --outline: #38557d;
-      --outline-variant: #213654;
-      --primary: #5eaeff;
-      --on-primary: #061221;
-      --primary-container: #153663;
-      --on-primary-container: #dcecff;
-      --secondary: #758fb3;
-      --tertiary: #52d19c;
-      --error: #f27979;
-      --on-error: #1f0606;
-      --positive: #52d19c;
-      --warning: #ecc258;
-      --focus: #ecc258;
-      --panel-gradient: linear-gradient(180deg, #132238 0%, #0f1b2e 100%);
-    }
-
-    :root[data-theme="aurora"] {
-      color-scheme: dark;
-      --background: #0e1619;
-      --surface-container-low: #131f24;
-      --surface-container: #18272d;
-      --surface-container-high: #20333b;
-      --on-surface: #eff5f7;
-      --on-surface-variant: #a6bcc4;
-      --outline: #3c5863;
-      --outline-variant: #24373f;
-      --primary: #68cddc;
-      --on-primary: #071417;
-      --primary-container: #183d46;
-      --on-primary-container: #d2f3f8;
-      --secondary: #738e99;
-      --tertiary: #7ed696;
-      --error: #f07a7a;
-      --on-error: #1c0606;
-      --positive: #7ed696;
-      --warning: #e8be5d;
-      --focus: #68cddc;
-      --panel-gradient: linear-gradient(180deg, #16242a 0%, #121e23 100%);
-    }
-
-    :root[data-theme="light"] {
-      color-scheme: light;
-      --background: #e9eef5;
-      --surface-container-low: #f7f9fc;
-      --surface-container: #eef2f8;
-      --surface-container-high: #e1e8f2;
-      --on-surface: #111e30;
-      --on-surface-variant: #3f536e;
-      --outline: #8da3bf;
-      --outline-variant: #c6d3e3;
-      --primary: #0d5cab;
-      --on-primary: #ffffff;
-      --primary-container: #d8e9fa;
-      --on-primary-container: #08325e;
-      --secondary: #536985;
-      --tertiary: #157a52;
-      --error: #b8282e;
-      --on-error: #ffffff;
-      --positive: #157a52;
-      --warning: #9c6b00;
-      --focus: #0d5cab;
-      --panel-gradient: linear-gradient(180deg, #f9fbfd 0%, #f1f5fa 100%);
-    }
-
-    :root {
-      --font-headline: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      --font-body: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      --font-label: 'JetBrains Mono', monospace;
-      --rounded: 0.42rem;
-      --rounded-lg: 0.62rem;
-      --rounded-full: 9999px;
-      --hairline: 1px solid var(--outline-variant);
-      --hairline-strong: 1px solid var(--outline);
-      --heading-tracking: -0.015em;
-      --label-tracking: 0.025em;
-      --sage-tint: color-mix(in srgb, var(--tertiary) 12%, transparent);
-      --sage-border: color-mix(in srgb, var(--tertiary) 30%, transparent);
-      --cyan-tint: color-mix(in srgb, var(--primary) 12%, transparent);
-      --cyan-border: color-mix(in srgb, var(--primary) 30%, transparent);
-      --amber-tint: color-mix(in srgb, var(--warning) 14%, transparent);
-      --amber-border: color-mix(in srgb, var(--warning) 32%, transparent);
-      --error-tint: color-mix(in srgb, var(--error) 14%, transparent);
-      --error-border: color-mix(in srgb, var(--error) 32%, transparent);
-      --muted-tint: color-mix(in srgb, var(--secondary) 14%, transparent);
-      --muted-border: color-mix(in srgb, var(--secondary) 30%, transparent);
-      --backdrop-scrim: color-mix(in srgb, var(--background) 82%, transparent);
-      --panel-shadow: 0 20px 48px color-mix(in srgb, var(--background) 88%, transparent);
-
-      /* Full-grid calibrated typography (bold & crisp on 900p/1080p+, fits safely at 720p) */
-      --display-size: clamp(1.18rem, 0.72rem + 1.05vh, 1.72rem);
-      --headline-size: clamp(0.95rem, 0.62rem + 0.65vh, 1.26rem);
-      --subhead-size: clamp(0.9rem, 0.58rem + 0.6vh, 1.18rem);
-      --body-size: clamp(0.84rem, 0.62rem + 0.38vh, 1rem);
-      --label-size: clamp(0.74rem, 0.52rem + 0.36vh, 0.9rem);
-      --kpi-label-size: clamp(0.8rem, 0.5rem + 0.55vh, 1.05rem);
-      --kpi-hero-size: clamp(1.6rem, 0.42rem + 3vh, 2.85rem);
-      --kpi-sub-size: clamp(0.95rem, 0.45rem + 1.05vh, 1.45rem);
-      --row-name-size: clamp(0.8rem, 0.5rem + 0.58vh, 1.08rem);
-      --row-meta-size: clamp(0.7rem, 0.48rem + 0.42vh, 0.88rem);
-      --badge-size: clamp(0.7rem, 0.48rem + 0.38vh, 0.88rem);
-
-      --space-2xs: 0.15rem;
-      --space-xs: clamp(0.25rem, 0.42vh, 0.45rem);
-      --space-sm: clamp(0.38rem, 0.65vh, 0.65rem);
-      --space-sm-md: clamp(0.5rem, 0.85vh, 0.85rem);
-      --space-md: clamp(0.7rem, 1.15vh, 1.1rem);
-      --space-lg: 1.35rem;
-      --space-xl: 2.2rem;
-
-      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-      --dur-micro: 120ms;
-      --dur-short: 220ms;
-      --dur-long: 420ms;
-    }
-
-    *, *::before, *::after { box-sizing: border-box; }
-    html, body {
-      overflow-x: clip;
-      margin: 0;
-      padding: 0;
-      height: 100%;
-      background-color: var(--background);
-      color: var(--on-surface);
-      font-family: var(--font-body);
-      font-size: var(--body-size);
-      line-height: 1.36;
-      -webkit-font-smoothing: antialiased;
-      transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
-    }
-    header { position: static !important; }
-    button, input, select, textarea { font-family: inherit; }
-    :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-
-    :root[data-theme="chief"] .panel,
-    :root[data-theme="chief"] .sec-panel {
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
-    }
-    :root[data-theme="chief"] .kpi-hero,
-    :root[data-theme="chief"] .sec-stat-num,
-    :root[data-theme="chief"] .clock-time {
-      font-family: var(--font-label);
-      letter-spacing: -0.025em;
-    }
-    :root[data-theme="chief"] .badge::before {
-      content: "";
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: currentColor;
-      opacity: 0.9;
-      flex-shrink: 0;
-    }
-
-    .dashboard-shell {
-      display: grid;
-      grid-template-rows: auto minmax(0, 1fr);
-      height: 100vh;
-      height: 100dvh;
-      max-height: 100dvh;
-      overflow: hidden;
-      padding: clamp(0.4rem, 0.8vh, 0.85rem) clamp(0.55rem, 1.1vw, 1.1rem);
-      gap: var(--space-sm);
-      max-width: 1920px;
-      margin: 0 auto;
-    }
-
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-sm-md);
-      padding-bottom: var(--space-xs);
-      border-bottom: var(--hairline-strong);
-      flex-shrink: 0;
-    }
-    .topbar-left { display: flex; align-items: center; gap: var(--space-sm); min-width: 0; flex: 1 1 auto; }
-    .ministry-emblem {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: clamp(36px, 4.6vh, 46px);
-      height: clamp(36px, 4.6vh, 46px);
-      border-radius: var(--rounded);
-      background: var(--primary-container);
-      border: 1px solid var(--cyan-border);
-      color: var(--primary);
-      flex-shrink: 0;
-    }
-
-    .topbar-title-group { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-    .topbar-org-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-      white-space: nowrap;
-      overflow: hidden;
-    }
-    .ministry-org-line {
-      font-size: clamp(0.72rem, 0.56rem + 0.3vh, 0.88rem);
-      font-weight: 600;
-      color: var(--warning);
-      line-height: 1.2;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .org-sep { color: var(--on-surface-variant); opacity: 0.55; font-size: 0.78rem; flex-shrink: 0; }
-    .ministry-dept-line {
-      font-size: clamp(0.7rem, 0.54rem + 0.28vh, 0.84rem);
-      font-weight: 500;
-      color: var(--on-surface-variant);
-      line-height: 1.2;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .topbar-heading-row { display: flex; align-items: baseline; gap: 10px; min-width: 0; flex-wrap: nowrap; }
-    .topbar-title {
-      margin: 0;
-      font-family: var(--font-headline);
-      font-size: var(--display-size);
-      font-weight: 700;
-      letter-spacing: var(--heading-tracking);
-      line-height: 1.12;
-      color: var(--on-surface);
-      white-space: nowrap;
-    }
-    .topbar-subtitle {
-      margin: 0;
-      font-size: clamp(0.72rem, 0.55rem + 0.3vh, 0.86rem);
-      color: var(--on-surface-variant);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .topbar-controls { display: flex; align-items: center; gap: 6px; flex-shrink: 0; flex-wrap: nowrap; }
-
-    .theme-switcher {
-      display: inline-flex;
-      align-items: center;
-      gap: 2px;
-      padding: 3px;
-      border-radius: var(--rounded);
-      background: var(--surface-container-low);
-      border: var(--hairline-strong);
-      min-height: clamp(32px, 4.2vh, 38px);
-    }
-    .theme-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      min-height: clamp(26px, 3.4vh, 32px);
-      padding: 3px 9px;
-      border: none;
-      border-radius: calc(var(--rounded) - 2px);
-      background: transparent;
-      color: var(--on-surface-variant);
-      font-size: clamp(0.74rem, 0.58rem + 0.28vh, 0.86rem);
-      font-weight: 600;
-      cursor: pointer;
-      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
-      white-space: nowrap;
-    }
-    .theme-btn:hover { color: var(--on-surface); background: var(--surface-container-high); }
-    .theme-btn[aria-pressed="true"] {
-      background: var(--primary-container);
-      color: var(--on-primary-container);
-      box-shadow: inset 0 0 0 1px var(--cyan-border);
-    }
-    .theme-swatch { width: 8px; height: 8px; border-radius: var(--rounded-full); flex-shrink: 0; }
-
-    .clock-well {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--surface-container-low);
-      border: var(--hairline);
-      border-radius: var(--rounded);
-      padding: 3px 10px;
-      min-height: clamp(32px, 4.2vh, 38px);
-    }
-    .clock-icon { color: var(--primary); width: 15px; height: 15px; flex-shrink: 0; }
-    .clock-date { font-family: var(--font-label); font-size: clamp(0.74rem, 0.58rem + 0.28vh, 0.86rem); color: var(--on-surface-variant); font-variant-numeric: tabular-nums; }
-    .clock-time { font-family: var(--font-label); font-size: clamp(0.84rem, 0.64rem + 0.38vh, 1.02rem); font-weight: 600; color: var(--on-surface); font-variant-numeric: tabular-nums; }
-
-    .btn-control {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      min-height: clamp(32px, 4.2vh, 38px);
-      padding: 3px 10px;
-      border-radius: var(--rounded);
-      border: var(--hairline-strong);
-      background: var(--surface-container);
-      color: var(--on-surface);
-      font-size: clamp(0.74rem, 0.58rem + 0.28vh, 0.86rem);
-      font-weight: 600;
-      cursor: pointer;
-      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
-      white-space: nowrap;
-    }
-    .btn-control:hover { background: var(--surface-container-high); border-color: var(--primary); }
-    .btn-control:active { background: var(--primary-container); }
-    .btn-control[aria-pressed="true"] { background: var(--cyan-tint); border-color: var(--cyan-border); color: var(--primary); }
-    .btn-primary-action { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
-    .btn-primary-action:hover { background: var(--on-primary-container); border-color: var(--on-primary-container); color: var(--on-primary); }
-    .toggle-dot { width: 7px; height: 7px; border-radius: var(--rounded-full); background: var(--secondary); transition: background-color var(--dur-short) var(--ease-in-out); }
-    .btn-control[aria-pressed="true"] .toggle-dot { background: var(--tertiary); }
-    .countdown-tag { font-family: var(--font-label); font-variant-numeric: tabular-nums; color: var(--on-surface-variant); margin-left: 2px; }
-    .btn-control[aria-pressed="true"] .countdown-tag { color: var(--on-primary-container); }
-
-    @keyframes spin-once { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-    .spinning { animation: spin-once var(--dur-long) var(--ease-out); }
-
-    .page-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.98fr);
-      gap: var(--space-sm-md);
-      min-height: 0;
-      height: 100%;
-      width: 100%;
-      overflow: hidden;
-    }
-    .page-grid * { min-width: 0; }
-
-    .main-section { display: flex; flex-direction: column; gap: var(--space-xs); min-height: 0; height: 100%; }
-    .section-banner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-sm);
-      padding: clamp(4px, 0.55vh, 8px) var(--space-sm-md);
-      background: var(--surface-container-low);
-      border: var(--hairline);
-      border-left: 3px solid var(--primary);
-      border-radius: var(--rounded);
-      flex-shrink: 0;
-    }
-    .section-banner.security-banner { border-left-color: var(--tertiary); }
-    .section-heading {
-      margin: 0;
-      font-family: var(--font-headline);
-      font-size: var(--headline-size);
-      font-weight: 700;
-      letter-spacing: var(--heading-tracking);
-      color: var(--on-surface);
-      display: flex;
-      align-items: center;
-      gap: var(--space-sm);
-      min-width: 0;
-      white-space: nowrap;
-      overflow: hidden;
-    }
-    .section-heading > span:last-child { overflow: hidden; text-overflow: ellipsis; }
-    .section-code {
-      font-family: var(--font-label);
-      font-size: clamp(0.7rem, 0.55rem + 0.26vh, 0.84rem);
-      font-weight: 700;
-      color: var(--primary);
-      background: var(--cyan-tint);
-      border: 1px solid var(--cyan-border);
-      padding: 2px 8px;
-      border-radius: 4px;
-      text-transform: uppercase;
-      letter-spacing: var(--label-tracking);
-      flex-shrink: 0;
-    }
-    .security-banner .section-code { color: var(--tertiary); background: var(--sage-tint); border-color: var(--sage-border); }
-    .timestamp-readout { font-family: var(--font-label); font-size: clamp(0.72rem, 0.56rem + 0.28vh, 0.86rem); color: var(--on-surface-variant); font-variant-numeric: tabular-nums; white-space: nowrap; }
-
-    .sync-status-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      background: var(--surface-container);
-      border: var(--hairline);
-      border-radius: var(--rounded);
-      padding: 2px 9px;
-      font-family: var(--font-label);
-      font-size: clamp(0.72rem, 0.56rem + 0.28vh, 0.84rem);
-      color: var(--tertiary);
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
-    }
-    .sync-status-btn:hover { background: var(--surface-container-high); border-color: var(--primary); }
-    .sync-status-btn.warn { color: var(--warning); border-color: var(--amber-border); }
-    .sync-status-btn.err { color: var(--error); border-color: var(--error-border); }
-
-    .diag-chip-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      background: var(--background);
-      border: var(--hairline);
-      border-radius: var(--rounded);
-      padding: 2px 8px;
-      min-height: clamp(22px, 3vh, 28px);
-      font-family: var(--font-label);
-      font-size: clamp(0.68rem, 0.54rem + 0.24vh, 0.8rem);
-      font-weight: 600;
-      color: var(--on-surface-variant);
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
-    }
-    .diag-chip-btn:hover { background: var(--surface-container-high); border-color: var(--primary); color: var(--primary); }
-    .diag-chip-btn.ok { color: var(--tertiary); border-color: var(--sage-border); }
-    .diag-chip-btn.warn { color: var(--warning); border-color: var(--amber-border); }
-    .diag-chip-btn.err { color: var(--error); border-color: var(--error-border); }
-
-    .panel {
-      background: var(--panel-gradient);
-      border: var(--hairline);
-      border-radius: var(--rounded-lg);
-      padding: var(--space-sm) var(--space-sm-md);
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-xs);
-      min-height: 0;
-    }
-    .panel-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-xs);
-      padding-bottom: clamp(4px, 0.5vh, 7px);
-      border-bottom: var(--hairline);
-      flex-shrink: 0;
-    }
-    .panel-title {
-      margin: 0;
-      font-family: var(--font-headline);
-      font-size: var(--subhead-size);
-      font-weight: 600;
-      color: var(--on-surface);
-      letter-spacing: var(--heading-tracking);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .panel-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-
-    .link-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      background: var(--surface-container-high);
-      border: var(--hairline);
-      border-radius: var(--rounded);
-      color: var(--primary);
-      font-size: clamp(0.74rem, 0.56rem + 0.32vh, 0.88rem);
-      font-weight: 600;
-      padding: 2px 9px;
-      min-height: clamp(24px, 3.2vh, 30px);
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
-    }
-    .link-btn:hover { background: var(--primary-container); border-color: var(--cyan-border); }
-
-    .ops-panels { display: grid; grid-template-rows: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: var(--space-xs); min-height: 0; flex: 1; }
-    .sar-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); min-height: 0; flex: 1; }
-
-    .kpi-tile {
-      background: var(--background);
-      border: var(--hairline);
-      border-radius: var(--rounded);
-      padding: clamp(6px, 1vh, 14px) clamp(10px, 1vw, 16px);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 4px;
-      text-align: left;
-      cursor: pointer;
-      color: inherit;
-      min-height: 0;
-      overflow: hidden;
-      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
-    }
-    .kpi-tile:hover { background: var(--surface-container-high); border-color: var(--outline); }
-    .kpi-label {
-      font-size: var(--kpi-label-size);
-      color: var(--on-surface);
-      font-weight: 500;
-      line-height: 1.24;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-    .kpi-figures { display: flex; align-items: flex-end; justify-content: space-between; gap: 6px; margin-top: auto; }
-    .kpi-primary-block { display: flex; flex-direction: column; gap: 2px; }
-    .kpi-value-row { display: inline-flex; align-items: center; gap: 7px; flex-wrap: nowrap; }
-    .kpi-hero { font-family: var(--font-headline); font-size: var(--kpi-hero-size); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: var(--heading-tracking); line-height: 1; color: var(--on-surface); }
-    .kpi-hero.accent-cyan { color: var(--primary); }
-    .kpi-hero.accent-sage { color: var(--tertiary); }
-    .kpi-hero.accent-amber { color: var(--warning); }
-    .kpi-period { font-size: clamp(0.7rem, 0.54rem + 0.28vh, 0.84rem); font-weight: 500; color: var(--on-surface-variant); line-height: 1.15; }
-    .kpi-ytd-block {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 2px;
-      padding: clamp(3px, 0.45vh, 6px) clamp(7px, 0.7vw, 11px);
-      background: var(--surface-container-low);
-      border: var(--hairline);
-      border-radius: var(--rounded);
-      flex-shrink: 0;
-    }
-    .kpi-ytd-val { font-family: var(--font-label); font-size: var(--kpi-sub-size); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--on-surface); line-height: 1.1; }
-    .kpi-ytd-label { font-size: clamp(0.64rem, 0.52rem + 0.22vh, 0.78rem); color: var(--on-surface-variant); white-space: nowrap; line-height: 1.1; }
-    .readiness-bar-track { width: 100%; height: 5px; border-radius: var(--rounded-full); background: var(--surface-container); overflow: hidden; flex-shrink: 0; }
-    .readiness-bar-fill { height: 100%; background: var(--tertiary); border-radius: var(--rounded-full); transition: width var(--dur-short) var(--ease-out); }
-
-    /* Trend Indicator Badges */
-    .trend-indicator { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .trend-pill {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: clamp(20px, 2.7vh, 27px);
-      height: clamp(20px, 2.7vh, 27px);
-      border-radius: var(--rounded);
-      flex-shrink: 0;
-    }
-    .trend-pill svg { width: clamp(13px, 1.7vh, 17px); height: clamp(13px, 1.7vh, 17px); display: block; }
-    .trend-up { color: var(--tertiary); background: var(--sage-tint); border: 1px solid var(--sage-border); }
-    .trend-down { color: var(--error); background: var(--error-tint); border: 1px solid var(--error-border); }
-    .trend-flat { color: var(--primary); background: var(--cyan-tint); border: 1px solid var(--cyan-border); }
-
-    .ampu-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: var(--space-sm); min-height: 0; flex: 1; }
-    .sub-well { background: var(--background); border: var(--hairline); border-radius: var(--rounded); padding: clamp(5px, 0.7vh, 10px) clamp(8px, 0.8vw, 12px); display: flex; flex-direction: column; gap: 5px; min-height: 0; }
-    .sub-well-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      font-size: clamp(0.7rem, 0.54rem + 0.28vh, 0.84rem);
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: var(--label-tracking);
-      color: var(--on-surface-variant);
-      padding-bottom: 4px;
-      border-bottom: var(--hairline);
-      flex-shrink: 0;
-    }
-    .status-list { display: flex; flex-direction: column; justify-content: space-between; gap: clamp(3px, 0.45vh, 6px); flex: 1; min-height: 0; }
-    .list-row-btn {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      width: 100%;
-      padding: clamp(2px, 0.35vh, 6px) clamp(8px, 0.85vw, 12px);
-      background: var(--surface-container-low);
-      border: var(--hairline);
-      border-radius: var(--rounded);
-      color: var(--on-surface);
-      text-align: left;
-      cursor: pointer;
-      flex: 1 1 0;
-      min-height: 0;
-      overflow: hidden;
-      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
-    }
-    .list-row-btn:hover { background: var(--surface-container-high); border-color: var(--outline); }
-    .row-main { display: flex; flex-direction: column; justify-content: center; gap: 1px; min-width: 0; line-height: 1.18; }
-    .row-name { font-weight: 600; font-size: var(--row-name-size); color: var(--on-surface); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .row-meta { font-size: var(--row-meta-size); color: var(--on-surface-variant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-    .badge { display: inline-flex; align-items: center; gap: 5px; padding: clamp(2px, 0.3vh, 4px) clamp(7px, 0.7vw, 10px); border-radius: var(--rounded); font-size: var(--badge-size); font-weight: 600; white-space: nowrap; flex-shrink: 0; line-height: 1.2; }
-    .badge-sage { background: var(--sage-tint); color: var(--tertiary); border: 1px solid var(--sage-border); }
-    .badge-amber { background: var(--amber-tint); color: var(--warning); border: 1px solid var(--amber-border); }
-    .badge-error { background: var(--error-tint); color: var(--error); border: 1px solid var(--error-border); }
-    .badge-cyan { background: var(--cyan-tint); color: var(--primary); border: 1px solid var(--cyan-border); }
-    .badge-muted { background: var(--muted-tint); color: var(--on-surface-variant); border: 1px solid var(--muted-border); }
-
-    .security-stack { display: grid; grid-template-rows: minmax(0, 1.04fr) minmax(0, 0.98fr) minmax(0, 0.94fr) minmax(0, 1.02fr); gap: var(--space-xs); min-height: 0; flex: 1; }
-    .sec-panel {
-      background: var(--panel-gradient);
-      border: var(--hairline);
-      border-radius: var(--rounded-lg);
-      padding: clamp(5px, 0.75vh, 11px) var(--space-sm-md);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: clamp(4px, 0.55vh, 8px);
-      min-height: 0;
-    }
-    .sec-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-xs); flex-shrink: 0; }
-    .sec-title { margin: 0; font-family: var(--font-headline); font-size: var(--subhead-size); font-weight: 600; color: var(--on-surface); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .sec-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
-    .sec-total-pill {
-      font-size: clamp(0.74rem, 0.56rem + 0.32vh, 0.88rem);
-      font-weight: 600;
-      color: var(--primary);
-      background: var(--cyan-tint);
-      border: 1px solid var(--cyan-border);
-      padding: 2px 9px;
-      border-radius: var(--rounded);
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background-color var(--dur-micro) var(--ease-out);
-    }
-    .sec-total-pill:hover { background: var(--primary-container); }
-
-    .cards-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-sm); flex: 1; min-height: 0; }
-    .cards-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); flex: 1; min-height: 0; }
-    .sec-stat-btn {
-      background: var(--background);
-      border: var(--hairline);
-      border-radius: var(--rounded);
-      padding: clamp(6px, 0.85vh, 12px) clamp(10px, 0.95vw, 15px);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 3px;
-      min-height: 0;
-      overflow: hidden;
-      cursor: pointer;
-      color: inherit;
-      text-align: left;
-      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
-    }
-    .sec-stat-btn:hover { background: var(--surface-container-high); border-color: var(--primary); }
-    .sec-stat-top { display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 4px; }
-    .sec-stat-label { font-size: clamp(0.74rem, 0.52rem + 0.42vh, 0.92rem); font-weight: 600; color: var(--on-surface-variant); text-transform: uppercase; letter-spacing: var(--label-tracking); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .sec-stat-arrow { width: 14px; height: 14px; color: var(--secondary); flex-shrink: 0; transition: color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
-    .sec-stat-btn:hover .sec-stat-arrow { color: var(--primary); transform: translateX(2px); }
-    .sec-stat-num { font-family: var(--font-headline); font-size: var(--kpi-hero-size); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; letter-spacing: var(--heading-tracking); }
-    .num-sage { color: var(--tertiary); }
-    .num-amber { color: var(--warning); }
-    .num-muted { color: var(--on-surface-variant); }
-    .num-cyan { color: var(--primary); }
-    .num-error { color: var(--error); }
-    .sec-stat-hint { font-size: clamp(0.72rem, 0.5rem + 0.4vh, 0.88rem); color: var(--on-surface-variant); line-height: 1.18; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-
-    .ratio-bar { display: flex; width: 100%; height: 5px; border-radius: var(--rounded-full); overflow: hidden; background: var(--surface-container); gap: 2px; flex-shrink: 0; }
-    .ratio-seg-sage { background: var(--tertiary); transition: width var(--dur-short) var(--ease-out); }
-    .ratio-seg-amber { background: var(--warning); transition: width var(--dur-short) var(--ease-out); }
-    .ratio-seg-muted { background: var(--secondary); transition: width var(--dur-short) var(--ease-out); }
-    .ratio-seg-cyan { background: var(--primary); transition: width var(--dur-short) var(--ease-out); }
-
-    /* Modal System */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: var(--backdrop-scrim);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: var(--space-lg);
-      z-index: 1000;
-      backdrop-filter: blur(4px);
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal-dialog {
-      background: var(--surface-container-low);
-      border: var(--hairline-strong);
-      border-radius: var(--rounded-lg);
-      box-shadow: var(--panel-shadow);
-      width: 100%;
-      max-width: 1080px;
-      max-height: 88vh;
-      max-height: 88dvh;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      animation: modal-in var(--dur-short) var(--ease-out);
-    }
-    @keyframes modal-in { from { opacity: 0; transform: translateY(8px) scale(0.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
-    .modal-header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-md); padding: var(--space-md) var(--space-lg); border-bottom: var(--hairline); background: var(--surface-container); }
-    .modal-title { margin: 0; font-family: var(--font-headline); font-size: 1.15rem; font-weight: 700; color: var(--on-surface); }
-    .modal-subtitle { margin: 2px 0 0; font-size: 0.86rem; color: var(--on-surface-variant); }
-    .modal-close {
-      min-width: 40px;
-      min-height: 40px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      background: var(--background);
-      border: var(--hairline-strong);
-      border-radius: var(--rounded);
-      color: var(--on-surface);
-      cursor: pointer;
-      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
-      flex-shrink: 0;
-    }
-    .modal-close:hover { background: var(--surface-container-high); border-color: var(--primary); }
-
-    .modal-toolbar {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: var(--space-md);
-      padding: var(--space-sm-md) var(--space-lg);
-      border-bottom: var(--hairline);
-      background: var(--surface-container-low);
-      flex-wrap: wrap;
-    }
-    .modal-tabs { display: flex; align-items: center; gap: var(--space-xs); flex-wrap: wrap; }
-    .tab-btn {
-      min-height: 36px;
-      padding: 4px 12px;
-      border-radius: var(--rounded);
-      border: var(--hairline);
-      background: var(--background);
-      color: var(--on-surface-variant);
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
-    }
-    .tab-btn:hover { background: var(--surface-container-high); color: var(--on-surface); }
-    .tab-btn.active { background: var(--cyan-tint); border-color: var(--cyan-border); color: var(--primary); }
-
-    .field-group { display: flex; flex-direction: column; gap: 3px; min-width: 220px; flex: 1; max-width: 320px; }
-    .field-label { font-size: 0.8rem; color: var(--on-surface-variant); font-weight: 500; }
-    .field-input { min-height: 36px; padding: 4px 10px; border-radius: var(--rounded); border: var(--hairline-strong); background: var(--background); color: var(--on-surface); font-size: 0.9rem; }
-
-    .modal-body { padding: var(--space-md) var(--space-lg); overflow: auto; -webkit-overflow-scrolling: touch; flex: 1; }
-    .data-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    .data-table th {
-      text-align: left;
-      font-size: 0.76rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: var(--label-tracking);
-      color: var(--on-surface-variant);
-      padding: 8px 10px;
-      border-bottom: var(--hairline-strong);
-      position: sticky;
-      top: 0;
-      background: var(--surface-container-low);
-      z-index: 1;
-      white-space: nowrap;
-    }
-    .data-table td { padding: 8px 10px; border-bottom: var(--hairline); color: var(--on-surface); vertical-align: middle; }
-    .data-table tr:hover td { background: var(--surface-container); }
-    .data-table td.num-cell, .data-table th.num-cell { text-align: right; font-family: var(--font-label); font-variant-numeric: tabular-nums; }
-
-    .modal-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-md);
-      padding: 8px var(--space-lg);
-      border-top: var(--hairline);
-      background: var(--surface-container);
-      font-family: var(--font-label);
-      font-size: 0.78rem;
-      color: var(--on-surface-variant);
-      flex-wrap: wrap;
-    }
-
-    .detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: var(--space-md); }
-    .detail-card { background: var(--background); border: var(--hairline); border-radius: var(--rounded); padding: var(--space-md); display: flex; flex-direction: column; gap: var(--space-xs); }
-    .diag-section-title { margin: var(--space-md) 0 var(--space-xs); font-family: var(--font-label); font-size: 0.82rem; color: var(--primary); text-transform: uppercase; letter-spacing: var(--label-tracking); }
-    .diag-section-title:first-child { margin-top: 0; }
-    .empty-state { padding: var(--space-xl); text-align: center; color: var(--on-surface-variant); display: flex; flex-direction: column; align-items: center; gap: var(--space-sm); }
-
-    @media (max-width: 1220px) {
-      .topbar-subtitle { display: none; }
-      .topbar-controls { gap: 4px; }
-      .btn-control, .theme-btn { padding: 2px 7px; }
-    }
-
-    @media (max-width: 1024px), (max-height: 640px) {
-      .dashboard-shell {
-        height: auto;
-        max-height: none;
-        min-height: 100dvh;
-        overflow-y: auto;
-        padding: 0.65rem;
-        gap: 0.65rem;
-      }
-      .topbar { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
-      .topbar-org-row { white-space: normal; flex-wrap: wrap; }
-      .topbar-heading-row { flex-wrap: wrap; }
-      .topbar-subtitle { display: block; white-space: normal; }
-      .topbar-controls { width: 100%; justify-content: flex-start; flex-wrap: wrap; }
-      .page-grid { grid-template-columns: 1fr; height: auto; overflow: visible; gap: 0.75rem; }
-      .main-section, .ops-panels, .security-stack { height: auto; }
-      .ops-panels, .security-stack { grid-template-rows: auto; gap: 0.65rem; }
-      .sar-grid { grid-template-rows: auto; }
-      .kpi-tile { min-height: 102px; }
-      .sec-stat-btn { min-height: 86px; }
-      .list-row-btn { min-height: 42px; padding: 6px 10px; }
-    }
-
-    @media (max-width: 720px) {
-      .sar-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .ampu-grid { grid-template-columns: 1fr; }
-      .cards-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .cards-3 > :last-child { grid-column: 1 / -1; }
-      .modal-backdrop { padding: 0.5rem; }
-      .modal-header, .modal-toolbar, .modal-body, .modal-footer { padding: 0.75rem; }
-    }
-
-    @media (max-width: 520px) {
-      .theme-switcher { width: 100%; justify-content: space-between; min-height: 42px; }
-      .theme-btn { flex: 1; justify-content: center; padding: 4px 6px; font-size: 0.74rem; }
-      .clock-well, .btn-control { min-height: 42px; flex: 1 1 auto; justify-content: center; }
-      .sar-grid, .cards-3, .cards-2 { grid-template-columns: 1fr; }
-      .cards-3 > :last-child { grid-column: auto; }
-      .row-name, .row-meta { white-space: normal; }
-      .list-row-btn { align-items: flex-start; padding: 7px 10px; }
-      .field-group { max-width: none; min-width: 100%; }
-      .modal-dialog { max-height: 92dvh; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
-    }
-  </style>
+:root{--us:1;--fit:1;--bg:#edf1f4;--card:#fff;--soft:#f5f7f9;--ink:#102335;--mut:#52667a;--line:#dae2e9;
+--primary:#2b5c8a;--ok:#17744f;--warning:#96590a;--error:#b3343b;--r:.55rem;--cols:1.35fr;color-scheme:light}
+:root[data-tone=warm]{--bg:#f1efea;--soft:#f7f6f2;--line:#e2ded5}
+:root[data-tone=neutral]{--bg:#eeeeef;--soft:#f6f6f7;--line:#dedfe1}
+:root[data-mode=dark]{--bg:#0d151d;--card:#14202b;--soft:#1a2835;--ink:#e6eef5;--mut:#9bb0c2;--line:#2a3b4b;--ok:#4cc793;--warning:#e5b152;--error:#ef7a80;color-scheme:dark}
+:root{--on-surface:var(--ink);--on-surface-variant:var(--mut);--tertiary:var(--ok);--font-label:'IBM Plex Sans',sans-serif;--label-size:.82rem;--subhead-size:1rem;--space-md:.8rem;--tint:color-mix(in srgb,var(--primary) 10%,var(--card))}
+*{box-sizing:border-box;min-width:0}
+html{font-size:calc(clamp(10.5px,min(.84vw,1.7vh),22px)*var(--us)*var(--fit))}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 .95rem/1.25 'IBM Plex Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;text-align:left}
+:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
+svg.i{width:1.05em;height:1.05em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+h1,h2,h3,p{margin:0}
+.dashboard-shell{height:100dvh;display:flex;flex-direction:column;gap:.6rem;padding:.65rem .9rem;overflow:hidden}
+.topbar,.topbar-left,.topbar-controls,.panel-header,.sec-header,.panel-actions,.sec-actions{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.topbar-left{justify-content:flex-start;gap:.7rem}
+.ministry-emblem{display:grid;place-items:center;width:2.7rem;height:2.7rem;border-radius:var(--r);background:var(--primary);color:var(--card);font-size:1.35rem;flex-shrink:0}
+.topbar-title{font-size:1.45rem;font-weight:700;line-height:1.15}
+.topbar-org{font-size:.8rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clock-well{display:flex;gap:.45rem;align-items:baseline;margin-right:.4rem}.clock-date{color:var(--mut)}.clock-time{font-size:1.1rem;font-weight:600}
+.btn-control,.sync-status-btn,.link-btn,.sec-total-pill,.diag-chip-btn,.tab-btn{display:inline-flex;align-items:center;gap:.35rem;border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:.4rem .7rem;font-size:.85rem;font-weight:500;white-space:nowrap}
+.link-btn,.sec-total-pill,.diag-chip-btn{padding:.15rem .55rem;font-size:.8rem;color:var(--primary);background:transparent}
+button:hover{border-color:var(--primary)}
+.btn-primary-action{background:var(--primary);border-color:var(--primary);color:var(--card)}
+.sync-status-btn::before,.toggle-dot{content:"";width:.5rem;height:.5rem;border-radius:50%;background:var(--ok)}
+.sync-status-btn.warn::before{background:var(--warning)}.sync-status-btn.err{color:var(--error)}.sync-status-btn.err::before{background:var(--error)}
+[aria-pressed=false] .toggle-dot{background:var(--mut)}
+.spinning{animation:spin .5s}@keyframes spin{to{transform:rotate(360deg)}}
+.attention{display:flex;align-items:stretch;gap:.5rem}
+.attention b.t{align-self:center;font-size:.9rem;white-space:nowrap;margin-right:.2rem}
+.att{flex:1;display:flex;align-items:center;gap:.6rem;background:var(--card);border:1px solid var(--line);border-left:.25rem solid var(--c);border-radius:var(--r);padding:.3rem .7rem}
+.att strong{font-size:1.45rem;color:var(--c);line-height:1}.att span{font-size:.8rem;line-height:1.2}
+.page-grid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,var(--cols)) minmax(0,1fr);gap:.6rem}
+[data-swap="1"] .page-grid{grid-template-columns:minmax(0,1fr) minmax(0,var(--cols))}[data-swap="1"] .main-section:first-child{order:2}
+.main-section,.ops-panels,.security-stack{display:grid;gap:.6rem;min-height:0}
+.main-section{grid-template-rows:minmax(0,1fr)}
+.ops-panels{grid-template-rows:minmax(0,.82fr) minmax(0,1.18fr)}
+.security-stack{grid-template-rows:repeat(4,minmax(0,1fr))}
+.panel,.sec-panel{display:flex;flex-direction:column;gap:.4rem;background:var(--card);border:1px solid var(--line);border-radius:calc(var(--r)*1.4);padding:.55rem .75rem;min-height:0}
+.panel-title,.sec-title{font-size:1rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sar-grid{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:.45rem;min-height:0}
+.cards-2,.cards-3{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:.45rem;min-height:0}
+.kpi-tile,.sec-stat-btn{display:flex;flex-direction:column;justify-content:space-between;gap:.15rem;background:var(--soft);border:1px solid transparent;border-radius:var(--r);padding:.4rem .7rem;min-height:0;overflow:hidden}
+.kpi-label,.sec-stat-label{font-size:.85rem;color:var(--mut);font-weight:500;line-height:1.2}
+.sec-stat-top{display:flex;justify-content:space-between;width:100%}.sec-stat-arrow{color:var(--mut)}
+.kpi-figures{display:flex;justify-content:space-between;align-items:flex-end;gap:.4rem}
+.kpi-primary-block{display:flex;flex-direction:column}
+.kpi-value-row{display:flex;align-items:center;gap:.45rem}
+.kpi-hero,.sec-stat-num{font-size:2.15rem;font-weight:600;line-height:1.05;white-space:nowrap}
+.sec-stat-num{font-size:1.95rem}
+.accent-amber,.num-amber{color:var(--warning)}.num-error{color:var(--error)}
+.kpi-period,.kpi-ytd-label,.sec-stat-hint{font-size:.74rem;color:var(--mut)}
+.sec-stat-hint{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.kpi-ytd-block{display:flex;flex-direction:column;align-items:flex-end}.kpi-ytd-val{font-size:1.15rem;font-weight:600}
+.readiness-bar-track,.ratio-bar{display:flex;gap:2px;height:.25rem;flex-shrink:0;border-radius:1rem;overflow:hidden;background:var(--line);width:100%}
+.readiness-bar-fill,.ratio-seg-sage,.ratio-seg-cyan{background:var(--primary)}.ratio-seg-amber{background:var(--warning)}.ratio-seg-muted{background:var(--mut)}
+.trend-pill svg{width:1rem;height:1rem;display:block}.trend-up{color:var(--primary)}.trend-down{color:var(--warning)}.trend-flat{color:var(--mut)}
+html:not([data-flat="1"]) .trend-flat,html[data-trends="0"] .trend-indicator,html:not([data-sql="1"]) .diag-chip-btn,html[data-strip="0"] .attention{display:none}
+.ampu-grid{flex:1;display:grid;grid-template-columns:1fr 1.05fr;gap:.9rem;min-height:0}
+.sub-well{display:flex;flex-direction:column;min-height:0}
+.sub-well-header{display:flex;justify-content:space-between;font-size:.76rem;color:var(--mut);padding-bottom:.2rem;border-bottom:1px solid var(--line)}
+.status-list{flex:1;display:flex;flex-direction:column;min-height:0;overflow:auto}
+.list-row-btn{flex:1 0 auto;display:flex;align-items:center;justify-content:space-between;gap:.5rem;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:.12rem .3rem}
+.list-row-btn:last-child{border-bottom:0}.list-row-btn:hover{background:var(--soft)}
+.row-main{display:flex;flex-direction:column;flex:1}.row-name,.row-meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row-name{font-size:.9rem;font-weight:500}.row-meta{font-size:.74rem;color:var(--mut)}
+#operating-ports-list .row-main{flex-direction:row;justify-content:space-between;align-items:baseline;gap:.5rem}
+.badge{--c:var(--mut);display:inline-flex;padding:.1rem .5rem;border-radius:var(--r);font-size:.76rem;font-weight:600;white-space:nowrap;color:var(--c);background:color-mix(in srgb,var(--c) 11%,transparent)}
+.badge-sage{--c:var(--ok)}.badge-amber{--c:var(--warning)}.badge-error{--c:var(--error)}.badge-cyan{--c:var(--primary)}
+.modal-backdrop{position:fixed;inset:0;display:none;place-items:center;padding:1rem;background:rgba(6,18,30,.55);z-index:10}.modal-backdrop.open{display:grid}
+.modal-dialog,#settings-dialog{display:flex;flex-direction:column;width:min(72rem,94vw);max-height:88dvh;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:calc(var(--r)*1.6);box-shadow:0 1.5rem 4rem rgba(0,0,0,.3);overflow:hidden}
+[data-modal=compact] .modal-dialog{width:min(56rem,94vw)}[data-modal=wide] .modal-dialog{width:96vw;height:92dvh;max-height:92dvh}
+.modal-header,.modal-toolbar,.modal-footer,.modal-body{padding:.8rem 1.2rem}
+.modal-header,.modal-footer{display:flex;justify-content:space-between;align-items:center;gap:1rem;border-bottom:1px solid var(--line)}
+.modal-footer{border:0;border-top:1px solid var(--line);font-size:.8rem;color:var(--mut)}
+.modal-title{font-size:1.25rem}.modal-subtitle{font-size:.85rem;color:var(--mut)}
+.modal-close{background:none;border:1px solid var(--line);border-radius:var(--r);padding:.5rem;display:flex}
+.modal-toolbar{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:.6rem}.modal-tabs{display:flex;gap:.3rem;flex-wrap:wrap}.tab-btn.active{background:var(--tint);border-color:var(--primary)}
+.field-group{display:flex;flex-direction:column;gap:.2rem;flex:1;max-width:22rem}.field-label{font-size:.78rem;color:var(--mut)}
+.field-input,select{background:var(--soft);border:1px solid var(--line);border-radius:var(--r);padding:.4rem .6rem}
+.modal-body{overflow:auto;flex:1}
+.data-table{width:100%;border-collapse:collapse;font-size:.9rem}.data-table th,.data-table td{text-align:left;padding:.5rem .6rem;border-bottom:1px solid var(--line)}.data-table th{position:sticky;top:-.8rem;background:var(--card);font-size:.8rem;color:var(--mut)}.data-table .num-cell{text-align:right}
+.detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:.8rem}.detail-card{background:var(--soft);border-radius:var(--r);padding:.8rem;display:flex;flex-direction:column;gap:.3rem}
+.diag-section-title{margin:.8rem 0 .4rem;font-size:.9rem}.empty-state{padding:2rem;text-align:center;color:var(--mut)}
+#settings-dialog{padding:0;width:min(40rem,94vw)}#settings-dialog:not([open]){display:none}#settings-dialog::backdrop{background:rgba(6,18,30,.3)}
+.set{display:grid;grid-template-columns:12rem 1fr;gap:.7rem;align-items:center}.set input[type=range]{width:100%;accent-color:var(--primary)}
+.sw{display:flex;gap:.45rem;align-items:center;flex-wrap:wrap}.sw button{width:1.8rem;height:1.8rem;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line)}.sw button[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
+/* Типографіка та палітра для керівника */
+:root{--bg:#e5eaf0;--soft:#f3f6f9;--ink:#0a1a2f;--mut:#41546a;--line:#c9d4df;--primary:#2b5c8a;--ok:#0a6944;--warning:#8c4a00;--error:#aa1f2b;--head:color-mix(in srgb,var(--primary) 42%,#061526)}
+:root[data-mode=dark]{--bg:#0b131d;--card:#132131;--soft:#1a2b3e;--ink:#f0f5fa;--mut:#adc0d3;--line:#2d425a;--ok:#4fd09a;--warning:#f0b54f;--error:#ff858c}
+:root[data-tone=warm]:not([data-mode=dark]){--bg:#eeebe4;--soft:#f7f5f0;--line:#d8d2c6}
+:root[data-tone=neutral]:not([data-mode=dark]){--bg:#e9eaec;--soft:#f5f5f6;--line:#d2d4d8}
+html{font-size:calc(clamp(11px,min(.85vw,1.72vh),23px)*var(--us)*var(--fit))}
+body{font-size:1rem}
+.dashboard-shell{padding-top:0}
+.topbar{background:var(--head);color:#fff;margin:0 -.9rem;padding:.6rem .9rem}
+.topbar-title{font-size:1.6rem}.topbar-org{color:#c5d6e8;font-size:.9rem}
+.topbar .ministry-emblem{background:rgba(255,255,255,.12);color:#fff}
+.topbar .btn-control,.topbar .sync-status-btn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.28);color:#fff;font-size:.95rem}
+.topbar .btn-primary-action{background:#fff;border-color:#fff;color:#0a1a2f}
+.topbar .clock-date{color:#c5d6e8}.clock-time{font-size:1.3rem}
+.topbar .toggle-dot,.topbar .sync-status-btn::before{background:#5fe0a8}
+.topbar .sync-status-btn.warn::before{background:#ffc861}.topbar .sync-status-btn.err::before{background:#ff8a90}
+.topbar [aria-pressed=false] .toggle-dot{background:#93a7bc}
+.attention b.t{font-size:1.05rem}
+.att{border-color:color-mix(in srgb,var(--c) 35%,var(--line));border-left:.35rem solid var(--c);background:color-mix(in srgb,var(--c) 6%,var(--card))}
+.att strong{font-size:1.9rem;font-weight:700}.att span{font-size:.98rem;font-weight:500}
+.panel,.sec-panel{box-shadow:0 1px 3px rgba(10,26,47,.1)}
+.panel-title,.sec-title{font-size:1.18rem;font-weight:700}
+.link-btn,.sec-total-pill{font-size:.9rem;font-weight:600}
+.kpi-tile,.sec-stat-btn{border-color:var(--line)}
+.kpi-label,.sec-stat-label{font-size:1rem;font-weight:600;color:var(--ink)}
+.kpi-hero{font-size:3.2rem;font-weight:700;letter-spacing:-.02em}
+.sec-stat-num{font-size:2.9rem;font-weight:700;letter-spacing:-.02em}
+.kpi-period,.kpi-ytd-label,.sec-stat-hint{font-size:.88rem}
+.kpi-ytd-val{font-size:1.6rem;font-weight:700}
+.sub-well-header{font-size:.9rem;font-weight:600;border-bottom:2px solid var(--line)}
+.row-name{font-size:1.04rem;font-weight:600}.row-meta{font-size:.88rem}
+.badge{font-size:.9rem;font-weight:700}
+.data-table{font-size:1rem}
+@media(max-width:1024px){html{font-size:calc(14px*var(--us))}.dashboard-shell{height:auto;overflow:visible}.topbar,.topbar-controls,.attention{flex-wrap:wrap}.page-grid,[data-swap="1"] .page-grid{grid-template-columns:1fr}.ops-panels,.security-stack{grid-template-rows:none}}
+@media(max-width:640px){.sar-grid{grid-template-columns:1fr 1fr;grid-template-rows:none}.ampu-grid,.set{grid-template-columns:1fr}.cards-2,.cards-3{grid-auto-flow:row}.att{flex-basis:100%}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+/* Архітектура: МПРС, охорона 2×2, згорнутий блок АМПУ */
+.page-grid{display:flex;flex-direction:column}
+.page-grid>.main-section:first-child,.ops-panels{display:contents}
+.page-grid>.main-section:nth-child(2){order:2;flex:2.15;display:flex;flex-direction:column}
+[aria-labelledby=mprs-heading]{order:1;flex:1}
+[aria-labelledby=ampu-heading]{order:3;flex:none}
+[data-swap="1"] .page-grid>.main-section:nth-child(2){order:0}
+.security-stack{flex:1;grid-template-columns:1fr 1fr;grid-template-rows:repeat(2,minmax(0,1fr))}
+.desc{font-size:.88rem;font-weight:400;color:var(--mut);line-height:1.25}
+.head-text{display:flex;flex-direction:column;gap:.05rem}
+.ampu-grid{display:none}
+.ampu-open{position:fixed;inset:7dvh 6vw;z-index:5;box-shadow:0 0 0 100vmax rgba(6,18,30,.6)}
+.ampu-open .ampu-grid{display:grid}
+#ampu-toggle{background:var(--primary);border-color:var(--primary);color:var(--card);padding:.4rem .9rem}
+@media(min-width:1025px){.sar-grid{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}}
+@media(max-width:1024px){.security-stack{grid-template-columns:1fr;grid-template-rows:none}}
+/* Гармонізована гама та заповнення плиток */
+:root{--bg:#edf0f4;--card:#fff;--soft:#f6f8fa;--ink:#1b2a3c;--mut:#586a7e;--line:#dce2e9;--ok:#2c7461;--warning:#92611a;--error:#a4434a;--head:color-mix(in srgb,var(--primary) 52%,#0d1b2a)}
+:root[data-mode=dark]{--bg:#101822;--card:#17222f;--soft:#1d2a39;--ink:#e8eef5;--mut:#a3b3c4;--line:#2e3e50;--ok:#6cc2a8;--warning:#d9ab62;--error:#e28a90}
+.panel,.sec-panel{box-shadow:0 1px 2px rgba(27,42,60,.07)}
+.att{background:var(--card);border:1px solid var(--line);border-left:.28rem solid var(--c)}
+.kpi-tile{justify-content:flex-start}
+.kpi-figures{flex:1;flex-direction:column;align-items:stretch;justify-content:flex-end}
+.kpi-primary-block{flex:1;flex-direction:row;align-items:center;justify-content:space-between;gap:.5rem}
+.kpi-hero{font-size:4rem;line-height:1}
+.kpi-period{text-align:right}
+.kpi-ytd-block{flex-direction:row-reverse;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:.3rem}
+#sar-units-ratio{font-size:3rem}
+.readiness-bar-track{height:.45rem}.readiness-bar-fill{background:var(--ok)}
+.sec-stat-btn{position:relative}
+.sec-stat-btn .kpi-value-row{flex:1}
+.sec-stat-num{font-size:4rem}
+.ring{position:absolute;right:.9rem;top:50%;translate:0 -50%;width:5.2rem;height:5.2rem;border-radius:50%;display:grid;place-items:center;font-size:1.05rem;font-weight:600;background:radial-gradient(closest-side,var(--soft) 73%,transparent 75%),conic-gradient(var(--c) calc(var(--p)*1%),var(--line) 0)}
+.ratio-bar{height:.45rem}
+.ratio-seg-sage{background:var(--ok)}.ratio-seg-cyan{background:var(--primary)}.ratio-seg-muted{background:#8c9bab}
+@media(max-width:1300px){.ring{width:4rem;height:4rem;font-size:.9rem}.sec-stat-num{font-size:3rem}.kpi-hero{font-size:3rem}#sar-units-ratio{font-size:2.3rem}.kpi-period{display:none}}
+</style>
 </head>
 <body>
   <div class="dashboard-shell">
     <header class="topbar">
       <div class="topbar-left">
         <div class="ministry-emblem" aria-hidden="true">
-          <i data-lucide="landmark" style="width:20px;height:20px;"></i>
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 18v-7M10 18v-7M14 18v-7M19 18v-7M12 3l9 5H3z"/></svg>
         </div>
-        <div class="topbar-title-group">
-          <div class="topbar-org-row">
-            <span class="ministry-org-line" id="ministry-name">Міністерство з відновлення, інфраструктури та транспорту України</span>
-            <span class="org-sep" aria-hidden="true">·</span>
-            <span class="ministry-dept-line" id="department-name">Департамент морського та внутрішнього водного транспорту</span>
-          </div>
-          <div class="topbar-heading-row">
-            <h1 class="topbar-title">Оперативний дашборд</h1>
-            <p class="topbar-subtitle">КП «МПРС», ДП «АМПУ» та контур охорони PortSecurity (ISPS)</p>
-          </div>
+        <div>
+          <h1 class="topbar-title">Оперативний дашборд</h1>
+          <p class="topbar-org"><span id="ministry-name">Міністерство з відновлення, інфраструктури та транспорту України</span>. <span id="department-name">Департамент морського та внутрішнього водного транспорту</span></p>
         </div>
       </div>
 
       <div class="topbar-controls">
-        <div class="theme-switcher" role="group" aria-label="Вибір колірної теми інтерфейсу">
-          <button type="button" class="theme-btn" data-theme-choice="chief" aria-pressed="true" onclick="setTheme('chief')">
-            <span class="theme-swatch" style="background:#5c9ce6;box-shadow:0 0 0 1px #49ae88;"></span>
-            <span>Chief</span>
-          </button>
-          <button type="button" class="theme-btn" data-theme-choice="ministry" aria-pressed="false" onclick="setTheme('ministry')">
-            <span class="theme-swatch" style="background:#5eaeff;box-shadow:0 0 0 1px #ecc258;"></span>
-            <span>Міністерська</span>
-          </button>
-          <button type="button" class="theme-btn" data-theme-choice="aurora" aria-pressed="false" onclick="setTheme('aurora')">
-            <span class="theme-swatch" style="background:#68cddc;"></span>
-            <span>Аврора</span>
-          </button>
-          <button type="button" class="theme-btn" data-theme-choice="light" aria-pressed="false" onclick="setTheme('light')">
-            <span class="theme-swatch" style="background:#0d5cab;"></span>
-            <span>Світла</span>
-          </button>
-        </div>
-
+        <button type="button" class="sync-status-btn" id="ops-sync-label" onclick="openSyncDiagnosticsModal()">Синхронізація…</button>
         <div class="clock-well" aria-label="Поточний час та дата">
-          <i data-lucide="clock" class="clock-icon" aria-hidden="true"></i>
+          
           <span class="clock-date" id="header-date">--.--.----</span>
           <span class="clock-time" id="header-time">--:--:--</span>
         </div>
@@ -920,39 +198,34 @@
         </button>
 
         <button type="button" class="btn-control btn-primary-action" id="manual-refresh-btn" onclick="manualRefresh()">
-          <i data-lucide="refresh-cw" id="refresh-icon" style="width:14px;height:14px;" aria-hidden="true"></i>
+          <svg class="i" id="refresh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5"/></svg>
           <span>Оновити дані</span>
         </button>
+        <button type="button" class="btn-control" onclick="openSettings()" aria-haspopup="dialog"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Налаштування</span></button>
       </div>
     </header>
 
+    <nav class="attention" id="attention" aria-label="Потребує уваги"></nav>
+
     <main class="page-grid">
-      <section class="main-section" aria-labelledby="ops-section-heading">
-        <div class="section-banner">
-          <h2 class="section-heading" id="ops-section-heading">
-            <span class="section-code">Ops-Reporting</span>
-            <span>Оперативна звітність та зведення</span>
-          </h2>
-          <button type="button" class="sync-status-btn" id="ops-sync-label" onclick="openSyncDiagnosticsModal()" title="Загальна діагностика підключення до Supabase">Синхронізація…</button>
-        </div>
+      <section class="main-section">
 
         <div class="ops-panels">
           <article class="panel" aria-labelledby="mprs-heading">
             <div class="panel-header">
-              <h3 class="panel-title" id="mprs-heading">КП «МПРС» — Морська пошуково-рятувальна служба</h3>
+              <div class="head-text"><h3 class="panel-title" id="mprs-heading">КП «МПРС» — Морська пошуково-рятувальна служба</h3><p class="desc">Чергування та реагування за останню добу і з початку року</p></div>
               <div class="panel-actions">
                 <button type="button" class="diag-chip-btn" id="diag-btn-mprs" onclick="openBlockDiagnosticsModal('mprs')" title="Діагностика SQL-даних блоку КП «МПРС»">SQL</button>
-                <span class="timestamp-readout" id="mprs-timestamp">--.--.---- · --:--:--</span>
                 <button type="button" class="link-btn" onclick="openSarDetailsModal()">
                   <span>Звіт чергувань</span>
-                  <i data-lucide="chevron-right" style="width:14px;height:14px;" aria-hidden="true"></i>
+                  <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
                 </button>
               </div>
             </div>
 
             <div class="sar-grid">
               <button type="button" class="kpi-tile" onclick="openSarKpiModal('distress')">
-                <div class="kpi-label">Сигнали лиха (отримано та опрацьовано)</div>
+                <div><div class="kpi-label">Сигнали лиха (отримано та опрацьовано)</div><div class="desc">Звернення про загрозу життю на морі</div></div>
                 <div class="kpi-figures">
                   <div class="kpi-primary-block">
                     <span class="kpi-value-row">
@@ -969,7 +242,7 @@
               </button>
 
               <button type="button" class="kpi-tile" onclick="openSarKpiModal('operations')">
-                <div class="kpi-label">Пошуково-рятувальні операції</div>
+                <div><div class="kpi-label">Пошуково-рятувальні операції</div><div class="desc">Виходи на пошук і рятування</div></div>
                 <div class="kpi-figures">
                   <div class="kpi-primary-block">
                     <span class="kpi-value-row">
@@ -986,7 +259,7 @@
               </button>
 
               <button type="button" class="kpi-tile" onclick="openSarKpiModal('rescued')">
-                <div class="kpi-label">Врятовано / надано допомогу особам</div>
+                <div><div class="kpi-label">Врятовано / надано допомогу особам</div><div class="desc">Люди, яким допомогла служба</div></div>
                 <div class="kpi-figures">
                   <div class="kpi-primary-block">
                     <span class="kpi-value-row">
@@ -1003,7 +276,7 @@
               </button>
 
               <button type="button" class="kpi-tile" onclick="openSarKpiModal('escort')">
-                <div class="kpi-label">Супровід суден рятувальними засобами</div>
+                <div><div class="kpi-label">Супровід суден рятувальними засобами</div><div class="desc">Випадки супроводу суден</div></div>
                 <div class="kpi-figures">
                   <div class="kpi-primary-block">
                     <span class="kpi-value-row">
@@ -1020,7 +293,7 @@
               </button>
 
               <button type="button" class="kpi-tile" onclick="openSarKpiModal('safety')">
-                <div class="kpi-label">Повідомлення категорії «Безпека» (Safety)</div>
+                <div><div class="kpi-label">Повідомлення категорії «Безпека» (Safety)</div><div class="desc">Інформація про безпеку мореплавства</div></div>
                 <div class="kpi-figures">
                   <div class="kpi-primary-block">
                     <span class="kpi-value-row">
@@ -1037,7 +310,7 @@
               </button>
 
               <button type="button" class="kpi-tile" onclick="openSarDetailsModal()">
-                <div class="kpi-label">Одиниці КП «МПРС» у постійній готовності</div>
+                <div><div class="kpi-label">Одиниці КП «МПРС» у постійній готовності</div><div class="desc">Частка засобів на чергуванні</div></div>
                 <div class="kpi-figures">
                   <div class="kpi-primary-block">
                     <span class="kpi-value-row">
@@ -1060,10 +333,10 @@
 
           <article class="panel" aria-labelledby="ampu-heading">
             <div class="panel-header">
-              <h3 class="panel-title" id="ampu-heading">ДП «АМПУ» — Діючі порти та судноплавні канали</h3>
+              <div class="head-text"><h3 class="panel-title" id="ampu-heading">ДП «АМПУ» — Діючі порти та судноплавні канали</h3><p class="desc" id="ampu-summary"></p></div>
               <div class="panel-actions">
                 <button type="button" class="diag-chip-btn" id="diag-btn-ampu" onclick="openBlockDiagnosticsModal('ampu')" title="Діагностика SQL-даних блоку ДП «АМПУ»">SQL</button>
-                <span class="timestamp-readout" id="ampu-timestamp">--.--.---- · --:--:--</span>
+                <button type="button" class="link-btn" id="ampu-toggle" aria-expanded="false" onclick="toggleAmpu()">Показати порти й канали</button>
               </div>
             </div>
 
@@ -1088,19 +361,12 @@
         </div>
       </section>
 
-      <section class="main-section" aria-labelledby="sec-section-heading">
-        <div class="section-banner security-banner">
-          <h2 class="section-heading" id="sec-section-heading">
-            <span class="section-code">PortSecurity</span>
-            <span>Охорона портів та реєстр суден</span>
-          </h2>
-          <button type="button" class="sync-status-btn" id="security-timestamp" onclick="openSyncDiagnosticsModal()" title="Діагностика синхронізації з Supabase">--.--.---- · --:--:--</button>
-        </div>
+      <section class="main-section">
 
         <div class="security-stack">
           <article class="sec-panel" aria-labelledby="sec-ports-heading">
             <div class="sec-header">
-              <h3 class="sec-title" id="sec-ports-heading">Зведення по портах</h3>
+              <div class="head-text"><h3 class="sec-title" id="sec-ports-heading">Зведення по портах</h3><p class="desc">Режим роботи морських портів за реєстром</p></div>
               <div class="sec-actions">
                 <button type="button" class="diag-chip-btn" id="diag-btn-ports" onclick="openBlockDiagnosticsModal('ports')" title="Діагностика SQL: seaports">SQL</button>
                 <button type="button" class="sec-total-pill" onclick="openPortsModal('all')">
@@ -1112,7 +378,7 @@
               <button type="button" class="sec-stat-btn" onclick="openPortsModal('open')">
                 <div class="sec-stat-top">
                   <span class="sec-stat-label">Відкриті</span>
-                  <i data-lucide="chevron-right" class="sec-stat-arrow" aria-hidden="true"></i>
+                  <svg class="i sec-stat-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
                 </div>
                 <span class="kpi-value-row">
                   <span class="sec-stat-num num-sage" id="sec-ports-open">0</span>
@@ -1124,7 +390,7 @@
               <button type="button" class="sec-stat-btn" onclick="openPortsModal('closed')">
                 <div class="sec-stat-top">
                   <span class="sec-stat-label">Закриті</span>
-                  <i data-lucide="chevron-right" class="sec-stat-arrow" aria-hidden="true"></i>
+                  <svg class="i sec-stat-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
                 </div>
                 <span class="kpi-value-row">
                   <span class="sec-stat-num num-amber" id="sec-ports-closed">0</span>
@@ -1136,7 +402,7 @@
               <button type="button" class="sec-stat-btn" onclick="openPortsModal('inactive')">
                 <div class="sec-stat-top">
                   <span class="sec-stat-label">Неактивні</span>
-                  <i data-lucide="chevron-right" class="sec-stat-arrow" aria-hidden="true"></i>
+                  <svg class="i sec-stat-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
                 </div>
                 <span class="kpi-value-row">
                   <span class="sec-stat-num num-muted" id="sec-ports-inactive">0</span>
@@ -1154,7 +420,7 @@
 
           <article class="sec-panel" aria-labelledby="sec-facilities-heading">
             <div class="sec-header">
-              <h3 class="sec-title" id="sec-facilities-heading">Портові засоби (ISPS)</h3>
+              <div class="head-text"><h3 class="sec-title" id="sec-facilities-heading">Портові засоби (ISPS)</h3><p class="desc">Портові засоби в системі охорони за Кодексом ISPS</p></div>
               <div class="sec-actions">
                 <button type="button" class="diag-chip-btn" id="diag-btn-facilities" onclick="openBlockDiagnosticsModal('facilities')" title="Діагностика SQL: port_facilities">SQL</button>
                 <button type="button" class="sec-total-pill" onclick="openFacilitiesModal('all')">
@@ -1166,7 +432,7 @@
               <button type="button" class="sec-stat-btn" onclick="openFacilitiesModal('open')">
                 <div class="sec-stat-top">
                   <span class="sec-stat-label">Відкриті</span>
-                  <i data-lucide="chevron-right" class="sec-stat-arrow" aria-hidden="true"></i>
+                  <svg class="i sec-stat-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
                 </div>
                 <span class="kpi-value-row">
                   <span class="sec-stat-num num-sage" id="sec-fac-open">0</span>
@@ -1178,7 +444,7 @@
               <button type="button" class="sec-stat-btn" onclick="openFacilitiesModal('inactive')">
                 <div class="sec-stat-top">
                   <span class="sec-stat-label">Неактивні</span>
-                  <i data-lucide="chevron-right" class="sec-stat-arrow" aria-hidden="true"></i>
+                  <svg class="i sec-stat-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
                 </div>
                 <span class="kpi-value-row">
                   <span class="sec-stat-num num-muted" id="sec-fac-inactive">0</span>
@@ -1195,12 +461,12 @@
 
           <article class="sec-panel" aria-labelledby="sec-docs-heading">
             <div class="sec-header">
-              <h3 class="sec-title" id="sec-docs-heading">Акти відповідності та плани охорони</h3>
+              <div class="head-text"><h3 class="sec-title" id="sec-docs-heading">Акти відповідності та плани охорони</h3><p class="desc">Акти відповідності (SoCPF) та плани охорони (PFSP)</p></div>
               <div class="sec-actions">
                 <button type="button" class="diag-chip-btn" id="diag-btn-docs" onclick="openBlockDiagnosticsModal('docs')" title="Діагностика SQL: port_facilities (акти/плани)">SQL</button>
                 <button type="button" class="link-btn" onclick="openSecurityDocsModal('all')">
                   <span>Реєстр планів</span>
-                  <i data-lucide="chevron-right" style="width:14px;height:14px;" aria-hidden="true"></i>
+                  <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
                 </button>
               </div>
             </div>
@@ -1208,7 +474,7 @@
               <button type="button" class="sec-stat-btn" onclick="openSecurityDocsModal('acts')">
                 <div class="sec-stat-top">
                   <span class="sec-stat-label">Акти відпов.</span>
-                  <i data-lucide="chevron-right" class="sec-stat-arrow" aria-hidden="true"></i>
+                  <svg class="i sec-stat-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
                 </div>
                 <span class="kpi-value-row">
                   <span class="sec-stat-num num-cyan" id="sec-acts-count">0</span>
@@ -1220,7 +486,7 @@
               <button type="button" class="sec-stat-btn" onclick="openSecurityDocsModal('active_plans')">
                 <div class="sec-stat-top">
                   <span class="sec-stat-label">Діючі плани</span>
-                  <i data-lucide="chevron-right" class="sec-stat-arrow" aria-hidden="true"></i>
+                  <svg class="i sec-stat-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
                 </div>
                 <span class="kpi-value-row">
                   <span class="sec-stat-num num-sage" id="sec-plans-active">0</span>
@@ -1232,7 +498,7 @@
               <button type="button" class="sec-stat-btn" onclick="openSecurityDocsModal('inactive_plans')">
                 <div class="sec-stat-top">
                   <span class="sec-stat-label">Недіючі плани</span>
-                  <i data-lucide="chevron-right" class="sec-stat-arrow" aria-hidden="true"></i>
+                  <svg class="i sec-stat-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
                 </div>
                 <span class="kpi-value-row">
                   <span class="sec-stat-num num-error" id="sec-plans-inactive">0</span>
@@ -1245,12 +511,12 @@
 
           <article class="sec-panel" aria-labelledby="sec-vessels-heading">
             <div class="sec-header">
-              <h3 class="sec-title" id="sec-vessels-heading">Судна під прапором України та свідоцтва ISSC</h3>
+              <div class="head-text"><h3 class="sec-title" id="sec-vessels-heading">Судна під прапором України та свідоцтва ISSC</h3><p class="desc">Конвенційні судна та свідоцтва про охорону судна</p></div>
               <div class="sec-actions">
                 <button type="button" class="diag-chip-btn" id="diag-btn-vessels" onclick="openBlockDiagnosticsModal('vessels')" title="Діагностика SQL: vessel_breakdown / convention_vessels">SQL</button>
                 <button type="button" class="link-btn" onclick="openVesselsModal()">
                   <span>Структура флоту</span>
-                  <i data-lucide="chevron-right" style="width:14px;height:14px;" aria-hidden="true"></i>
+                  <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
                 </button>
               </div>
             </div>
@@ -1258,7 +524,7 @@
               <button type="button" class="sec-stat-btn" onclick="openVesselsModal()">
                 <div class="sec-stat-top">
                   <span class="sec-stat-label">Конвенційні судна</span>
-                  <i data-lucide="chevron-right" class="sec-stat-arrow" aria-hidden="true"></i>
+                  <svg class="i sec-stat-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
                 </div>
                 <span class="kpi-value-row">
                   <span class="sec-stat-num num-cyan" id="sec-vessels-count">0</span>
@@ -1270,7 +536,7 @@
               <button type="button" class="sec-stat-btn" onclick="openVesselsModal()">
                 <div class="sec-stat-top">
                   <span class="sec-stat-label">Видані ISSC</span>
-                  <i data-lucide="chevron-right" class="sec-stat-arrow" aria-hidden="true"></i>
+                  <svg class="i sec-stat-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
                 </div>
                 <span class="kpi-value-row">
                   <span class="sec-stat-num num-sage" id="sec-issc-count">0</span>
@@ -1297,7 +563,7 @@
           <p class="modal-subtitle" id="modal-subtitle">Реєстр моніторингу</p>
         </div>
         <button type="button" class="modal-close" aria-label="Закрити вікно" onclick="closeModal()">
-          <i data-lucide="x" style="width:18px;height:18px;" aria-hidden="true"></i>
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
         </button>
       </div>
 
@@ -1318,16 +584,16 @@
     </div>
   </div>
 
+  <dialog id="settings-dialog" aria-labelledby="set-title"><div class="modal-header"><h2 class="modal-title" id="set-title">Налаштування вигляду</h2><button type="button" class="btn-control" onclick="this.closest('dialog').close()">Готово</button></div><div class="modal-body" style="display:grid;gap:.6rem"><label class="set"><span>Режим</span><select data-k="mode"><option value="light">Світлий</option><option value="dark">Темний</option><option value="auto">Як у системі</option></select></label><div class="set"><span>Акцентний колір</span><div class="sw"><button type="button" data-accent="#2b5c8a" style="background:#2b5c8a" aria-label="Морський" title="Морський"></button><button type="button" data-accent="#1d4f9e" style="background:#1d4f9e" aria-label="Синій" title="Синій"></button><button type="button" data-accent="#0f6b66" style="background:#0f6b66" aria-label="Бірюзовий" title="Бірюзовий"></button><button type="button" data-accent="#3f4f63" style="background:#3f4f63" aria-label="Графіт" title="Графіт"></button><button type="button" data-accent="#6a3f8f" style="background:#6a3f8f" aria-label="Сливовий" title="Сливовий"></button><input type="color" data-k="accent" aria-label="Власний колір"></div></div><label class="set"><span>Відтінок фону</span><select data-k="tone"><option value="cool">Холодний</option><option value="neutral">Нейтральний</option><option value="warm">Теплий</option></select></label><label class="set"><span>Розмір тексту</span><input type="range" data-k="scale" min="0.9" max="1.2" step="0.05"></label><label class="set"><span>Верхній блок</span><select data-k="swap"><option value="0">Пошук і рятування</option><option value="1">Охорона портів</option></select></label><label class="set"><span>Кути блоків</span><select data-k="radius"><option value=".55rem">М’які</option><option value=".2rem">Строгі</option><option value=".9rem">Округлі</option></select></label><label class="set"><span>Розмір вікон з деталями</span><select data-k="modal"><option value="standard">Стандартний</option><option value="compact">Компактний</option><option value="wide">На весь екран</option></select></label><label class="set"><span>Рядок «Потребує уваги»</span><select data-k="strip"><option value="1">Показувати</option><option value="0">Приховати</option></select></label><label class="set"><span>Індикатори змін</span><select data-k="trends"><option value="1">Показувати</option><option value="0">Приховати</option></select></label><label class="set"><span>Позначка «без змін»</span><select data-k="flat"><option value="0">Приховати</option><option value="1">Показувати</option></select></label><label class="set"><span>Кнопки SQL-діагностики</span><select data-k="sql"><option value="0">Приховати</option><option value="1">Показувати</option></select></label><label class="set"><span>Автооновлення кожні</span><select data-k="period"><option value="30">30 секунд</option><option value="60">1 хвилину</option><option value="300">5 хвилин</option></select></label></div><div class="modal-footer"><span>Зберігається в цьому браузері</span><button type="button" class="btn-control" id="set-reset">Скинути налаштування</button></div></dialog>
+
   <script id="fallback-dashboard-data" type="application/json">{"ministry": "Міністерство з відновлення, інфраструктури та транспорту України", "department": "Департамент морського та внутрішнього водного транспорту", "sar": {"distress24h": 0, "distressYtd": 25, "ops24h": 0, "opsYtd": 254, "rescued24h": 0, "rescuedYtd": 5, "escort24h": 0, "escortYtd": 0, "safety24h": 4, "safetyYtd": 7, "unitsOnDuty": 14, "unitsTotal": 18}, "vesselsSummary": {"total": 114, "isscIssued": 108}, "operatingPorts": [{"id": "pivdennyi", "name": "МТП «Південний»", "locode": "UAYUZ", "statusType": "unrestricted", "statusLabel": "Без обмежень", "format": "Цілодобово (24/7)", "berthsActive": "12 / 14", "draftMax": "18.5 м", "note": "Працює без обмежень."}, {"id": "chornomorsk", "name": "МТП «Чорноморськ»", "locode": "UAILK", "statusType": "unrestricted", "statusLabel": "Без обмежень", "format": "Цілодобово (24/7)", "berthsActive": "14 / 16", "draftMax": "14.5 м", "note": "Без обмежень по енергозабезпеченню"}, {"id": "odessa", "name": "МТП «Одеса»", "locode": "UAODS", "statusType": "unrestricted", "statusLabel": "Без обмежень", "format": "Цілодобово (24/7)", "berthsActive": "18 / 22", "draftMax": "13.5 м", "note": "Без обмежень по енергозабезпеченню"}, {"id": "izmail", "name": "МТП «Ізмаїл»", "locode": "UAIZM", "statusType": "unrestricted", "statusLabel": "Без обмежень", "format": "Цілодобово (24/7)", "berthsActive": "11 / 12", "draftMax": "7.0 м", "note": "Без обмежень по енергозабезпеченню"}, {"id": "reni", "name": "МТП «Рені»", "locode": "UAREN", "statusType": "unrestricted", "statusLabel": "Без обмежень", "format": "Цілодобово (24/7)", "berthsActive": "9 / 10", "draftMax": "7.0 м", "note": "Без обмежень. РП «Орлівка» та паромний комплекс працюють у штатному режимі."}, {"id": "ust-dunaisk", "name": "МТП «Усть-Дунайськ»", "locode": "UAUDY", "statusType": "restricted", "statusLabel": "Обмеження живлення", "format": "Обмеження живлення", "berthsActive": "3 / 4", "draftMax": "5.2 м", "note": "Працює з обмеженнями по енергозабезпеченню"}, {"id": "mykolaiv", "name": "МТП «Миколаїв»", "locode": "UANLV", "statusType": "unrestricted", "statusLabel": "Без обмежень", "format": "Штатний режим", "berthsActive": "0 / 15", "draftMax": "10.3 м", "note": "Працює в штатному режимі"}, {"id": "olvia", "name": "СМП «Ольвія»", "locode": "UAOLV", "statusType": "unrestricted", "statusLabel": "Без обмежень", "format": "Штатний режим", "berthsActive": "0 / 7", "draftMax": "10.5 м", "note": "Працює в штатному режимі"}, {"id": "bilhorod-dnistrovskyi", "name": "МТП «Білгород-Дністровський»", "locode": "UABGD", "statusType": "unrestricted", "statusLabel": "Без обмежень", "format": "Штатний режим", "berthsActive": "2 / 5", "draftMax": "5.5 м", "note": "Працює в штатному режимі"}], "channels": [{"id": "sulina", "name": "Канал Суліна", "shortDesc": "Транзит Дунай — Чорне море", "statusType": "open", "statusLabel": "Відкрито", "maxDraft": "7.32 м", "mode": "Прохід суден відкрито", "details": "Транзитний рух у штатному режимі"}, {"id": "bystre", "name": "МПК гирло «Бистре»", "shortDesc": "Судновий хід р. Дунай — Чорне море", "statusType": "open", "statusLabel": "Відкрито", "maxDraft": "6.50 м", "mode": "Прохід суден до портів Дунаю відкрито", "details": "Прохід суден до портів Дунаю відкрито"}, {"id": "bdlk", "name": "Бузько-Дніпровсько-Лиманський канал", "shortDesc": "Підхід до портів Миколаїв та Ольвія", "statusType": "closed", "statusLabel": "Закрито", "maxDraft": "—", "mode": "Обмеження навігації воєнного стану", "details": "Обмеження навігації воєнного стану"}, {"id": "kherson-ch", "name": "Херсонський морський канал", "shortDesc": "Акваторія Дніпро-Бузького лиману", "statusType": "closed", "statusLabel": "Закрито", "maxDraft": "—", "mode": "Обмеження навігації воєнного стану", "details": "Обмеження навігації воєнного стану"}, {"id": "ua-corridor", "name": "Український морський коридор (Велика Одеса)", "shortDesc": "Одеса · Чорноморськ · Південний", "statusType": "open", "statusLabel": "Відкрито", "maxDraft": "15.0 м", "mode": "Прохід суден коридором відкрито", "details": "Прохід суден коридором до портів Великої Одеси відкрито"}], "allPortsRegistry": [{"name": "Одеса", "locode": "UAODS", "basin": "Чорне море", "status": "open", "statusLabel": "Відкритий", "facilities": 14, "note": "Працює 24/7 через Український морський коридор"}, {"name": "Чорноморськ", "locode": "UAILK", "basin": "Чорне море", "status": "open", "statusLabel": "Відкритий", "facilities": 11, "note": "Працює 24/7, задіяні контейнерні та зернові термінали"}, {"name": "Південний", "locode": "UAYUZ", "basin": "Чорне море", "status": "open", "statusLabel": "Відкритий", "facilities": 9, "note": "Працює з оперативними безпековими обмеженнями"}, {"name": "Ізмаїл", "locode": "UAIZM", "basin": "Дунай", "status": "open", "statusLabel": "Відкритий", "facilities": 7, "note": "Цілодобова перевалка вантажів Дунайського кластера"}, {"name": "Рені", "locode": "UAREN", "basin": "Дунай", "status": "open", "statusLabel": "Відкритий", "facilities": 5, "note": "Працює з обмеженнями за світловим часом та рівнем води"}, {"name": "Усть-Дунайськ", "locode": "UAUDY", "basin": "Дунай", "status": "open", "statusLabel": "Відкритий", "facilities": 2, "note": "Робота за заявками та погодними умовами"}, {"name": "Миколаїв", "locode": "UANLV", "basin": "Бузький лиман", "status": "closed", "statusLabel": "Закритий", "facilities": 6, "note": "Тимчасово закритий через неможливість виходу через БДЛК"}, {"name": "Ольвія", "locode": "UAOLV", "basin": "Бузький лиман", "status": "closed", "statusLabel": "Закритий", "facilities": 2, "note": "Спеціалізований порт; рух суден заблоковано"}, {"name": "Херсон", "locode": "UAKHE", "basin": "Дніпро", "status": "closed", "statusLabel": "Закритий", "facilities": 2, "note": "Закрито через воєнні дії в акваторії р. Дніпро"}, {"name": "Білгород-Дністровський", "locode": "UABGD", "basin": "Дністровський лиман", "status": "closed", "statusLabel": "Закритий", "facilities": 1, "note": "Закритий для суднозаходів; об'єкт в процесі реорганізації"}, {"name": "Скадовськ", "locode": "UASKA", "basin": "Джарилгацька зат.", "status": "closed", "statusLabel": "Закритий", "facilities": 1, "note": "Тимчасово окупований, закритий для міжнародного судноплавства"}, {"name": "Бердянськ", "locode": "UABRD", "basin": "Азовське море", "status": "closed", "statusLabel": "Закритий", "facilities": 1, "note": "Тимчасово окупований, офіційно закритий наказом МІУ"}, {"name": "Маріуполь", "locode": "UAMPW", "basin": "Азовське море", "status": "closed", "statusLabel": "Закритий", "facilities": 3, "note": "Тимчасово окупований, офіційно закритий наказом МІУ"}, {"name": "Севастополь", "locode": "UASVP", "basin": "АР Крим", "status": "inactive", "statusLabel": "Неактивний", "facilities": 0, "note": "Виведений з-під контролю; реєстрація ПЗ неактивна"}, {"name": "Керч", "locode": "UAKER", "basin": "АР Крим", "status": "inactive", "statusLabel": "Неактивний", "facilities": 0, "note": "Виведений з-під контролю; реєстрація ПЗ неактивна"}, {"name": "Феодосія", "locode": "UAFEO", "basin": "АР Крим", "status": "inactive", "statusLabel": "Неактивний", "facilities": 0, "note": "Виведений з-під контролю; реєстрація ПЗ неактивна"}, {"name": "Євпаторія", "locode": "UAEVP", "basin": "АР Крим", "status": "inactive", "statusLabel": "Неактивний", "facilities": 0, "note": "Виведений з-під контролю; реєстрація ПЗ неактивна"}, {"name": "Ялта", "locode": "UAYAL", "basin": "АР Крим", "status": "inactive", "statusLabel": "Неактивний", "facilities": 0, "note": "Виведений з-під контролю; реєстрація ПЗ неактивна"}], "portFacilities": [], "sarUnits": [], "sarKpiDetails": {}, "vesselBreakdown": [{"category": "Суховантажні та балкерні судна", "total": 42, "issc": 41, "flag": "Україна", "note": "Зернові та генеральні перевезення"}, {"category": "Танкери та газовози", "total": 14, "issc": 14, "flag": "Україна", "note": "100% чинні свідоцтва ISSC"}, {"category": "Судна забезпечення, буксири та технічний флот (>500 GT)", "total": 36, "issc": 33, "flag": "Україна", "note": "3 судна на плановому доковому ремонті"}, {"category": "Контейнеровози та судна Ro-Ro / пасажирські", "total": 9, "issc": 9, "flag": "Україна", "note": "100% відповідність Главі XI-2 SOLAS"}, {"category": "Науково-дослідні та рятувальні судна", "total": 13, "issc": 11, "flag": "Україна", "note": "2 судна у процедурі подовження ISSC"}]}</script>
   <script>
     (function () {
       'use strict';
 
       var AUTO_REFRESH_PERIOD = 30;
-      var THEME_STORAGE_KEY = 'miwt_dmvvt_dashboard_theme_v2';
       var TREND_STORAGE_KEY = 'miwt_dmvvt_metrics_history_v1';
       var TREND_HOLD_MS = 5 * 60 * 1000;
-      var VALID_THEMES = ['chief', 'ministry', 'aurora', 'light'];
 
       var SUPABASE_CONFIG = {
         url: 'https://bwbbchtyrjuapmgffwnb.supabase.co',
@@ -1363,7 +629,6 @@
       };
 
       var state = {
-        theme: 'chief',
         autoRefresh: true,
         countdown: AUTO_REFRESH_PERIOD,
         reportDate: '',
@@ -1850,21 +1115,139 @@
         renderSecurityCounters();
         renderTrendIndicators();
         updateSyncBadgeUI();
+        renderAttention();
+        fitScreen();
       }
 
-      function setTheme(themeName) {
-        var chosen = VALID_THEMES.indexOf(themeName) !== -1 ? themeName : 'chief';
-        state.theme = chosen;
-        document.documentElement.setAttribute('data-theme', chosen);
+      var UI_KEY = 'miwt_dmvvt_ui_v3';
+      var UI_DEF = { mode:'light', accent:'#2b5c8a', tone:'cool', scale:'1', cols:'1.35', swap:'0', radius:'.55rem', modal:'standard', strip:'1', trends:'1', flat:'0', sql:'0', period:'30' };
+      var ui = Object.assign({}, UI_DEF);
+      var darkMq = window.matchMedia('(prefers-color-scheme: dark)');
+      try { Object.assign(ui, JSON.parse(localStorage.getItem(UI_KEY) || '{}')); } catch (e) {}
 
-        var btns = document.querySelectorAll('.theme-btn[data-theme-choice]');
-        for (var i = 0; i < btns.length; i++) {
-          var active = btns[i].getAttribute('data-theme-choice') === chosen;
-          btns[i].setAttribute('aria-pressed', active ? 'true' : 'false');
+      function readableAccent(hex, dark) {
+        var rgb = [1,3,5].map(function (i) { return parseInt(hex.substr(i,2),16); });
+        function lum(c) { var l = c.map(function (v) { v /= 255; return v <= .03928 ? v/12.92 : Math.pow((v+.055)/1.055, 2.4); }); return .2126*l[0] + .7152*l[1] + .0722*l[2]; }
+        var bg = lum(dark ? [26,40,53] : [245,247,249]);
+        for (var n = 0; n < 20; n++) {
+          var a = lum(rgb);
+          if ((Math.max(a,bg)+.05) / (Math.min(a,bg)+.05) >= 4.5) break;
+          rgb = rgb.map(function (v) { return Math.round(v + ((dark ? 255 : 0) - v) * .1); });
         }
+        return 'rgb(' + rgb.join(',') + ')';
+      }
 
-        try { localStorage.setItem(THEME_STORAGE_KEY, chosen); } catch (e) {}
-        persistDashboardState();
+      function applyUI() {
+        var root = document.documentElement;
+        var dark = ui.mode === 'dark' || (ui.mode === 'auto' && darkMq.matches);
+        root.dataset.mode = dark ? 'dark' : 'light';
+        ['tone','swap','modal','strip','trends','flat','sql'].forEach(function (k) { root.dataset[k] = ui[k]; });
+        root.style.setProperty('--primary', readableAccent(ui.accent, dark));
+        root.style.setProperty('--us', ui.scale);
+        root.style.setProperty('--cols', ui.cols + 'fr');
+        root.style.setProperty('--r', ui.radius);
+        if (AUTO_REFRESH_PERIOD !== +ui.period) { AUTO_REFRESH_PERIOD = +ui.period; state.countdown = AUTO_REFRESH_PERIOD; updateAutoRefreshUI(); }
+        document.querySelectorAll('[data-k]').forEach(function (el) { el.value = ui[el.dataset.k]; });
+        document.querySelectorAll('[data-accent]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.accent === ui.accent); });
+        fitScreen();
+      }
+
+      function saveUI() { try { localStorage.setItem(UI_KEY, JSON.stringify(ui)); } catch (e) {} applyUI(); }
+      function openSettings() { $('settings-dialog').showModal(); }
+
+      function bindSettings() {
+        var d = $('settings-dialog');
+        d.addEventListener('input', function (ev) { var k = ev.target.dataset.k; if (k) { ui[k] = ev.target.value; saveUI(); } });
+        d.addEventListener('click', function (ev) {
+          if (ev.target.dataset.accent) { ui.accent = ev.target.dataset.accent; saveUI(); }
+          if (ev.target.id === 'set-reset') { ui = Object.assign({}, UI_DEF); saveUI(); }
+          if (ev.target === d) d.close();
+        });
+        darkMq.addEventListener('change', applyUI);
+        window.addEventListener('resize', fitScreen);
+        if (document.fonts) document.fonts.ready.then(fitScreen);
+      }
+
+      /* Гарантує розміщення на одному екрані: зменшує масштаб, доки щось не вміщується */
+      function fitScreen() {
+        var root = document.documentElement, fit = 1;
+        root.style.setProperty('--fit', fit);
+        if (window.innerWidth <= 1024) return;
+        function over() {
+          return Array.prototype.some.call(document.querySelectorAll('.dashboard-shell,.topbar,.panel,.sec-panel,.kpi-tile,.sec-stat-btn,.status-list'), function (el) {
+            return el.scrollHeight > el.clientHeight + 2 || (el.classList.contains('topbar') && el.scrollWidth > el.clientWidth + 2);
+          });
+        }
+        while (fit > .72 && over()) { fit -= .03; root.style.setProperty('--fit', fit.toFixed(2)); }
+      }
+
+      function toggleAmpu(force) {
+        var panel = $('ampu-heading').closest('article');
+        var open = panel.classList.toggle('ampu-open', force);
+        var btn = $('ampu-toggle');
+        btn.textContent = open ? 'Згорнути' : 'Показати порти й канали';
+        btn.setAttribute('aria-expanded', open);
+      }
+      document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && !$('modal-backdrop').classList.contains('open')) toggleAmpu(false);
+      }, true);
+
+      function setRing(id, part, total, color) {
+        var btn = $(id).closest('button');
+        var ring = btn.querySelector('.ring') || btn.appendChild(document.createElement('span'));
+        var pct = total ? Math.round(part / total * 100) : 0;
+        ring.className = 'ring';
+        ring.style.setProperty('--p', pct);
+        ring.style.setProperty('--c', 'var(--' + color + ')');
+        ring.textContent = pct + '%';
+        ring.title = part + ' із ' + total;
+      }
+
+      function renderRings() {
+        var ports = state.allPortsRegistry, facs = state.portFacilities;
+        function n(list, key, val) { return list.filter(function (x) { return x[key] === val; }).length; }
+        setRing('sec-ports-open', n(ports, 'status', 'open'), ports.length, 'ok');
+        setRing('sec-ports-closed', n(ports, 'status', 'closed'), ports.length, 'warning');
+        setRing('sec-ports-inactive', n(ports, 'status', 'inactive'), ports.length, 'mut');
+        setRing('sec-fac-open', n(facs, 'status', 'open'), facs.length, 'ok');
+        setRing('sec-fac-inactive', n(facs, 'status', 'inactive'), facs.length, 'mut');
+        setRing('sec-acts-count', facs.filter(function (f) { return f.actValid; }).length, facs.length, 'primary');
+        setRing('sec-plans-active', n(facs, 'planStatus', 'active'), facs.length, 'ok');
+        setRing('sec-plans-inactive', n(facs, 'planStatus', 'inactive'), facs.length, 'error');
+        setRing('sec-issc-count', +state.vesselsSummary.isscIssued || 0, +state.vesselsSummary.total || 0, 'ok');
+      }
+
+      function renderAttention() {
+        renderRings();
+        var ok = state.channels.filter(function (c) { return c.statusType === 'open'; }).length;
+        var shut = state.channels.filter(function (c) { return c.statusType === 'closed'; }).length;
+        setText('ampu-summary', 'Діючих портів: ' + state.operatingPorts.length + '. Каналів і коридорів: відкрито ' + ok + ', закрито ' + shut + '.');
+        var closed = state.channels.filter(function (c) { return c.statusType === 'closed'; }).length;
+        var limited = state.operatingPorts.filter(function (p) { return p.statusType !== 'unrestricted' && p.statusType !== 'open'; }).length;
+        var plans = state.portFacilities.filter(function (f) { return f.planStatus === 'inactive'; }).length;
+        var noIssc = Math.max(0, (+state.vesselsSummary.total || 0) - (+state.vesselsSummary.isscIssued || 0));
+        var off = Math.max(0, (+state.sar.unitsTotal || 0) - (+state.sar.unitsOnDuty || 0));
+        var items = [
+          [closed, 'Закриті канали', 'error', "toggleAmpu(true)"],
+          [limited, 'Порти з обмеженнями', 'warning', "toggleAmpu(true)"],
+          [plans, 'Недіючі плани охорони', 'error', "openSecurityDocsModal('inactive_plans')"],
+          [noIssc, 'Судна без ISSC', 'warning', 'openVesselsModal()'],
+          [off, 'Одиниці МПРС поза чергуванням', 'warning', 'openSarDetailsModal()']
+        ].filter(function (i) { return i[0] > 0; });
+        $('attention').innerHTML = '<b class="t">' + (items.length ? 'Потребує уваги' : 'За наявними даними відхилень немає') + '</b>' + items.map(function (i) {
+          return '<button type="button" class="att" style="--c:var(--' + i[2] + ')" onclick="' + i[3] + '"><strong>' + i[0] + '</strong><span>' + i[1] + '</span></button>';
+        }).join('');
+      }
+
+      /* Відкриває деталі першого проблемного каналу або порту */
+      function openBlockList(kind) {
+        if (kind === 'channels') {
+          var c = state.channels.find(function (x) { return x.statusType === 'closed'; });
+          if (c) openChannelDetail(c.id);
+        } else {
+          var p = state.operatingPorts.find(function (x) { return x.statusType !== 'unrestricted' && x.statusType !== 'open'; });
+          if (p) openOperatingPortDetail(p.id);
+        }
       }
 
       function updateAutoRefreshUI() {
@@ -1878,7 +1261,6 @@
         if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
           try {
             await window.notebookAppApi.setAppState({
-              theme: state.theme,
               autoRefresh: state.autoRefresh,
               sar: state.sar
             });
@@ -1897,7 +1279,7 @@
         var icon = $('refresh-icon');
         if (icon) {
           icon.classList.remove('spinning');
-          void icon.offsetWidth;
+          void icon.getBoundingClientRect();
           icon.classList.add('spinning');
         }
         state.countdown = AUTO_REFRESH_PERIOD;
@@ -2609,22 +1991,14 @@
         loadFallbackDataset();
         loadTrendHistory();
 
-        var savedTheme = 'chief';
-        try {
-          var lsTheme = localStorage.getItem(THEME_STORAGE_KEY);
-          if (lsTheme && VALID_THEMES.indexOf(lsTheme) !== -1) savedTheme = lsTheme;
-        } catch (e) {}
-
         if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
           try {
             var saved = await window.notebookAppApi.getAppState();
-            if (saved && typeof saved === 'object') {
-              if (typeof saved.theme === 'string' && VALID_THEMES.indexOf(saved.theme) !== -1) savedTheme = saved.theme;
-              if (typeof saved.autoRefresh === 'boolean') state.autoRefresh = saved.autoRefresh;
-            }
+            if (saved && typeof saved.autoRefresh === 'boolean') state.autoRefresh = saved.autoRefresh;
           } catch (e) {}
         }
 
+        applyUI();
         await loadExternalJsonIfAvailable();
         var liveOk = await loadLiveDataFromSupabase();
         if (!liveOk && state.syncMode === 'init') {
@@ -2634,12 +2008,9 @@
         renderAll(true);
         updateClocksAndTimestamps(true);
         updateAutoRefreshUI();
-        setTheme(savedTheme);
         bindDelegatedEvents();
-
-        if (window.lucide && typeof window.lucide.createIcons === 'function') {
-          window.lucide.createIcons();
-        }
+        bindSettings();
+        applyUI();
 
         setInterval(function () {
           updateClocksAndTimestamps(false);
@@ -2658,7 +2029,9 @@
         }
       }
 
-      window.setTheme = setTheme;
+      window.openSettings = openSettings;
+      window.toggleAmpu = toggleAmpu;
+      window.openBlockList = openBlockList;
       window.toggleAutoRefresh = toggleAutoRefresh;
       window.manualRefresh = manualRefresh;
       window.openSyncDiagnosticsModal = openSyncDiagnosticsModal;

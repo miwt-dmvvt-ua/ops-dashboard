@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import json
 import os
+import re
+from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
@@ -35,6 +37,17 @@ def _dedupe_by(items: list[dict[str, Any]], key_fn: Callable[[dict[str, Any]], s
         seen.add(key)
         out.append(item)
     return out
+
+
+def _classify_cluster(port_name: str, explicit_cluster: str | None = None) -> str:
+    if explicit_cluster and explicit_cluster.strip():
+        return explicit_cluster.strip()
+    low = (port_name or "").lower()
+    if re.search(r"(одес|чорномор|південн)", low):
+        return "Велика Одеса"
+    if re.search(r"(ізмаїл|рені|усть-дунайськ)", low):
+        return "Дунайський кластер"
+    return "Інші порти"
 
 
 def validate_dashboard_payload(payload: dict[str, Any]) -> list[str]:
@@ -84,35 +97,90 @@ def validate_dashboard_payload(payload: dict[str, Any]) -> list[str]:
             elif total_v > 0 and issc_v > total_v:
                 errors.append("vesselsSummary.isscIssued cannot exceed vesselsSummary.total.")
 
-    for list_key in ("operatingPorts", "channels", "allPortsRegistry", "portFacilities", "sarUnits", "vesselBreakdown"):
+    for list_key in (
+        "operatingPorts",
+        "channels",
+        "allPortsRegistry",
+        "portFacilities",
+        "sarUnits",
+        "vesselBreakdown",
+        "portCargoStats",
+        "vesselCallsByPort",
+        "corridorStats",
+        "canalQueues",
+        "attacksRecent",
+        "ampuIncidents",
+    ):
         if list_key in payload and not isinstance(payload[list_key], list):
             errors.append(f"Field '{list_key}' must be a list.")
 
     return errors
 
 
-def _fetch_table(supabase_url: str, api_key: str, table: str, order_by: str = "sort_order.asc") -> list[dict[str, Any]]:
-    url = f"{supabase_url.rstrip('/')}/rest/v1/{quote(table)}?select=*&order={quote(order_by)}"
+def _build_headers(api_key: str, schema: str = "public", is_post: bool = False) -> dict[str, str]:
     headers = {
         "apikey": api_key,
         "Accept": "application/json",
     }
     if api_key.count(".") == 2:
         headers["Authorization"] = f"Bearer {api_key}"
+    if schema and schema != "public":
+        headers["Accept-Profile"] = schema
+        headers["Content-Profile"] = schema
+    if is_post:
+        headers["Content-Type"] = "application/json"
+    return headers
 
-    req = Request(url, headers=headers)
+
+def _fetch_table(
+    supabase_url: str,
+    api_key: str,
+    table: str,
+    order_by: str = "sort_order.asc",
+    schema: str = "public",
+) -> list[dict[str, Any]]:
+    url = f"{supabase_url.rstrip('/')}/rest/v1/{quote(table)}?select=*"
+    if order_by:
+        url += f"&order={quote(order_by)}"
+    req = Request(url, headers=_build_headers(api_key, schema=schema))
     try:
-        with urlopen(req, timeout=15) as resp:
+        with urlopen(req, timeout=20) as resp:
             parsed = json.loads(resp.read().decode("utf-8"))
             return parsed if isinstance(parsed, list) else []
     except HTTPError as exc:
         detail = exc.read().decode("utf-8", errors="replace")
-        raise RuntimeError(f"HTTP {exc.code} fetching {table}: {detail}") from exc
+        raise RuntimeError(f"HTTP {exc.code} fetching {schema}.{table}: {detail}") from exc
 
 
-def _try_fetch_optional_table(supabase_url: str, api_key: str, table: str, order_by: str = "id.asc") -> list[dict[str, Any]] | None:
+def _try_fetch_optional_table(
+    supabase_url: str,
+    api_key: str,
+    table: str,
+    order_by: str = "id.asc",
+    schema: str = "public",
+) -> list[dict[str, Any]] | None:
     try:
-        return _fetch_table(supabase_url, api_key, table, order_by)
+        return _fetch_table(supabase_url, api_key, table, order_by=order_by, schema=schema)
+    except Exception:
+        return None
+
+
+def _try_call_rpc(
+    supabase_url: str,
+    api_key: str,
+    rpc_name: str,
+    schema: str = "ops_hub",
+) -> Any | None:
+    url = f"{supabase_url.rstrip('/')}/rest/v1/rpc/{quote(rpc_name)}"
+    req = Request(
+        url,
+        data=b"{}",
+        headers=_build_headers(api_key, schema=schema, is_post=True),
+        method="POST",
+    )
+    try:
+        with urlopen(req, timeout=25) as resp:
+            return json.loads(resp.read().decode("utf-8"))
     except Exception:
         return None
 
@@ -124,12 +192,6 @@ def _build_vessels_summary_and_breakdown(
     fallback_summary: dict[str, Any],
     fallback_breakdown: list[dict[str, Any]],
 ) -> tuple[dict[str, int], list[dict[str, Any]]]:
-    """
-    Пріоритет:
-    1. Поіменний реєстр `convention_vessels` (якщо містить активні судна).
-    2. Розбивка по категоріях `vessel_breakdown` (дедуплікована).
-    3. Локальний fallback.
-    """
     conv_rows = _try_fetch_optional_table(supabase_url, api_key, "convention_vessels", "id.asc")
     if conv_rows:
         active_rows = _dedupe_by(
@@ -179,6 +241,177 @@ def _build_vessels_summary_and_breakdown(
         },
         _dedupe_by(clean_fallback, lambda r: f"{r.get('category', '')}|{r.get('flag', '')}"),
     )
+
+
+def _aggregate_dataport_direct(dp_url: str, dp_key: str) -> dict[str, Any]:
+    """Читає напряму з окремого Supabase-проєкту DataPort (якщо задані DATAPORT_SUPABASE_*)."""
+    out: dict[str, Any] = {}
+
+    cargo_rows = _try_fetch_optional_table(dp_url, dp_key, "v_cargo_analytics", "report_date.desc")
+    if cargo_rows is not None:
+        agg: dict[tuple[str, str, str], dict[str, float]] = defaultdict(
+            lambda: {
+                "total_kt": 0.0,
+                "export_kt": 0.0,
+                "import_kt": 0.0,
+                "transit_kt": 0.0,
+                "cabotage_kt": 0.0,
+                "grain_kt": 0.0,
+                "prev_year_kt": 0.0,
+            }
+        )
+        for r in cargo_rows:
+            unit = str(r.get("unit") or "тис. тонн")
+            if "teu" in unit.lower():
+                continue
+            port = str(r.get("port_name") or "").strip()
+            if not port:
+                continue
+            cluster = _classify_cluster(port, r.get("cluster"))
+            period = str(r.get("period_str") or str(r.get("report_date") or "")[:7])
+            vol = float(r.get("volume") or 0.0)
+            prev_yr = float(r.get("volume_prev_year") or 0.0)
+            direction = str(r.get("direction") or "").lower()
+            grp = (str(r.get("group_level_1") or "") + " " + str(r.get("group_level_2") or "")).lower()
+
+            bucket = agg[(port, cluster, period)]
+            bucket["total_kt"] += vol
+            bucket["prev_year_kt"] += prev_yr
+            if "експорт" in direction:
+                bucket["export_kt"] += vol
+            elif "імпорт" in direction:
+                bucket["import_kt"] += vol
+            elif "транзит" in direction:
+                bucket["transit_kt"] += vol
+            elif "внутр" in direction:
+                bucket["cabotage_kt"] += vol
+            if "зерн" in grp or "хліб" in grp:
+                bucket["grain_kt"] += vol
+
+        stats = [
+            {
+                "port_name": k[0],
+                "cluster_name": k[1],
+                "period": k[2],
+                **{mk: round(mv, 2) for mk, mv in v.items()},
+            }
+            for k, v in agg.items()
+        ]
+        stats.sort(key=lambda x: (x["period"], x["total_kt"]), reverse=True)
+        out["portCargoStats"] = stats
+
+    v_rows = _try_fetch_optional_table(dp_url, dp_key, "v_port_vessels", "report_date.desc")
+    if v_rows is not None:
+        v_agg: dict[tuple[str, str, str], int] = defaultdict(int)
+        for r in v_rows:
+            port = str(r.get("port_name") or "").strip()
+            if not port:
+                continue
+            cluster = _classify_cluster(port, r.get("cluster"))
+            period = str(r.get("period_str") or str(r.get("report_date") or "")[:7])
+            v_agg[(port, cluster, period)] += int(r.get("vessels_count") or 0)
+        calls = [
+            {"port_name": k[0], "cluster_name": k[1], "period": k[2], "vessels_count": cnt}
+            for k, cnt in v_agg.items()
+        ]
+        calls.sort(key=lambda x: (x["period"], x["vessels_count"]), reverse=True)
+        out["vesselCallsByPort"] = calls
+
+    cc_rows = _try_fetch_optional_table(dp_url, dp_key, "fact_corridors_cargo", "report_date.desc")
+    cv_rows = _try_fetch_optional_table(dp_url, dp_key, "fact_corridors_vessels", "report_date.desc")
+    if cc_rows is not None or cv_rows is not None:
+        c_ports: dict[str, dict[str, Any]] = defaultdict(
+            lambda: {"total_explicit": 0.0, "total_all": 0.0, "grain_kt": 0.0, "vessels_count": 0}
+        )
+        for r in cc_rows or []:
+            port = str(r.get("port_name") or "").strip()
+            if not port:
+                continue
+            mt = str(r.get("metric_type") or "").lower()
+            vol = float(r.get("volume") or 0.0)
+            c_ports[port]["total_all"] += vol
+            if re.search(r"(всього|total|загалом)", mt):
+                c_ports[port]["total_explicit"] += vol
+            if re.search(r"(зерн|grain)", mt):
+                c_ports[port]["grain_kt"] += vol
+        for r in cv_rows or []:
+            port = str(r.get("port_name") or "").strip()
+            if port:
+                c_ports[port]["vessels_count"] += int(r.get("vessels_count") or 0)
+
+        corr_list = [
+            {
+                "port_name": p,
+                "total_kt": round(d["total_explicit"] if d["total_explicit"] > 0 else d["total_all"], 2),
+                "grain_kt": round(d["grain_kt"], 2),
+                "vessels_count": d["vessels_count"],
+            }
+            for p, d in c_ports.items()
+        ]
+        corr_list.sort(key=lambda x: x["total_kt"], reverse=True)
+        out["corridorStats"] = corr_list
+
+    atk_rows = _try_fetch_optional_table(dp_url, dp_key, "fact_corridors_attacks", "attack_date.desc")
+    if atk_rows:
+        out["attacksRecent"] = atk_rows[:30]
+        out["attacksLatest"] = atk_rows[0]
+
+    return out
+
+
+def _collect_extended_integrations(
+    main_url: str,
+    main_key: str,
+    fallback: dict[str, Any],
+) -> dict[str, Any]:
+    ext: dict[str, Any] = {
+        "portCargoStats": fallback.get("portCargoStats", []),
+        "vesselCallsByPort": fallback.get("vesselCallsByPort", []),
+        "corridorStats": fallback.get("corridorStats", []),
+        "canalQueues": fallback.get("canalQueues", []),
+        "attacksLatest": fallback.get("attacksLatest"),
+        "attacksRecent": fallback.get("attacksRecent", []),
+        "ampuIncidents": fallback.get("ampuIncidents", []),
+    }
+
+    # 1. Черги каналів та інциденти з ops_hub (основна БД)
+    queues = _try_fetch_optional_table(main_url, main_key, "v_canal_queues", order_by="", schema="ops_hub")
+    if queues is not None:
+        ext["canalQueues"] = queues
+
+    incidents = _try_fetch_optional_table(main_url, main_key, "v_ampu_incidents", order_by="", schema="ops_hub")
+    if incidents is not None:
+        ext["ampuIncidents"] = incidents
+
+    # 2. Якщо DataPort в окремому Supabase-проєкті — читаємо з нього через DATAPORT_SUPABASE_*
+    dp_url = os.environ.get("DATAPORT_SUPABASE_URL", "").strip()
+    dp_key = (
+        os.environ.get("DATAPORT_SUPABASE_SERVICE_ROLE_KEY", "").strip()
+        or os.environ.get("DATAPORT_SUPABASE_ANON_KEY", "").strip()
+    )
+    if dp_url and dp_key:
+        ext.update(_aggregate_dataport_direct(dp_url, dp_key))
+        return ext
+
+    # 3. Інакше — пробуємо RPC з ops_hub тієї самої БД
+    cargo = _try_call_rpc(main_url, main_key, "get_port_cargo_summary", schema="ops_hub")
+    if isinstance(cargo, list):
+        ext["portCargoStats"] = cargo
+
+    calls = _try_call_rpc(main_url, main_key, "get_vessel_calls_summary", schema="ops_hub")
+    if isinstance(calls, list):
+        ext["vesselCallsByPort"] = calls
+
+    corr_atk = _try_call_rpc(main_url, main_key, "get_corridor_and_attacks_summary", schema="ops_hub")
+    if isinstance(corr_atk, dict):
+        if isinstance(corr_atk.get("corridor_by_port"), list):
+            ext["corridorStats"] = corr_atk["corridor_by_port"]
+        if corr_atk.get("attacks_latest") is not None:
+            ext["attacksLatest"] = corr_atk["attacks_latest"]
+        if isinstance(corr_atk.get("attacks_recent"), list):
+            ext["attacksRecent"] = corr_atk["attacks_recent"]
+
+    return ext
 
 
 def build_payload_from_supabase(supabase_url: str, api_key: str, fallback: dict[str, Any]) -> dict[str, Any]:
@@ -314,7 +547,9 @@ def build_payload_from_supabase(supabase_url: str, api_key: str, fallback: dict[
         fallback.get("vesselBreakdown") or [],
     )
 
-    return {
+    ext_data = _collect_extended_integrations(supabase_url, api_key, fallback)
+
+    payload: dict[str, Any] = {
         "reference_date": m.get("reference_date") or _current_kyiv_date(),
         "synced_at": _current_kyiv_timestamp(),
         "ministry": m.get("ministry") or fallback["ministry"],
@@ -342,6 +577,8 @@ def build_payload_from_supabase(supabase_url: str, api_key: str, fallback: dict[
         "sarKpiDetails": kpi_details,
         "vesselBreakdown": final_vessels_rows,
     }
+    payload.update(ext_data)
+    return payload
 
 
 def sync_data(json_path: Path) -> tuple[dict[str, Any], str]:
@@ -400,5 +637,6 @@ if __name__ == "__main__":
     vs = data.get("vesselsSummary") or {}
     print(
         f"OK ({mode}): synced & validated {len(data['allPortsRegistry'])} ports, "
-        f"{len(data['portFacilities'])} facilities, vessels={vs.get('total')}/ISSC={vs.get('isscIssued')}."
+        f"{len(data['portFacilities'])} facilities, vessels={vs.get('total')}/ISSC={vs.get('isscIssued')}, "
+        f"cargoRows={len(data.get('portCargoStats') or [])}, callsRows={len(data.get('vesselCallsByPort') or [])}."
     )

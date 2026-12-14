@@ -355,3 +355,28 @@ GRANT USAGE ON SCHEMA ops_hub TO service_role;
 GRANT ALL ON ALL TABLES IN SCHEMA ops_hub TO service_role;
 
 GRANT SELECT ON ALL TABLES IN SCHEMA public TO service_role;
+
+CREATE OR REPLACE VIEW ops_hub.v_ampu_incidents AS
+SELECT
+  si.id,
+  r.report_date,
+  r.report_time,
+  si.port_or_area,
+  si.incident_time,
+  si.category,
+  si.severity,
+  si.description,
+  si.resolution,
+  COALESCE(si.casualties, 0) AS casualties
+FROM ops_reporting.security_incidents si
+JOIN ops_reporting.operational_reports r ON r.id = si.report_id
+WHERE r.report_type = 'ampu_bulletin'
+ORDER BY r.report_date DESC, si.id DESC;
+
+GRANT SELECT ON ops_hub.v_ampu_incidents TO anon, authenticated;
+NOTIFY pgrst, 'reload schema';
+
+UPDATE ops_hub.channel_queues
+   SET queue_in = 8, queue_out = 5, passed_24h = 11,
+       queue_note = 'Очікують заходу: 8, виходу: 5', updated_at = now()
+ WHERE channel_id = 'sulina';

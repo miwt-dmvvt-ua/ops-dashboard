@@ -353,3 +353,5 @@ NOTIFY pgrst, 'reload schema';
 
 GRANT USAGE ON SCHEMA ops_hub TO service_role;
 GRANT ALL ON ALL TABLES IN SCHEMA ops_hub TO service_role;
+
+GRANT SELECT ON ALL TABLES IN SCHEMA public TO service_role;

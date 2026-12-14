@@ -34,6 +34,44 @@ def _current_iso_timestamp() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+def _default_fallback_payload() -> dict[str, Any]:
+    return {
+        "reference_date": _current_kyiv_date(),
+        "ministry": "Міністерство з відновлення, інфраструктури та транспорту України",
+        "department": "Департамент морського та внутрішнього водного транспорту",
+        "sar": {
+            "distress24h": 0,
+            "distressYtd": 0,
+            "ops24h": 0,
+            "opsYtd": 0,
+            "rescued24h": 0,
+            "rescuedYtd": 0,
+            "escort24h": 0,
+            "escortYtd": 0,
+            "safety24h": 0,
+            "safetyYtd": 0,
+            "unitsOnDuty": 0,
+            "unitsTotal": 1,
+        },
+        "vesselsSummary": {"total": 0, "isscIssued": 0},
+        "operatingPorts": [],
+        "channels": [],
+        "allPortsRegistry": [],
+        "portFacilities": [],
+        "sarUnits": [],
+        "sarKpiDetails": {},
+        "vesselBreakdown": [],
+        "portCargoStats": [],
+        "vesselCallsByPort": [],
+        "corridorStats": [],
+        "canalQueues": [],
+        "attacksLatest": None,
+        "attacksRecent": [],
+        "ampuIncidents": [],
+        "dataportMeta": {},
+    }
+
+
 def _dedupe_by(items: list[dict[str, Any]], key_fn: Callable[[dict[str, Any]], str]) -> list[dict[str, Any]]:
     seen: set[str] = set()
     out: list[dict[str, Any]] = []
@@ -735,7 +773,11 @@ def build_payload_from_supabase(
 
 
 def sync_data(json_path: Path) -> tuple[dict[str, Any], str]:
-    current = json.loads(json_path.read_text(encoding="utf-8"))
+    if json_path.exists():
+        current = json.loads(json_path.read_text(encoding="utf-8"))
+    else:
+        current = _default_fallback_payload()
+
     supabase_url = (
         os.environ.get("SUPABASE_URL", "").strip()
         or os.environ.get("NEXT_PUBLIC_SUPABASE_URL", "").strip()

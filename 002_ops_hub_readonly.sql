@@ -1,6 +1,6 @@
 -- ============================================================================
--- 002_ops_hub_readonly.sql
--- Ізольована схема ops_hub для ops-dashboard (без змін у public та ops_reporting)
+-- 002_ops_hub_readonly.sql (v2)
+-- Ізольована схема ops_hub без змін у public / ops_reporting / DataPort
 -- ============================================================================
 
 CREATE SCHEMA IF NOT EXISTS ops_hub;
@@ -28,7 +28,20 @@ VALUES
   ('kherson-ch',  'Херсонський морський канал',                 '—',      'Обмеження навігації воєнного стану')
 ON CONFLICT (channel_id) DO NOTHING;
 
--- 2. Представлення з Ops-Reporting (тільки якщо схема ops_reporting існує)
+-- 2. Кеш-таблиця для DataPort (якщо DataPort в окремому Supabase-проєкті)
+CREATE TABLE IF NOT EXISTS ops_hub.dataport_snapshot (
+  id               INTEGER PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+  cargo_stats      JSONB NOT NULL DEFAULT '[]'::jsonb,
+  vessel_calls     JSONB NOT NULL DEFAULT '[]'::jsonb,
+  corridor_by_port JSONB NOT NULL DEFAULT '[]'::jsonb,
+  attacks_latest   JSONB,
+  attacks_recent   JSONB NOT NULL DEFAULT '[]'::jsonb,
+  updated_at       TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+INSERT INTO ops_hub.dataport_snapshot (id) VALUES (1) ON CONFLICT (id) DO NOTHING;
+
+-- 3. Представлення з Ops-Reporting (без FULL OUTER JOIN, стабільне для PostgREST)
 DO $do$
 BEGIN
   IF EXISTS (SELECT 1 FROM information_schema.schemata WHERE schema_name = 'ops_reporting') THEN
@@ -40,45 +53,44 @@ BEGIN
         WHERE report_type = 'ampu_bulletin'
         ORDER BY report_date DESC, report_time DESC, id DESC
         LIMIT 1
-      )
-      SELECT
-        COALESCE(q.channel_id,
+      ),
+      mapped_canals AS (
+        SELECT DISTINCT ON (mapped_id)
           CASE
-            WHEN cs.canal_name ILIKE '%сулін%' THEN 'sulina'
-            WHEN cs.canal_name ILIKE '%бистре%' THEN 'bystre'
+            WHEN cs.canal_name ILIKE '%сулін%'   THEN 'sulina'
+            WHEN cs.canal_name ILIKE '%бистре%'  THEN 'bystre'
             WHEN cs.canal_name ILIKE '%коридор%' THEN 'ua-corridor'
-            WHEN cs.canal_name ILIKE '%бузько%' THEN 'bdlk'
-            WHEN cs.canal_name ILIKE '%херсон%' THEN 'kherson-ch'
-            ELSE lower(regexp_replace(cs.canal_name, '[^a-zA-Z0-9]+', '-', 'g'))
-          END
-        ) AS channel_id,
-        COALESCE(cs.canal_name, q.channel_name) AS channel_name,
-        cs.is_open,
-        cs.status_text,
-        cs.reason,
-        COALESCE(q.passed_24h, 0)  AS passed_24h,
-        COALESCE(q.passed_ytd, 0)  AS passed_ytd,
-        COALESCE(q.queue_in, 0)    AS queue_in,
-        COALESCE(q.queue_out, 0)   AS queue_out,
-        COALESCE(q.queue_total, 0) AS queue_total,
-        q.max_draft,
-        q.queue_note,
-        la.report_date,
-        la.report_time
-      FROM ops_hub.channel_queues q
-      FULL OUTER JOIN (
-        SELECT cs.*
+            WHEN cs.canal_name ILIKE '%бузько%'  THEN 'bdlk'
+            WHEN cs.canal_name ILIKE '%херсон%'  THEN 'kherson-ch'
+            ELSE 'other-' || cs.ctid::text
+          END AS mapped_id,
+          cs.canal_name,
+          cs.is_open,
+          cs.status_text,
+          cs.reason,
+          la.report_date,
+          la.report_time
         FROM ops_reporting.canal_statuses cs
         JOIN latest_ampu la ON la.id = cs.report_id
-      ) cs
-        ON (
-          (q.channel_id = 'sulina'      AND cs.canal_name ILIKE '%сулін%') OR
-          (q.channel_id = 'bystre'      AND cs.canal_name ILIKE '%бистре%') OR
-          (q.channel_id = 'ua-corridor' AND cs.canal_name ILIKE '%коридор%') OR
-          (q.channel_id = 'bdlk'        AND cs.canal_name ILIKE '%бузько%') OR
-          (q.channel_id = 'kherson-ch'  AND cs.canal_name ILIKE '%херсон%')
-        )
-      LEFT JOIN latest_ampu la ON true;
+        ORDER BY mapped_id, cs.ctid DESC
+      )
+      SELECT
+        q.channel_id,
+        COALESCE(mc.canal_name, q.channel_name) AS channel_name,
+        mc.is_open,
+        mc.status_text,
+        mc.reason,
+        q.passed_24h,
+        q.passed_ytd,
+        q.queue_in,
+        q.queue_out,
+        q.queue_total,
+        q.max_draft,
+        q.queue_note,
+        mc.report_date,
+        mc.report_time
+      FROM ops_hub.channel_queues q
+      LEFT JOIN mapped_canals mc ON mc.mapped_id = q.channel_id;
     $v1$;
 
     EXECUTE $v2$
@@ -103,7 +115,8 @@ BEGIN
   END IF;
 END $do$;
 
--- 3. Агреговані RPC для DataPort (створюються лише якщо таблиці DataPort у цій БД)
+-- 4. RPC для DataPort: читають з таблиць DataPort, якщо вони в цій БД,
+--    або з ops_hub.dataport_snapshot (щоб ніколи не було 404).
 DO $do$
 BEGIN
   IF to_regclass('public.v_cargo_analytics') IS NOT NULL THEN
@@ -149,9 +162,37 @@ BEGIN
         ORDER BY v.period_str DESC, total_kt DESC;
       $body$;
     $fn1$;
-
-    REVOKE ALL ON FUNCTION ops_hub.get_port_cargo_summary() FROM PUBLIC;
-    GRANT EXECUTE ON FUNCTION ops_hub.get_port_cargo_summary() TO anon, authenticated;
+  ELSE
+    EXECUTE $fn1_snap$
+      CREATE OR REPLACE FUNCTION ops_hub.get_port_cargo_summary()
+      RETURNS TABLE (
+        port_name      TEXT,
+        cluster_name   TEXT,
+        period         TEXT,
+        total_kt       NUMERIC,
+        export_kt      NUMERIC,
+        import_kt      NUMERIC,
+        transit_kt     NUMERIC,
+        cabotage_kt    NUMERIC,
+        grain_kt       NUMERIC,
+        prev_year_kt   NUMERIC
+      )
+      LANGUAGE sql
+      SECURITY DEFINER
+      SET search_path = ops_hub
+      AS $body$
+        SELECT
+          x.port_name, x.cluster_name, x.period,
+          x.total_kt, x.export_kt, x.import_kt, x.transit_kt, x.cabotage_kt, x.grain_kt, x.prev_year_kt
+        FROM ops_hub.dataport_snapshot s,
+        jsonb_to_recordset(s.cargo_stats) AS x(
+          port_name TEXT, cluster_name TEXT, period TEXT,
+          total_kt NUMERIC, export_kt NUMERIC, import_kt NUMERIC,
+          transit_kt NUMERIC, cabotage_kt NUMERIC, grain_kt NUMERIC, prev_year_kt NUMERIC
+        )
+        WHERE s.id = 1;
+      $body$;
+    $fn1_snap$;
   END IF;
 
   IF to_regclass('public.v_port_vessels') IS NOT NULL THEN
@@ -183,9 +224,27 @@ BEGIN
         ORDER BY v.period_str DESC, vessels_count DESC;
       $body$;
     $fn2$;
-
-    REVOKE ALL ON FUNCTION ops_hub.get_vessel_calls_summary() FROM PUBLIC;
-    GRANT EXECUTE ON FUNCTION ops_hub.get_vessel_calls_summary() TO anon, authenticated;
+  ELSE
+    EXECUTE $fn2_snap$
+      CREATE OR REPLACE FUNCTION ops_hub.get_vessel_calls_summary()
+      RETURNS TABLE (
+        port_name      TEXT,
+        cluster_name   TEXT,
+        period         TEXT,
+        vessels_count  INTEGER
+      )
+      LANGUAGE sql
+      SECURITY DEFINER
+      SET search_path = ops_hub
+      AS $body$
+        SELECT x.port_name, x.cluster_name, x.period, x.vessels_count
+        FROM ops_hub.dataport_snapshot s,
+        jsonb_to_recordset(s.vessel_calls) AS x(
+          port_name TEXT, cluster_name TEXT, period TEXT, vessels_count INTEGER
+        )
+        WHERE s.id = 1;
+      $body$;
+    $fn2_snap$;
   END IF;
 
   IF to_regclass('public.fact_corridors_cargo') IS NOT NULL
@@ -210,9 +269,7 @@ BEGIN
           GROUP BY c.port_name
         ),
         vessels_by_port AS (
-          SELECT
-            v.port_name,
-            SUM(COALESCE(v.vessels_count, 0))::INTEGER AS vessels_count
+          SELECT v.port_name, SUM(COALESCE(v.vessels_count, 0))::INTEGER AS vessels_count
           FROM public.fact_corridors_vessels v
           GROUP BY v.port_name
         )
@@ -251,17 +308,45 @@ BEGIN
         );
       $body$;
     $fn3$;
-
-    REVOKE ALL ON FUNCTION ops_hub.get_corridor_and_attacks_summary() FROM PUBLIC;
-    GRANT EXECUTE ON FUNCTION ops_hub.get_corridor_and_attacks_summary() TO anon, authenticated;
+  ELSE
+    EXECUTE $fn3_snap$
+      CREATE OR REPLACE FUNCTION ops_hub.get_corridor_and_attacks_summary()
+      RETURNS JSONB
+      LANGUAGE sql
+      SECURITY DEFINER
+      SET search_path = ops_hub
+      AS $body$
+        SELECT jsonb_build_object(
+          'corridor_by_port', s.corridor_by_port,
+          'attacks_latest',   s.attacks_latest,
+          'attacks_recent',   s.attacks_recent
+        )
+        FROM ops_hub.dataport_snapshot s
+        WHERE s.id = 1;
+      $body$;
+    $fn3_snap$;
   END IF;
 END $do$;
 
--- 4. Права доступу на ops_hub
+-- 5. Права доступу
 GRANT USAGE ON SCHEMA ops_hub TO anon, authenticated;
 GRANT SELECT ON ALL TABLES IN SCHEMA ops_hub TO anon, authenticated;
+REVOKE ALL ON FUNCTION ops_hub.get_port_cargo_summary() FROM PUBLIC;
+REVOKE ALL ON FUNCTION ops_hub.get_vessel_calls_summary() FROM PUBLIC;
+REVOKE ALL ON FUNCTION ops_hub.get_corridor_and_attacks_summary() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION ops_hub.get_port_cargo_summary() TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION ops_hub.get_vessel_calls_summary() TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION ops_hub.get_corridor_and_attacks_summary() TO anon, authenticated;
 
 ALTER TABLE ops_hub.channel_queues ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS ops_hub_read_queues ON ops_hub.channel_queues;
 CREATE POLICY ops_hub_read_queues ON ops_hub.channel_queues
   FOR SELECT TO anon, authenticated USING (true);
+
+ALTER TABLE ops_hub.dataport_snapshot ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS ops_hub_read_snapshot ON ops_hub.dataport_snapshot;
+CREATE POLICY ops_hub_read_snapshot ON ops_hub.dataport_snapshot
+  FOR SELECT TO anon, authenticated USING (true);
+
+-- Оновлюємо кеш схеми PostgREST
+NOTIFY pgrst, 'reload schema';

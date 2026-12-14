@@ -350,3 +350,6 @@ CREATE POLICY ops_hub_read_snapshot ON ops_hub.dataport_snapshot
 
 -- Оновлюємо кеш схеми PostgREST
 NOTIFY pgrst, 'reload schema';
+
+GRANT USAGE ON SCHEMA ops_hub TO service_role;
+GRANT ALL ON ALL TABLES IN SCHEMA ops_hub TO service_role;

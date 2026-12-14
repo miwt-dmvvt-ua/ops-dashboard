@@ -134,7 +134,7 @@ def main() -> None:
     if "function formatSignedDelta" not in src:
         src = sub_once(
             src,
-            r"(function formatSpacedNumber\(num\)\s*\{[^\}]+\})",
+            r"(function formatSpacedNumber\(num\)\s*\{\n[^\n]*\n\s*\})",
             r"\1\n\n      function formatSignedDelta(num) {\n        var n = Number(num) || 0;\n        return n > 0 ? ('+' + n) : String(n);\n      }",
             "js-signed-delta",
         )

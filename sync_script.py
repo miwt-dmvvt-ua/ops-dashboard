@@ -783,11 +783,11 @@ def sync_data(json_path: Path) -> tuple[dict[str, Any], str]:
         or os.environ.get("NEXT_PUBLIC_SUPABASE_URL", "").strip()
     )
     service_key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "").strip()
-    supabase_key = (
-        service_key
-        or os.environ.get("SUPABASE_ANON_KEY", "").strip()
+    anon_key = (
+        os.environ.get("SUPABASE_ANON_KEY", "").strip()
         or os.environ.get("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "").strip()
     )
+    supabase_key = anon_key or service_key
 
     if supabase_url and supabase_key:
         try:

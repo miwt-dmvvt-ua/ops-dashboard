@@ -18,6 +18,9 @@ try:
 except Exception:
     KYIV_TZ = timezone.utc
 
+DEFAULT_MAIN_SUPABASE_URL = "https://bwbbchtyrjuapmgffwnb.supabase.co"
+PAGE_SIZE = 1000
+
 
 def _current_kyiv_date() -> str:
     return datetime.now(KYIV_TZ).strftime("%d.%m.%Y")
@@ -25,6 +28,10 @@ def _current_kyiv_date() -> str:
 
 def _current_kyiv_timestamp() -> str:
     return datetime.now(KYIV_TZ).strftime("%d.%m.%Y %H:%M:%S")
+
+
+def _current_iso_timestamp() -> str:
+    return datetime.now(timezone.utc).isoformat()
 
 
 def _dedupe_by(items: list[dict[str, Any]], key_fn: Callable[[dict[str, Any]], str]) -> list[dict[str, Any]]:
@@ -117,8 +124,12 @@ def validate_dashboard_payload(payload: dict[str, Any]) -> list[str]:
     return errors
 
 
-def _build_headers(api_key: str, schema: str = "public", is_post: bool = False) -> dict[str, str]:
-    headers = {
+def _build_headers(
+    api_key: str,
+    schema: str = "public",
+    extra: dict[str, str] | None = None,
+) -> dict[str, str]:
+    headers: dict[str, str] = {
         "apikey": api_key,
         "Accept": "application/json",
     }
@@ -127,8 +138,8 @@ def _build_headers(api_key: str, schema: str = "public", is_post: bool = False) 
     if schema and schema != "public":
         headers["Accept-Profile"] = schema
         headers["Content-Profile"] = schema
-    if is_post:
-        headers["Content-Type"] = "application/json"
+    if extra:
+        headers.update(extra)
     return headers
 
 
@@ -138,18 +149,35 @@ def _fetch_table(
     table: str,
     order_by: str = "sort_order.asc",
     schema: str = "public",
+    paginate: bool = True,
 ) -> list[dict[str, Any]]:
-    url = f"{supabase_url.rstrip('/')}/rest/v1/{quote(table)}?select=*"
+    base_url = f"{supabase_url.rstrip('/')}/rest/v1/{quote(table)}?select=*"
     if order_by:
-        url += f"&order={quote(order_by)}"
-    req = Request(url, headers=_build_headers(api_key, schema=schema))
-    try:
-        with urlopen(req, timeout=20) as resp:
-            parsed = json.loads(resp.read().decode("utf-8"))
-            return parsed if isinstance(parsed, list) else []
-    except HTTPError as exc:
-        detail = exc.read().decode("utf-8", errors="replace")
-        raise RuntimeError(f"HTTP {exc.code} fetching {schema}.{table}: {detail}") from exc
+        base_url += f"&order={quote(order_by)}"
+
+    all_rows: list[dict[str, Any]] = []
+    offset = 0
+
+    while True:
+        extra = {
+            "Range-Unit": "items",
+            "Range": f"{offset}-{offset + PAGE_SIZE - 1}",
+        }
+        req = Request(base_url, headers=_build_headers(api_key, schema=schema, extra=extra))
+        try:
+            with urlopen(req, timeout=25) as resp:
+                parsed = json.loads(resp.read().decode("utf-8"))
+                batch = parsed if isinstance(parsed, list) else []
+        except HTTPError as exc:
+            detail = exc.read().decode("utf-8", errors="replace")
+            raise RuntimeError(f"HTTP {exc.code} fetching {schema}.{table}: {detail}") from exc
+
+        all_rows.extend(batch)
+        if not paginate or len(batch) < PAGE_SIZE:
+            break
+        offset += PAGE_SIZE
+
+    return all_rows
 
 
 def _try_fetch_optional_table(
@@ -161,7 +189,8 @@ def _try_fetch_optional_table(
 ) -> list[dict[str, Any]] | None:
     try:
         return _fetch_table(supabase_url, api_key, table, order_by=order_by, schema=schema)
-    except Exception:
+    except Exception as exc:
+        print(f"[WARN] Optional fetch {schema}.{table} skipped: {exc}")
         return None
 
 
@@ -175,7 +204,7 @@ def _try_call_rpc(
     req = Request(
         url,
         data=b"{}",
-        headers=_build_headers(api_key, schema=schema, is_post=True),
+        headers=_build_headers(api_key, schema=schema, extra={"Content-Type": "application/json"}),
         method="POST",
     )
     try:
@@ -183,6 +212,43 @@ def _try_call_rpc(
             return json.loads(resp.read().decode("utf-8"))
     except Exception:
         return None
+
+
+def _push_dataport_snapshot_to_ops_hub(
+    main_url: str,
+    service_key: str,
+    ext_data: dict[str, Any],
+) -> bool:
+    """Записує агрегований зріз DataPort у ops_hub.dataport_snapshot основної БД."""
+    url = f"{main_url.rstrip('/')}/rest/v1/dataport_snapshot?on_conflict=id"
+    body = {
+        "id": 1,
+        "cargo_stats": ext_data.get("portCargoStats") or [],
+        "vessel_calls": ext_data.get("vesselCallsByPort") or [],
+        "corridor_by_port": ext_data.get("corridorStats") or [],
+        "attacks_latest": ext_data.get("attacksLatest"),
+        "attacks_recent": ext_data.get("attacksRecent") or [],
+        "updated_at": _current_iso_timestamp(),
+    }
+    headers = _build_headers(
+        service_key,
+        schema="ops_hub",
+        extra={
+            "Content-Type": "application/json",
+            "Prefer": "resolution=merge-duplicates,return=minimal",
+        },
+    )
+    req = Request(url, data=json.dumps(body, ensure_ascii=False).encode("utf-8"), headers=headers, method="POST")
+    try:
+        with urlopen(req, timeout=20):
+            return True
+    except HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace")
+        print(f"[WARN] Could not push ops_hub.dataport_snapshot: HTTP {exc.code}: {detail}")
+        return False
+    except Exception as exc:
+        print(f"[WARN] Could not push ops_hub.dataport_snapshot: {exc}")
+        return False
 
 
 def _build_vessels_summary_and_breakdown(
@@ -244,10 +310,10 @@ def _build_vessels_summary_and_breakdown(
 
 
 def _aggregate_dataport_direct(dp_url: str, dp_key: str) -> dict[str, Any]:
-    """Читає напряму з окремого Supabase-проєкту DataPort (якщо задані DATAPORT_SUPABASE_*)."""
+    """Читає повні таблиці/представлення з окремого проєкту DataPort (з пагінацією) та агрегує."""
     out: dict[str, Any] = {}
 
-    cargo_rows = _try_fetch_optional_table(dp_url, dp_key, "v_cargo_analytics", "report_date.desc")
+    cargo_rows = _try_fetch_optional_table(dp_url, dp_key, "v_cargo_analytics", "fact_id.asc")
     if cargo_rows is not None:
         agg: dict[tuple[str, str, str], dict[str, float]] = defaultdict(
             lambda: {
@@ -299,8 +365,9 @@ def _aggregate_dataport_direct(dp_url: str, dp_key: str) -> dict[str, Any]:
         ]
         stats.sort(key=lambda x: (x["period"], x["total_kt"]), reverse=True)
         out["portCargoStats"] = stats
+        print(f"DataPort: aggregated {len(cargo_rows)} rows -> {len(stats)} portCargoStats slices.")
 
-    v_rows = _try_fetch_optional_table(dp_url, dp_key, "v_port_vessels", "report_date.desc")
+    v_rows = _try_fetch_optional_table(dp_url, dp_key, "v_port_vessels", "report_date.desc,port_name.asc")
     if v_rows is not None:
         v_agg: dict[tuple[str, str, str], int] = defaultdict(int)
         for r in v_rows:
@@ -316,9 +383,10 @@ def _aggregate_dataport_direct(dp_url: str, dp_key: str) -> dict[str, Any]:
         ]
         calls.sort(key=lambda x: (x["period"], x["vessels_count"]), reverse=True)
         out["vesselCallsByPort"] = calls
+        print(f"DataPort: aggregated {len(v_rows)} rows -> {len(calls)} vesselCallsByPort slices.")
 
-    cc_rows = _try_fetch_optional_table(dp_url, dp_key, "fact_corridors_cargo", "report_date.desc")
-    cv_rows = _try_fetch_optional_table(dp_url, dp_key, "fact_corridors_vessels", "report_date.desc")
+    cc_rows = _try_fetch_optional_table(dp_url, dp_key, "fact_corridors_cargo", "report_date.desc,port_name.asc")
+    cv_rows = _try_fetch_optional_table(dp_url, dp_key, "fact_corridors_vessels", "report_date.desc,port_name.asc")
     if cc_rows is not None or cv_rows is not None:
         c_ports: dict[str, dict[str, Any]] = defaultdict(
             lambda: {"total_explicit": 0.0, "total_all": 0.0, "grain_kt": 0.0, "vessels_count": 0}
@@ -362,6 +430,7 @@ def _aggregate_dataport_direct(dp_url: str, dp_key: str) -> dict[str, Any]:
 def _collect_extended_integrations(
     main_url: str,
     main_key: str,
+    main_service_key: str,
     fallback: dict[str, Any],
 ) -> dict[str, Any]:
     ext: dict[str, Any] = {
@@ -374,47 +443,55 @@ def _collect_extended_integrations(
         "ampuIncidents": fallback.get("ampuIncidents", []),
     }
 
-    # 1. Черги каналів та інциденти з ops_hub (основна БД)
-    queues = _try_fetch_optional_table(main_url, main_key, "v_canal_queues", order_by="", schema="ops_hub")
-    if queues is not None:
-        ext["canalQueues"] = queues
+    if main_url and main_key:
+        queues = _try_fetch_optional_table(main_url, main_key, "v_canal_queues", order_by="", schema="ops_hub")
+        if queues is not None:
+            ext["canalQueues"] = queues
 
-    incidents = _try_fetch_optional_table(main_url, main_key, "v_ampu_incidents", order_by="", schema="ops_hub")
-    if incidents is not None:
-        ext["ampuIncidents"] = incidents
+        incidents = _try_fetch_optional_table(main_url, main_key, "v_ampu_incidents", order_by="", schema="ops_hub")
+        if incidents is not None:
+            ext["ampuIncidents"] = incidents
 
-    # 2. Якщо DataPort в окремому Supabase-проєкті — читаємо з нього через DATAPORT_SUPABASE_*
     dp_url = os.environ.get("DATAPORT_SUPABASE_URL", "").strip()
     dp_key = (
         os.environ.get("DATAPORT_SUPABASE_SERVICE_ROLE_KEY", "").strip()
         or os.environ.get("DATAPORT_SUPABASE_ANON_KEY", "").strip()
     )
     if dp_url and dp_key:
-        ext.update(_aggregate_dataport_direct(dp_url, dp_key))
+        dp_data = _aggregate_dataport_direct(dp_url, dp_key)
+        ext.update(dp_data)
+        if main_url and main_service_key and dp_data:
+            if _push_dataport_snapshot_to_ops_hub(main_url, main_service_key, ext):
+                print("OK: pushed DataPort snapshot to ops_hub.dataport_snapshot.")
         return ext
 
-    # 3. Інакше — пробуємо RPC з ops_hub тієї самої БД
-    cargo = _try_call_rpc(main_url, main_key, "get_port_cargo_summary", schema="ops_hub")
-    if isinstance(cargo, list):
-        ext["portCargoStats"] = cargo
+    if main_url and main_key:
+        cargo = _try_call_rpc(main_url, main_key, "get_port_cargo_summary", schema="ops_hub")
+        if isinstance(cargo, list):
+            ext["portCargoStats"] = cargo
 
-    calls = _try_call_rpc(main_url, main_key, "get_vessel_calls_summary", schema="ops_hub")
-    if isinstance(calls, list):
-        ext["vesselCallsByPort"] = calls
+        calls = _try_call_rpc(main_url, main_key, "get_vessel_calls_summary", schema="ops_hub")
+        if isinstance(calls, list):
+            ext["vesselCallsByPort"] = calls
 
-    corr_atk = _try_call_rpc(main_url, main_key, "get_corridor_and_attacks_summary", schema="ops_hub")
-    if isinstance(corr_atk, dict):
-        if isinstance(corr_atk.get("corridor_by_port"), list):
-            ext["corridorStats"] = corr_atk["corridor_by_port"]
-        if corr_atk.get("attacks_latest") is not None:
-            ext["attacksLatest"] = corr_atk["attacks_latest"]
-        if isinstance(corr_atk.get("attacks_recent"), list):
-            ext["attacksRecent"] = corr_atk["attacks_recent"]
+        corr_atk = _try_call_rpc(main_url, main_key, "get_corridor_and_attacks_summary", schema="ops_hub")
+        if isinstance(corr_atk, dict):
+            if isinstance(corr_atk.get("corridor_by_port"), list):
+                ext["corridorStats"] = corr_atk["corridor_by_port"]
+            if corr_atk.get("attacks_latest") is not None:
+                ext["attacksLatest"] = corr_atk["attacks_latest"]
+            if isinstance(corr_atk.get("attacks_recent"), list):
+                ext["attacksRecent"] = corr_atk["attacks_recent"]
 
     return ext
 
 
-def build_payload_from_supabase(supabase_url: str, api_key: str, fallback: dict[str, Any]) -> dict[str, Any]:
+def build_payload_from_supabase(
+    supabase_url: str,
+    api_key: str,
+    service_key: str,
+    fallback: dict[str, Any],
+) -> dict[str, Any]:
     metrics_rows = _fetch_table(supabase_url, api_key, "sar_metrics", "id.asc")
     if not metrics_rows:
         raise RuntimeError("Table sar_metrics returned no rows.")
@@ -547,7 +624,7 @@ def build_payload_from_supabase(supabase_url: str, api_key: str, fallback: dict[
         fallback.get("vesselBreakdown") or [],
     )
 
-    ext_data = _collect_extended_integrations(supabase_url, api_key, fallback)
+    ext_data = _collect_extended_integrations(supabase_url, api_key, service_key, fallback)
 
     payload: dict[str, Any] = {
         "reference_date": m.get("reference_date") or _current_kyiv_date(),
@@ -587,21 +664,30 @@ def sync_data(json_path: Path) -> tuple[dict[str, Any], str]:
         os.environ.get("SUPABASE_URL", "").strip()
         or os.environ.get("NEXT_PUBLIC_SUPABASE_URL", "").strip()
     )
+    service_key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "").strip()
     supabase_key = (
-        os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "").strip()
+        service_key
         or os.environ.get("SUPABASE_ANON_KEY", "").strip()
         or os.environ.get("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "").strip()
     )
 
     if supabase_url and supabase_key:
         try:
-            payload = build_payload_from_supabase(supabase_url, supabase_key, current)
+            payload = build_payload_from_supabase(supabase_url, supabase_key, service_key, current)
             source_mode = "supabase"
         except (URLError, RuntimeError, KeyError, TypeError, ValueError) as exc:
             raise RuntimeError(f"Supabase sync failed: {exc}") from exc
     else:
-        payload = current
-        source_mode = "local-fallback"
+        payload = dict(current)
+        ext_only = _collect_extended_integrations(
+            supabase_url or DEFAULT_MAIN_SUPABASE_URL,
+            supabase_key,
+            service_key,
+            current,
+        )
+        payload.update(ext_only)
+        payload["synced_at"] = _current_kyiv_timestamp()
+        source_mode = "dataport-only" if os.environ.get("DATAPORT_SUPABASE_URL") else "local-fallback"
 
     errors = validate_dashboard_payload(payload)
     if errors:

@@ -78,7 +78,7 @@ html:not([data-flat="1"]) .trend-flat,html[data-trends="0"] .trend-indicator,htm
 .badge{--c:var(--mut);display:inline-flex;padding:.1rem .5rem;border-radius:var(--r);font-size:.76rem;font-weight:600;white-space:nowrap;color:var(--c);background:color-mix(in srgb,var(--c) 11%,transparent)}
 .badge-sage{--c:var(--ok)}.badge-amber{--c:var(--warning)}.badge-error{--c:var(--error)}.badge-cyan{--c:var(--primary)}
 .modal-backdrop{position:fixed;inset:0;display:none;place-items:center;padding:1rem;background:rgba(6,18,30,.55);z-index:10}.modal-backdrop.open{display:grid}
-.modal-dialog,#settings-dialog{display:flex;flex-direction:column;width:min(72rem,94vw);max-height:88dvh;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:calc(var(--r)*1.6);box-shadow:0 1.5rem 4rem rgba(0,0,0,.3);overflow:hidden}
+.modal-dialog,#settings-dialog{display:flex;flex-direction:column;width:min(74rem,95vw);max-height:88dvh;max-height:88dvh;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:calc(var(--r)*1.6);box-shadow:0 1.5rem 4rem rgba(0,0,0,.3);overflow:hidden}
 [data-modal=compact] .modal-dialog{width:min(56rem,94vw)}[data-modal=wide] .modal-dialog{width:96vw;height:92dvh;max-height:92dvh}
 .modal-header,.modal-toolbar,.modal-footer,.modal-body{padding:.8rem 1.2rem}
 .modal-header,.modal-footer{display:flex;justify-content:space-between;align-items:center;gap:1rem;border-bottom:1px solid var(--line)}
@@ -86,11 +86,13 @@ html:not([data-flat="1"]) .trend-flat,html[data-trends="0"] .trend-indicator,htm
 .modal-title{font-size:1.25rem}.modal-subtitle{font-size:.85rem;color:var(--mut)}
 .modal-close{background:none;border:1px solid var(--line);border-radius:var(--r);padding:.5rem;display:flex}
 .modal-toolbar{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:.6rem}.modal-tabs{display:flex;gap:.3rem;flex-wrap:wrap}.tab-btn.active{background:var(--tint);border-color:var(--primary)}
-.field-group{display:flex;flex-direction:column;gap:.2rem;flex:1;max-width:22rem}.field-label{font-size:.78rem;color:var(--mut)}
+.modal-controls-right{display:flex;gap:.6rem;align-items:flex-end;flex-wrap:wrap}
+.field-group{display:flex;flex-direction:column;gap:.2rem;min-width:12rem}.field-label{font-size:.78rem;color:var(--mut)}
 .field-input,select{background:var(--soft);border:1px solid var(--line);border-radius:var(--r);padding:.4rem .6rem}
 .modal-body{overflow:auto;flex:1}
 .data-table{width:100%;border-collapse:collapse;font-size:.9rem}.data-table th,.data-table td{text-align:left;padding:.5rem .6rem;border-bottom:1px solid var(--line)}.data-table th{position:sticky;top:-.8rem;background:var(--card);font-size:.8rem;color:var(--mut)}.data-table .num-cell{text-align:right}
-.detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:.8rem}.detail-card{background:var(--soft);border-radius:var(--r);padding:.8rem;display:flex;flex-direction:column;gap:.3rem}
+.data-table tr.total-row td{font-weight:700;background:var(--soft);border-top:2px solid var(--primary)}
+.detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.8rem;margin-bottom:.8rem}.detail-card{background:var(--soft);border-radius:var(--r);padding:.75rem;display:flex;flex-direction:column;gap:.25rem}
 .diag-section-title{margin:.8rem 0 .4rem;font-size:.9rem}.empty-state{padding:2rem;text-align:center;color:var(--mut)}
 #settings-dialog{padding:0;width:min(44rem,94vw)}#settings-dialog:not([open]){display:none}#settings-dialog::backdrop{background:rgba(6,18,30,.3)}
 .set{display:grid;grid-template-columns:12rem 1fr;gap:.7rem;align-items:center}.set input[type=range]{width:100%;accent-color:var(--primary)}
@@ -132,7 +134,7 @@ body{font-size:1rem}
 .badge{font-size:.88rem;font-weight:700}
 .data-table{font-size:1rem}
 @media(max-width:1024px){html{font-size:calc(14px*var(--us))}.dashboard-shell{height:auto;overflow:visible}.topbar,.topbar-controls,.attention{flex-wrap:wrap}.page-grid,[data-swap="1"] .page-grid{grid-template-columns:1fr}.ops-panels,.security-stack{grid-template-rows:none}}
-@media(max-width:640px){.sar-grid{grid-template-columns:1fr 1fr;grid-template-rows:none}.ampu-grid,.set{grid-template-columns:1fr}.cards-2,.cards-3,.ext-grid-2,.ext-grid-3{grid-template-columns:1fr;grid-auto-flow:row}.att{flex-basis:100%}}
+@media(max-width:640px){.sar-grid{grid-template-columns:1fr 1fr;grid-template-rows:none}.ampu-grid,.set{grid-template-columns:1fr}.cards-2,.cards-3,.ext-grid-2,.ext-grid-3,.ext-grid-4{grid-template-columns:1fr;grid-auto-flow:row}.att{flex-basis:100%}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 /* Порядок: 1) Перевалка/Судна/Пошкодження, 2) КП «МПРС», 3) Охорона 2×2, 4) ДП «АМПУ» */
 .page-grid{display:flex;flex-direction:column}
@@ -184,13 +186,14 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
 .ratio-seg-sage{background:var(--ok)}.ratio-seg-cyan{background:var(--primary)}.ratio-seg-muted{background:#8c9bab}
 .ops-ext-panel{display:flex;flex-direction:column;gap:.35rem;background:var(--card);border:1px solid var(--line);border-radius:calc(var(--r)*1.4);padding:.5rem .75rem;min-height:0}
 .ext-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;flex:1;min-height:0}
-.ext-grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem;flex:1;min-height:0}
-.ext-tile{display:flex;flex-direction:column;justify-content:space-between;gap:.12rem;background:var(--soft);border:1px solid var(--line);border-radius:var(--r);padding:.4rem .6rem;min-height:0;overflow:hidden}
+.ext-grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;flex:1;min-height:0}
+.ext-grid-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem;flex:1;min-height:0}
+.ext-tile{display:flex;flex-direction:column;justify-content:space-between;gap:.12rem;background:var(--soft);border:1px solid var(--line);border-radius:var(--r);padding:.38rem .5rem;min-height:0;overflow:hidden}
 .ext-tile:hover{border-color:var(--primary)}
-.ext-lbl{font-size:.86rem;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ext-val{font-size:2.1rem;font-weight:700;line-height:1.05;white-space:nowrap}
-.ext-sub{font-size:.78rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media(max-width:1300px){.ring{width:3.6rem;height:3.6rem;font-size:.85rem}.sec-stat-num{font-size:2.5rem}.kpi-hero{font-size:2.5rem}#sar-units-ratio{font-size:2rem}.ext-val{font-size:1.65rem}.kpi-period{display:none}}
+.ext-lbl{font-size:.82rem;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ext-val{font-size:1.85rem;font-weight:700;line-height:1.05;white-space:nowrap}
+.ext-sub{font-size:.74rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:1300px){.ring{width:3.6rem;height:3.6rem;font-size:.85rem}.sec-stat-num{font-size:2.5rem}.kpi-hero{font-size:2.5rem}#sar-units-ratio{font-size:2rem}.ext-val{font-size:1.5rem}.kpi-period{display:none}}
 </style>
 </head>
 <body>
@@ -653,21 +656,26 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
               </button>
             </div>
           </div>
-          <div class="ext-grid-3">
+          <div class="ext-grid-4">
             <button type="button" class="ext-tile" onclick="openDamageRegistryModal('attacks')">
-              <span class="ext-lbl">Об’єкти (Атаки)</span>
+              <span class="ext-lbl">Об’єкти</span>
               <span class="ext-val num-error" id="ext-dmg-objects">0</span>
-              <span class="ext-sub" id="ext-dmg-objects-sub">Δ +0 · DataPort</span>
+              <span class="ext-sub" id="ext-dmg-objects-sub">Δ 0</span>
             </button>
             <button type="button" class="ext-tile" onclick="openDamageRegistryModal('attacks')">
-              <span class="ext-lbl">Судна (Атаки)</span>
+              <span class="ext-lbl">Судна</span>
               <span class="ext-val num-amber" id="ext-dmg-vessels">0</span>
-              <span class="ext-sub" id="ext-dmg-vessels-sub">постражд.: 0</span>
+              <span class="ext-sub" id="ext-dmg-vessels-sub">Δ 0 · постр. 0</span>
+            </button>
+            <button type="button" class="ext-tile" onclick="openDamageRegistryModal('attacks')">
+              <span class="ext-lbl">Разом</span>
+              <span class="ext-val" id="ext-dmg-total">0</span>
+              <span class="ext-sub" id="ext-dmg-total-sub">об’єкти+судна</span>
             </button>
             <button type="button" class="ext-tile" onclick="openDamageRegistryModal('incidents')">
-              <span class="ext-lbl">Інциденти / ПЗ</span>
+              <span class="ext-lbl">Інциденти</span>
               <span class="ext-val num-amber" id="ext-dmg-incidents">0</span>
-              <span class="ext-sub" id="ext-dmg-incidents-sub">неакт. ПЗ: 0</span>
+              <span class="ext-sub" id="ext-dmg-incidents-sub">порти / ПЗ: 0</span>
             </button>
           </div>
         </article>
@@ -689,9 +697,15 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
 
       <div class="modal-toolbar" id="modal-toolbar" style="display:none;">
         <div class="modal-tabs" id="modal-tabs"></div>
-        <div class="field-group" id="modal-search-group">
-          <label class="field-label" for="modal-search-input">Пошук за назвою, портом або кодом</label>
-          <input type="text" class="field-input" id="modal-search-input" placeholder="Введіть запит…" oninput="onModalSearch(this.value)">
+        <div class="modal-controls-right">
+          <div class="field-group" id="modal-period-group" style="display:none;">
+            <label class="field-label" for="modal-period-select">Дата / Період зрізу</label>
+            <select class="field-input" id="modal-period-select" onchange="onModalPeriodChange(this.value)"></select>
+          </div>
+          <div class="field-group" id="modal-search-group">
+            <label class="field-label" for="modal-search-input">Пошук за назвою, портом або кодом</label>
+            <input type="text" class="field-input" id="modal-search-input" placeholder="Введіть запит…" oninput="onModalSearch(this.value)">
+          </div>
         </div>
       </div>
 
@@ -832,6 +846,7 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
         dataportMeta: {},
         modalMode: null,
         modalFilter: 'all',
+        modalPeriod: '__latest__',
         modalSearch: ''
       };
 
@@ -887,7 +902,12 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
       }
 
       function formatSpacedNumber(num) {
-        return String(Number(num) || 0).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+        return String(Number(num) || 0).replace(/\B(?=(\d{3}
+
+      function formatSignedDelta(num) {
+        var n = Number(num) || 0;
+        return n > 0 ? ('+' + n) : String(n);
+      })+(?!\d))/g, ' ');
       }
 
       function formatPct(part, total) {
@@ -1315,22 +1335,108 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
         return s;
       }
 
-      function getLatestPeriodInList(list) {
-        var best = '';
+      function getUniqueSortedValues(list, getterFn) {
+        var map = Object.create(null);
+        var out = [];
         for (var i = 0; i < list.length; i++) {
-          var p = String((list[i] && (list[i].period || list[i].latest_date)) || '');
-          if (p && p > best) best = p;
+          var v = String(getterFn(list[i]) || '').trim();
+          if (v && !map[v]) {
+            map[v] = true;
+            out.push(v);
+          }
         }
-        return best;
+        out.sort();
+        out.reverse();
+        return out;
+      }
+
+      function getLatestPeriodInList(list) {
+        var vals = getUniqueSortedValues(list, function (x) { return x && (x.period || x.latest_date); });
+        return vals.length ? vals[0] : '';
       }
 
       function getLatestDateInList(list) {
-        var best = '';
-        for (var i = 0; i < list.length; i++) {
-          var d = String((list[i] && (list[i].latest_date || list[i].report_date || list[i].attack_date)) || '');
-          if (d && d > best) best = d;
+        var vals = getUniqueSortedValues(list, function (x) { return x && (x.report_date || x.attack_date || x.latest_date); });
+        return vals.length ? vals[0] : '';
+      }
+
+      function getCorridorKey(row) {
+        return String((row && (row.report_date || row.period || row.latest_date)) || '').trim();
+      }
+
+      function getLatestCorridorRows() {
+        var keys = getUniqueSortedValues(state.corridorStats, getCorridorKey);
+        if (!keys.length) return { key: '', rows: [] };
+        var latestKey = keys[0];
+        return {
+          key: latestKey,
+          rows: state.corridorStats.filter(function (r) { return getCorridorKey(r) === latestKey; })
+        };
+      }
+
+      function getLatestAmpuIncidents() {
+        var dates = getUniqueSortedValues(state.ampuIncidents, function (x) { return x && x.report_date; });
+        if (!dates.length) return { date: '', rows: state.ampuIncidents };
+        var latestDate = dates[0];
+        return {
+          date: latestDate,
+          rows: state.ampuIncidents.filter(function (x) { return String(x.report_date || '').trim() === latestDate; })
+        };
+      }
+
+      function parseQueueFromText(text) {
+        var s = String(text || '');
+        var mTotal = s.match(/черг[аіу]\D{0,15}(\d+)/i) || s.match(/очіку\w*\D{0,15}(\d+)/i);
+        var mIn = s.match(/(?:вх[іід.]*|заход[уі])\D{0,12}(\d+)/i);
+        var mOut = s.match(/(?:вих[іід.]*|виход[уі])\D{0,12}(\d+)/i);
+        var mPass = s.match(/(?:пройш\w*|прохід)\D{0,15}(\d+)/i);
+        var qIn = mIn ? Number(mIn[1]) : 0;
+        var qOut = mOut ? Number(mOut[1]) : 0;
+        var qTot = (qIn + qOut) > 0 ? (qIn + qOut) : (mTotal ? Number(mTotal[1]) : 0);
+        return {
+          queue_in: qIn,
+          queue_out: qOut,
+          queue_total: qTot,
+          passed_24h: mPass ? Number(mPass[1]) : 0
+        };
+      }
+
+      function getSulinaAndBystreQueues() {
+        var sulina = state.canalQueues.find(function (q) { return q.channel_id === 'sulina' || /сулін/i.test(q.channel_name || ''); }) || null;
+        var bystre = state.canalQueues.find(function (q) { return q.channel_id === 'bystre' || /бистре/i.test(q.channel_name || ''); }) || null;
+
+        function enrich(qObj, fallbackId) {
+          var ch = state.channels.find(function (c) { return c.id === fallbackId; });
+          if (!qObj && !ch) return null;
+          var base = Object.assign({}, qObj || {
+            channel_id: fallbackId,
+            channel_name: ch.name,
+            is_open: ch.statusType === 'open',
+            status_text: ch.statusLabel,
+            max_draft: ch.maxDraft,
+            passed_24h: 0,
+            queue_in: 0,
+            queue_out: 0,
+            queue_total: 0,
+            queue_note: ch.details || ch.mode
+          });
+          var reportTxt = (base.reason || '') + ' ' + (base.summary_notes || '') + ' ' + (base.queue_note || '');
+          var parsed = parseQueueFromText(reportTxt);
+          if (parsed.queue_total > 0) {
+            base.queue_in = parsed.queue_in;
+            base.queue_out = parsed.queue_out;
+            base.queue_total = parsed.queue_total;
+          }
+          if (parsed.passed_24h > 0) {
+            base.passed_24h = parsed.passed_24h;
+          }
+          return base;
         }
-        return best;
+
+        return {
+          sulina: enrich(sulina, 'sulina'),
+          bystre: enrich(bystre, 'bystre')
+        };
       }
 
       function renderPortCargoPanel() {
@@ -1360,25 +1466,6 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
         updateRatioBar('ext-cargo-bar', [odessa, danube]);
       }
 
-      function getSulinaAndBystreQueues() {
-        var sulina = state.canalQueues.find(function (q) { return q.channel_id === 'sulina' || /сулін/i.test(q.channel_name || ''); }) || null;
-        var bystre = state.canalQueues.find(function (q) { return q.channel_id === 'bystre' || /бистре/i.test(q.channel_name || ''); }) || null;
-
-        if (!sulina) {
-          var chS = state.channels.find(function (c) { return c.id === 'sulina' || /сулін/i.test(c.name || ''); });
-          if (chS) {
-            var mQ = String(chS.details || chS.mode || '').match(/черг[аіу]\D*(\d+)/i);
-            sulina = {
-              channel_id: 'sulina', channel_name: chS.name,
-              is_open: chS.statusType === 'open', status_text: chS.statusLabel,
-              queue_total: mQ ? Number(mQ[1]) : 0, queue_in: 0, queue_out: 0,
-              passed_24h: 0, queue_note: chS.details || chS.mode
-            };
-          }
-        }
-        return { sulina: sulina, bystre: bystre };
-      }
-
       function renderVesselCallsPanel() {
         var latestCallsPeriod = getLatestPeriodInList(state.vesselCallsByPort);
         var latestCallsRows = latestCallsPeriod
@@ -1396,13 +1483,14 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
 
         var callsDate = getLatestDateInList(latestCallsRows) || (state.dataportMeta && state.dataportMeta.callsLatestDate) || latestCallsPeriod;
 
-        var corrVessels = state.corridorStats.reduce(function (acc, r) {
+        var latestCorr = getLatestCorridorRows();
+        var corrVessels = latestCorr.rows.reduce(function (acc, r) {
           return acc + (Number(r.vessels_count || r.vessels || 0) || 0);
         }, 0);
-        var corrKt = state.corridorStats.reduce(function (acc, r) {
+        var corrKt = latestCorr.rows.reduce(function (acc, r) {
           return acc + (Number(r.total_kt || r.total_volume || 0) || 0);
         }, 0);
-        var corrDate = getLatestDateInList(state.corridorStats) || (state.dataportMeta && state.dataportMeta.corridorLatestDate) || '';
+        var corrDate = latestCorr.key || (state.dataportMeta && state.dataportMeta.corridorLatestDate) || '';
 
         var q = getSulinaAndBystreQueues();
         var sulinaQ = q.sulina ? (Number(q.sulina.queue_total) || ((Number(q.sulina.queue_in) || 0) + (Number(q.sulina.queue_out) || 0))) : 0;
@@ -1430,23 +1518,30 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
         var objTot = Number(atk.objects_damaged != null ? atk.objects_damaged : atk.objects_total) || 0;
         var objDlt = Number(atk.delta_objects != null ? atk.delta_objects : atk.objects_delta) || 0;
         var vesTot = Number(atk.vessels_damaged != null ? atk.vessels_damaged : atk.vessels_total) || 0;
+        var vesDlt = Number(atk.delta_vessels != null ? atk.delta_vessels : atk.vessels_delta) || 0;
         var casTot = Number(atk.casualties != null ? atk.casualties : atk.casualties_total) || 0;
-        var incCnt = state.ampuIncidents.length;
+        var sumTot = objTot + vesTot;
+        var sumDlt = objDlt + vesDlt;
+
+        var latestInc = getLatestAmpuIncidents();
+        var incCnt = latestInc.rows.length;
         var inactiveFac = state.portFacilities.filter(function (f) { return f.status === 'inactive'; }).length;
 
         var atkDate = atk.attack_date || atk.event_date || (state.dataportMeta && state.dataportMeta.attacksLatestDate) || '';
-        var incDate = (state.ampuIncidents[0] && (state.ampuIncidents[0].report_date || state.ampuIncidents[0].incident_time)) || '';
+        var incDate = latestInc.date || '';
 
         setText('ext-damage-sub',
           'Атаки (DataPort): ' + (atkDate ? 'на ' + formatIsoToUaDate(atkDate) : 'немає зрізу') +
-          ' · АМПУ: ' + (incDate ? 'на ' + formatIsoToUaDate(incDate) : '—')
+          ' · АМПУ: ' + (incDate ? 'на ' + formatIsoToUaDate(incDate) : 'немає нових')
         );
         setText('ext-dmg-objects', formatSpacedNumber(objTot));
-        setText('ext-dmg-objects-sub', 'Δ +' + objDlt + (atkDate ? ' · на ' + formatIsoToUaDate(atkDate) : ' · DataPort'));
+        setText('ext-dmg-objects-sub', 'Δ ' + formatSignedDelta(objDlt) + (atkDate ? ' · ' + formatIsoToUaDate(atkDate) : ''));
         setText('ext-dmg-vessels', formatSpacedNumber(vesTot));
-        setText('ext-dmg-vessels-sub', 'постражд.: ' + casTot);
+        setText('ext-dmg-vessels-sub', 'Δ ' + formatSignedDelta(vesDlt) + ' · постр. ' + casTot);
+        setText('ext-dmg-total', formatSpacedNumber(sumTot));
+        setText('ext-dmg-total-sub', 'Δ ' + formatSignedDelta(sumDlt) + ' · об’єкти+судна');
         setText('ext-dmg-incidents', formatSpacedNumber(incCnt));
-        setText('ext-dmg-incidents-sub', 'неакт. ПЗ: ' + inactiveFac);
+        setText('ext-dmg-incidents-sub', 'порти: ' + incCnt + ' · ПЗ: ' + inactiveFac);
       }
 
       function renderAll(recordTrends) {
@@ -1659,13 +1754,15 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
         persistDashboardState();
       }
 
-      function showModalShell(title, subtitle, showToolbar) {
+      function showModalShell(title, subtitle, showToolbar, showPeriod) {
         var backdrop = $('modal-backdrop');
         var toolbar = $('modal-toolbar');
+        var periodGroup = $('modal-period-group');
         var searchInput = $('modal-search-input');
         setText('modal-title', title);
         setText('modal-subtitle', subtitle);
         if (toolbar) toolbar.style.display = showToolbar ? 'flex' : 'none';
+        if (periodGroup) periodGroup.style.display = showPeriod ? 'flex' : 'none';
         if (searchInput) searchInput.value = state.modalSearch;
         if (backdrop) backdrop.classList.add('open');
       }
@@ -1685,6 +1782,38 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
         renderActiveModalBody();
       }
 
+      function onModalPeriodChange(val) {
+        state.modalPeriod = val || '__latest__';
+        renderActiveModalBody();
+      }
+
+      function populatePeriodSelect(values, allowAllLabel) {
+        var sel = $('modal-period-select');
+        var grp = $('modal-period-group');
+        if (!sel || !grp) return '';
+        if (!values || values.length === 0) {
+          grp.style.display = 'none';
+          return '';
+        }
+        grp.style.display = 'flex';
+        var latestVal = values[0];
+        var opts = '<option value="__latest__">Остання: ' + escapeHtml(formatIsoToUaDate(latestVal)) + '</option>';
+        for (var i = 0; i < values.length; i++) {
+          opts += '<option value="' + escapeHtml(values[i]) + '">' + escapeHtml(formatIsoToUaDate(values[i])) + '</option>';
+        }
+        if (allowAllLabel) {
+          opts += '<option value="__all__">' + escapeHtml(allowAllLabel) + '</option>';
+        }
+        sel.innerHTML = opts;
+        var desired = state.modalPeriod || '__latest__';
+        if (desired !== '__latest__' && desired !== '__all__' && values.indexOf(desired) === -1) {
+          desired = '__latest__';
+          state.modalPeriod = '__latest__';
+        }
+        sel.value = desired;
+        return desired === '__latest__' ? latestVal : desired;
+      }
+
       function matchesQuery(fields, q) {
         if (!q) return true;
         return fields.some(function (f) {
@@ -1701,14 +1830,15 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
         }).join('');
       }
 
-      function renderTableOrEmpty(headersHtml, rowsHtml, emptyTitle, emptyDesc) {
+      function renderTableOrEmpty(headersHtml, rowsHtml, emptyTitle, emptyDesc, prefixHtml) {
         var bodyEl = $('modal-body');
         if (!bodyEl) return;
+        var headBlock = prefixHtml || '';
         if (!rowsHtml) {
-          bodyEl.innerHTML = '<div class="empty-state"><strong>' + escapeHtml(emptyTitle) + '</strong><span>' + escapeHtml(emptyDesc) + '</span></div>';
+          bodyEl.innerHTML = headBlock + '<div class="empty-state"><strong>' + escapeHtml(emptyTitle) + '</strong><span>' + escapeHtml(emptyDesc) + '</span></div>';
           return;
         }
-        bodyEl.innerHTML = '<table class="data-table"><thead><tr>' + headersHtml + '</tr></thead><tbody>' + rowsHtml + '</tbody></table>';
+        bodyEl.innerHTML = headBlock + '<table class="data-table"><thead><tr>' + headersHtml + '</tr></thead><tbody>' + rowsHtml + '</tbody></table>';
       }
 
       function buildDiagStatusRows(filterTables) {
@@ -1840,11 +1970,13 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
       function openCargoStatsModal(clusterFilter) {
         state.modalMode = 'ext_cargo';
         state.modalFilter = clusterFilter || 'all';
+        state.modalPeriod = '__latest__';
         state.modalSearch = '';
         var latestDate = getLatestDateInList(state.portCargoStats) || (state.dataportMeta && state.dataportMeta.cargoLatestDate) || getLatestPeriodInList(state.portCargoStats);
         showModalShell(
           'Портова статистика (перевалка) — Велика Одеса та Дунай',
           'Зведення DataPort по кластерах, портах та напрямках (тис. т)' + (latestDate ? ' · актуально на ' + formatIsoToUaDate(latestDate) : ''),
+          true,
           true
         );
         renderExtModalBody();
@@ -1853,11 +1985,13 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
       function openVesselCallsModal(tabKey) {
         state.modalMode = 'ext_calls';
         state.modalFilter = tabKey || 'ports';
+        state.modalPeriod = '__latest__';
         state.modalSearch = '';
         var callsDate = getLatestDateInList(state.vesselCallsByPort) || (state.dataportMeta && state.dataportMeta.callsLatestDate) || getLatestPeriodInList(state.vesselCallsByPort);
         showModalShell(
           'Суднозаходи, Морський коридор, Суліна (+черги) та Бистре',
-          'Оперативна та статистична аналітика руху суден' + (callsDate ? ' · порти на ' + formatIsoToUaDate(callsDate) : ''),
+          'Оперативна та статистична аналітика руху суден (за замовчуванням — останній зріз)' + (callsDate ? ' · порти на ' + formatIsoToUaDate(callsDate) : ''),
+          true,
           true
         );
         renderExtModalBody();
@@ -1866,11 +2000,13 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
       function openDamageRegistryModal(tabKey) {
         state.modalMode = 'ext_damage';
         state.modalFilter = tabKey || 'attacks';
+        state.modalPeriod = '__latest__';
         state.modalSearch = '';
         var atkDate = (state.attacksLatest && (state.attacksLatest.attack_date || state.attacksLatest.event_date)) || (state.dataportMeta && state.dataportMeta.attacksLatestDate) || '';
         showModalShell(
           'Знищена та пошкоджена інфраструктура й судна',
-          'Розділений облік: DataPort (Атаки' + (atkDate ? ' на ' + formatIsoToUaDate(atkDate) : '') + ') · Ops-Reporting (АМПУ) · PortSecurity (ISPS)',
+          'Атаки (DataPort' + (atkDate ? ' на ' + formatIsoToUaDate(atkDate) : '') + ') · Інциденти по портах (АМПУ) · Портові засоби (ISPS)',
+          true,
           true
         );
         renderExtModalBody();
@@ -1886,15 +2022,26 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
             { key: 'great_odessa', label: 'Велика Одеса' },
             { key: 'danube', label: 'Дунайський кластер' }
           ]);
+          var periods = getUniqueSortedValues(state.portCargoStats, function (r) { return r.period; });
+          var activePeriod = populatePeriodSelect(periods, 'Усі періоди (історія)');
+
           var filtered = state.portCargoStats.filter(function (r) {
+            var okPer = !activePeriod || activePeriod === '__all__' || r.period === activePeriod;
             var cl = classifyCluster(r.port_name, r.cluster_name);
             var okCl = state.modalFilter === 'all' ||
               (state.modalFilter === 'great_odessa' && cl === 'Велика Одеса') ||
               (state.modalFilter === 'danube' && cl === 'Дунайський кластер');
-            return okCl && matchesQuery([r.port_name, cl, r.period, r.latest_date], q);
+            return okPer && okCl && matchesQuery([r.port_name, cl, r.period, r.latest_date], q);
           });
+
+          var sumTot = 0, sumExp = 0, sumImp = 0, sumGrain = 0, sumPrev = 0;
           var rows = filtered.map(function (r) {
             var cl = classifyCluster(r.port_name, r.cluster_name);
+            sumTot += Number(r.total_kt) || 0;
+            sumExp += Number(r.export_kt) || 0;
+            sumImp += Number(r.import_kt) || 0;
+            sumGrain += Number(r.grain_kt) || 0;
+            sumPrev += Number(r.prev_year_kt) || 0;
             var pLabel = r.latest_date ? (formatIsoToUaDate(r.period) + ' (на ' + formatIsoToUaDate(r.latest_date) + ')') : formatIsoToUaDate(r.period || '—');
             return '<tr>' +
               '<td style="white-space:nowrap;">' + escapeHtml(pLabel) + '</td>' +
@@ -1907,51 +2054,106 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
               '<td class="num-cell">' + formatKt(r.prev_year_kt) + '</td>' +
             '</tr>';
           }).join('');
+
+          if (filtered.length > 0) {
+            rows += '<tr class="total-row">' +
+              '<td colspan="3">Разом за вибіркою (' + filtered.length + ' рядків)</td>' +
+              '<td class="num-cell">' + formatKt(sumTot) + '</td>' +
+              '<td class="num-cell">' + formatKt(sumExp) + '</td>' +
+              '<td class="num-cell">' + formatKt(sumImp) + '</td>' +
+              '<td class="num-cell">' + formatKt(sumGrain) + '</td>' +
+              '<td class="num-cell">' + formatKt(sumPrev) + '</td>' +
+            '</tr>';
+          }
+
           renderTableOrEmpty(
             '<th>Період</th><th>Порт</th><th>Кластер</th><th class="num-cell">Всього, тис. т</th><th class="num-cell">Експорт</th><th class="num-cell">Імпорт</th><th class="num-cell">Зернові</th><th class="num-cell">Мин. рік</th>',
             rows,
             'Немає даних перевалки',
-            'Підключіть DataPort через sync_script.py або вкажіть DATAPORT_CONFIG.'
+            'Оберіть інший період або запустіть sync_script.py.'
           );
-          setText('modal-footer-left', 'Записів: ' + filtered.length);
+          setText('modal-footer-left', 'Період: ' + (activePeriod === '__all__' ? 'Усі' : formatIsoToUaDate(activePeriod)) + ' · Записів: ' + filtered.length);
           setText('modal-footer-right', 'DataPort · Оновлено: ' + stamp);
           return;
         }
 
         if (state.modalMode === 'ext_calls') {
+          var callsPerCount = getUniqueSortedValues(state.vesselCallsByPort, function (r) { return r.period; });
+          var latestCallsP = callsPerCount[0] || '';
+          var latestCallsRows = latestCallsP ? state.vesselCallsByPort.filter(function (r) { return r.period === latestCallsP; }) : state.vesselCallsByPort;
+          var latestCorr = getLatestCorridorRows();
+
           renderTabs([
-            { key: 'ports', label: 'Суднозаходи по портах (' + state.vesselCallsByPort.length + ')' },
-            { key: 'corridor', label: 'Морський коридор (' + state.corridorStats.length + ')' },
+            { key: 'ports', label: 'Суднозаходи по портах (' + latestCallsRows.length + ')' },
+            { key: 'corridor', label: 'Морський коридор (' + latestCorr.rows.length + ')' },
             { key: 'canals', label: 'Суліна (черги) · Бистре · Канали' }
           ]);
+
           if (state.modalFilter === 'ports') {
-            var fPorts = state.vesselCallsByPort.filter(function (r) { return matchesQuery([r.port_name, r.period, r.latest_date], q); });
+            var activePer = populatePeriodSelect(callsPerCount, 'Усі періоди (історія)');
+            var fPorts = state.vesselCallsByPort.filter(function (r) {
+              var okPer = !activePer || activePer === '__all__' || r.period === activePer;
+              return okPer && matchesQuery([r.port_name, r.period, r.latest_date], q);
+            });
+            var sumCalls = 0;
             var pRows = fPorts.map(function (r) {
+              var cnt = Number(r.vessels_count || r.calls_count || r.vessels || 0) || 0;
+              sumCalls += cnt;
               var dStr = r.latest_date ? (formatIsoToUaDate(r.period) + ' (на ' + formatIsoToUaDate(r.latest_date) + ')') : formatIsoToUaDate(r.period || r.report_date || '—');
               return '<tr>' +
                 '<td style="white-space:nowrap;">' + escapeHtml(dStr) + '</td>' +
                 '<td><strong>' + escapeHtml(r.port_name) + '</strong></td>' +
                 '<td>' + escapeHtml(classifyCluster(r.port_name, r.cluster_name)) + '</td>' +
-                '<td class="num-cell"><strong>' + escapeHtml(r.vessels_count || r.calls_count || r.vessels || 0) + '</strong></td>' +
+                '<td class="num-cell"><strong>' + escapeHtml(cnt) + '</strong></td>' +
               '</tr>';
             }).join('');
+            if (fPorts.length > 0) {
+              pRows += '<tr class="total-row"><td colspan="3">Разом суднозаходів</td><td class="num-cell">' + formatSpacedNumber(sumCalls) + '</td></tr>';
+            }
             renderTableOrEmpty('<th>Період</th><th>Порт</th><th>Кластер</th><th class="num-cell">Суднозаходів</th>', pRows, 'Немає записів по суднозаходах', 'Очікування синхронізації DataPort (v_port_vessels).');
-            setText('modal-footer-left', 'Записів: ' + fPorts.length);
+            setText('modal-footer-left', 'Період: ' + (activePer === '__all__' ? 'Усі' : formatIsoToUaDate(activePer)) + ' · Записів: ' + fPorts.length);
           } else if (state.modalFilter === 'corridor') {
-            var fCorr = state.corridorStats.filter(function (r) { return matchesQuery([r.port_name, r.latest_date], q); });
+            var corrDates = getUniqueSortedValues(state.corridorStats, getCorridorKey);
+            var activeCorrDate = populatePeriodSelect(corrDates, null);
+            var fCorr = state.corridorStats.filter(function (r) {
+              var okD = !activeCorrDate || getCorridorKey(r) === activeCorrDate;
+              return okD && matchesQuery([r.port_name, r.report_date, r.period], q);
+            });
+            var sVes = 0, sTot = 0, sGr = 0, sNgr = 0;
             var cRows = fCorr.map(function (r) {
+              var ves = Number(r.vessels_count || 0) || 0;
+              var tot = Number(r.total_kt || 0) || 0;
+              var gr = Number(r.grain_kt || 0) || 0;
+              var ngr = Number(r.non_grain_kt != null ? r.non_grain_kt : Math.max(0, tot - gr)) || 0;
+              sVes += ves; sTot += tot; sGr += gr; sNgr += ngr;
               return '<tr>' +
                 '<td><strong>' + escapeHtml(r.port_name) + '</strong></td>' +
-                '<td style="white-space:nowrap;">' + escapeHtml(r.latest_date ? formatIsoToUaDate(r.latest_date) : '—') + '</td>' +
-                '<td class="num-cell"><strong>' + escapeHtml(r.vessels_count || 0) + '</strong></td>' +
-                '<td class="num-cell">' + formatKt(r.total_kt) + '</td>' +
-                '<td class="num-cell">' + formatKt(r.grain_kt) + '</td>' +
+                '<td style="white-space:nowrap;">' + escapeHtml(formatIsoToUaDate(getCorridorKey(r) || '—')) + '</td>' +
+                '<td class="num-cell"><strong>' + formatSpacedNumber(ves) + '</strong></td>' +
+                '<td class="num-cell"><strong>' + formatKt(tot) + '</strong></td>' +
+                '<td class="num-cell">' + formatKt(gr) + '</td>' +
+                '<td class="num-cell">' + formatKt(ngr) + '</td>' +
               '</tr>';
             }).join('');
-            renderTableOrEmpty('<th>Порт (Коридор)</th><th>Актуально на</th><th class="num-cell">Суден</th><th class="num-cell">Всього, тис. т</th><th class="num-cell">Зерно, тис. т</th>', cRows, 'Немає даних коридором', 'Очікування синхронізації DataPort (fact_corridors_*).');
-            setText('modal-footer-left', 'Портів у коридорі: ' + fCorr.length);
+            if (fCorr.length > 0) {
+              cRows += '<tr class="total-row">' +
+                '<td colspan="2">Разом на ' + escapeHtml(formatIsoToUaDate(activeCorrDate)) + '</td>' +
+                '<td class="num-cell">' + formatSpacedNumber(sVes) + '</td>' +
+                '<td class="num-cell">' + formatKt(sTot) + '</td>' +
+                '<td class="num-cell">' + formatKt(sGr) + '</td>' +
+                '<td class="num-cell">' + formatKt(sNgr) + '</td>' +
+              '</tr>';
+            }
+            renderTableOrEmpty('<th>Порт (Коридор)</th><th>Дата зрізу</th><th class="num-cell">Суден</th><th class="num-cell">Всього, тис. т</th><th class="num-cell">Зерно, тис. т</th><th class="num-cell">Незернові, тис. т</th>', cRows, 'Немає даних коридором', 'Оновіть дані через sync_script.py.');
+            setText('modal-footer-left', 'Зріз на: ' + formatIsoToUaDate(activeCorrDate) + ' · Портів: ' + fCorr.length);
           } else {
-            var list = state.canalQueues.length ? state.canalQueues : state.channels.map(function (c) {
+            populatePeriodSelect([], null);
+            var qInfo = getSulinaAndBystreQueues();
+            var list = state.canalQueues.length ? state.canalQueues.map(function (c) {
+              if (c.channel_id === 'sulina' && qInfo.sulina) return qInfo.sulina;
+              if (c.channel_id === 'bystre' && qInfo.bystre) return qInfo.bystre;
+              return c;
+            }) : state.channels.map(function (c) {
               return { channel_name: c.name, is_open: c.statusType === 'open', status_text: c.statusLabel, max_draft: c.maxDraft, passed_24h: 0, queue_in: 0, queue_out: 0, queue_total: 0, queue_note: c.details || c.mode };
             });
             var fCan = list.filter(function (c) { return matchesQuery([c.channel_name, c.status_text, c.queue_note, c.reason], q); });
@@ -1963,10 +2165,11 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
                 '<td class="num-cell">' + escapeHtml(c.passed_24h || 0) + '</td>' +
                 '<td class="num-cell">' + escapeHtml(c.queue_in || 0) + ' / ' + escapeHtml(c.queue_out || 0) + '</td>' +
                 '<td class="num-cell"><strong>' + escapeHtml(c.queue_total || 0) + '</strong></td>' +
-                '<td style="font-size:var(--label-size);color:var(--mut);">' + escapeHtml(c.queue_note || c.reason || '—') + '</td>' +
+                '<td style="font-size:var(--label-size);color:var(--mut);">' + escapeHtml(c.reason || c.queue_note || '—') + '</td>' +
               '</tr>';
             }).join('');
-            renderTableOrEmpty('<th>Канал / Шлях</th><th>Статус</th><th class="num-cell">Прохід (24г)</th><th class="num-cell">Черга (вх/вих)</th><th class="num-cell">Черга всього</th><th>Примітка</th>', qRows, 'Немає даних по каналах', 'Заповніть ops_hub.channel_queues.');
+            var noteBox = '<div class="detail-card"><span class="field-label">Автоматичне оновлення черги по Суліні та Бистрому зі звітів</span><span style="font-size:.85rem;">Дані оновлюються автоматично з останнього бюлетеня АМПУ в <code>Ops-Reporting</code> (якщо в описі каналу зазначено кількість суден на вхід/вихід/прохід, напр. «очікують заходу: 8, виходу: 5, пройшло: 11»).</span></div>';
+            renderTableOrEmpty('<th>Канал / Шлях</th><th>Статус</th><th class="num-cell">Прохід (24г)</th><th class="num-cell">Черга (вх/вих)</th><th class="num-cell">Черга всього</th><th>Деталі з бюлетеня</th>', qRows, 'Немає даних по каналах', 'Заповніть ops_hub.channel_queues.', noteBox);
             setText('modal-footer-left', 'Каналів: ' + fCan.length);
           }
           setText('modal-footer-right', 'Оновлено: ' + stamp);
@@ -1974,46 +2177,88 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
         }
 
         if (state.modalMode === 'ext_damage') {
+          var latestIncInfo = getLatestAmpuIncidents();
           var inactiveFac = state.portFacilities.filter(function (f) { return f.status === 'inactive'; });
           renderTabs([
             { key: 'attacks', label: 'Атаки · DataPort (' + state.attacksRecent.length + ')' },
-            { key: 'incidents', label: 'Інциденти АМПУ · Ops-Reporting (' + state.ampuIncidents.length + ')' },
-            { key: 'isps_inactive', label: 'Неактивні / окуповані ПЗ · ISPS (' + inactiveFac.length + ')' }
+            { key: 'incidents', label: 'Інциденти по портах · АМПУ (' + latestIncInfo.rows.length + ')' },
+            { key: 'isps_inactive', label: 'По портових засобах · ISPS (' + inactiveFac.length + ')' }
           ]);
+
           if (state.modalFilter === 'attacks') {
-            var fAtk = state.attacksRecent.filter(function (a) { return matchesQuery([a.attack_date || a.event_date], q); });
+            var atkDates = getUniqueSortedValues(state.attacksRecent, function (a) { return a.attack_date || a.event_date; });
+            var activeAtkDate = populatePeriodSelect(atkDates, 'Усі дати (динаміка)');
+
+            var fAtk = state.attacksRecent.filter(function (a) {
+              var dt = String(a.attack_date || a.event_date || '');
+              var okD = !activeAtkDate || activeAtkDate === '__all__' || dt === activeAtkDate;
+              return okD && matchesQuery([dt], q);
+            });
+
+            var headAtk = fAtk[0] || state.attacksLatest || {};
+            var hObj = Number(headAtk.objects_damaged != null ? headAtk.objects_damaged : headAtk.objects_total) || 0;
+            var hObjD = Number(headAtk.delta_objects != null ? headAtk.delta_objects : headAtk.objects_delta) || 0;
+            var hVes = Number(headAtk.vessels_damaged != null ? headAtk.vessels_damaged : headAtk.vessels_total) || 0;
+            var hVesD = Number(headAtk.delta_vessels != null ? headAtk.delta_vessels : headAtk.vessels_delta) || 0;
+            var hCas = Number(headAtk.casualties != null ? headAtk.casualties : headAtk.casualties_total) || 0;
+            var hCasD = Number(headAtk.delta_casualties != null ? headAtk.delta_casualties : headAtk.casualties_delta) || 0;
+            var hSum = hObj + hVes;
+            var hSumD = hObjD + hVesD;
+
+            var summaryHtml = '<div class="detail-grid">' +
+              '<div class="detail-card"><span class="field-label">Пошкоджено об’єктів</span><strong style="font-size:1.35rem;color:var(--error);">' + formatSpacedNumber(hObj) + '</strong><span class="field-label">Δ ' + formatSignedDelta(hObjD) + '</span></div>' +
+              '<div class="detail-card"><span class="field-label">Пошкоджено суден</span><strong style="font-size:1.35rem;color:var(--warning);">' + formatSpacedNumber(hVes) + '</strong><span class="field-label">Δ ' + formatSignedDelta(hVesD) + '</span></div>' +
+              '<div class="detail-card"><span class="field-label">Сумарно (об’єкти + судна)</span><strong style="font-size:1.35rem;">' + formatSpacedNumber(hSum) + '</strong><span class="field-label">Δ ' + formatSignedDelta(hSumD) + '</span></div>' +
+              '<div class="detail-card"><span class="field-label">Постраждалі особи</span><strong style="font-size:1.35rem;">' + formatSpacedNumber(hCas) + '</strong><span class="field-label">Δ ' + formatSignedDelta(hCasD) + '</span></div>' +
+            '</div>';
+
             var aRows = fAtk.map(function (a) {
               var dt = a.attack_date || a.event_date;
-              var od = a.objects_damaged != null ? a.objects_damaged : a.objects_total;
-              var dod = a.delta_objects != null ? a.delta_objects : a.objects_delta;
-              var vd = a.vessels_damaged != null ? a.vessels_damaged : a.vessels_total;
-              var dvd = a.delta_vessels != null ? a.delta_vessels : a.vessels_delta;
-              var cas = a.casualties != null ? a.casualties : a.casualties_total;
+              var od = Number(a.objects_damaged != null ? a.objects_damaged : a.objects_total) || 0;
+              var dod = Number(a.delta_objects != null ? a.delta_objects : a.objects_delta) || 0;
+              var vd = Number(a.vessels_damaged != null ? a.vessels_damaged : a.vessels_total) || 0;
+              var dvd = Number(a.delta_vessels != null ? a.delta_vessels : a.vessels_delta) || 0;
+              var cas = Number(a.casualties != null ? a.casualties : a.casualties_total) || 0;
+              var tot = od + vd;
               return '<tr>' +
                 '<td><strong>' + escapeHtml(formatIsoToUaDate(dt)) + '</strong></td>' +
-                '<td class="num-cell">' + escapeHtml(od || 0) + '</td>' +
-                '<td class="num-cell">+' + escapeHtml(dod || 0) + '</td>' +
-                '<td class="num-cell">' + escapeHtml(vd || 0) + '</td>' +
-                '<td class="num-cell">+' + escapeHtml(dvd || 0) + '</td>' +
-                '<td class="num-cell">' + escapeHtml(cas || 0) + '</td>' +
+                '<td class="num-cell">' + formatSpacedNumber(od) + '</td>' +
+                '<td class="num-cell">' + formatSignedDelta(dod) + '</td>' +
+                '<td class="num-cell">' + formatSpacedNumber(vd) + '</td>' +
+                '<td class="num-cell">' + formatSignedDelta(dvd) + '</td>' +
+                '<td class="num-cell"><strong>' + formatSpacedNumber(tot) + '</strong></td>' +
+                '<td class="num-cell">' + formatSpacedNumber(cas) + '</td>' +
               '</tr>';
             }).join('');
-            renderTableOrEmpty('<th>Дата</th><th class="num-cell">Об’єкти</th><th class="num-cell">Δ Об’єкти</th><th class="num-cell">Судна</th><th class="num-cell">Δ Судна</th><th class="num-cell">Постраждалі</th>', aRows, 'Немає записів аркуша «Атаки»', 'Очікування синхронізації DataPort (fact_corridors_attacks).');
-            setText('modal-footer-left', 'Зрізів: ' + fAtk.length);
+
+            renderTableOrEmpty(
+              '<th>Дата</th><th class="num-cell">Об’єкти</th><th class="num-cell">Δ Об’єкти</th><th class="num-cell">Судна</th><th class="num-cell">Δ Судна</th><th class="num-cell">Разом</th><th class="num-cell">Постраждалі</th>',
+              aRows,
+              'Немає записів аркуша «Атаки»',
+              'Очікування синхронізації DataPort (fact_corridors_attacks).',
+              summaryHtml
+            );
+            setText('modal-footer-left', 'Дата: ' + (activeAtkDate === '__all__' ? 'Усі (' + fAtk.length + ')' : formatIsoToUaDate(activeAtkDate)));
           } else if (state.modalFilter === 'incidents') {
-            var fInc = state.ampuIncidents.filter(function (x) { return matchesQuery([x.port_or_area, x.description, x.category], q); });
+            var incDates = getUniqueSortedValues(state.ampuIncidents, function (x) { return x.report_date; });
+            var activeIncDate = populatePeriodSelect(incDates, 'Усі дати (історія)');
+            var fInc = state.ampuIncidents.filter(function (x) {
+              var okD = !activeIncDate || activeIncDate === '__all__' || String(x.report_date || '') === activeIncDate;
+              return okD && matchesQuery([x.port_or_area, x.description, x.category, x.report_date], q);
+            });
             var iRows = fInc.map(function (x) {
               return '<tr>' +
-                '<td style="white-space:nowrap;">' + escapeHtml(x.incident_time || x.report_date) + '</td>' +
+                '<td style="white-space:nowrap;">' + escapeHtml(formatIsoToUaDate(x.report_date) + (x.incident_time ? ' · ' + x.incident_time : '')) + '</td>' +
                 '<td><strong>' + escapeHtml(x.port_or_area) + '</strong></td>' +
                 '<td><span class="badge ' + (x.severity === 'high' ? 'badge-error' : 'badge-amber') + '">' + escapeHtml(x.severity) + '</span></td>' +
                 '<td>' + escapeHtml(x.description) + '</td>' +
                 '<td style="color:var(--ok);">' + escapeHtml(x.resolution || '—') + '</td>' +
               '</tr>';
             }).join('');
-            renderTableOrEmpty('<th>Час</th><th>Порт / Район</th><th>Рівень</th><th>Опис</th><th>Реакція</th>', iRows, 'Інцидентів не зафіксовано', 'Очікування бюлетенів ampu_bulletin.');
-            setText('modal-footer-left', 'Інцидентів: ' + fInc.length);
+            renderTableOrEmpty('<th>Дата / Час</th><th>Порт / Район</th><th>Рівень</th><th>Опис</th><th>Реакція</th>', iRows, 'Інцидентів за обрану дату не зафіксовано', 'Спробуйте обрати іншу дату бюлетеня АМПУ.');
+            setText('modal-footer-left', 'Дата АМПУ: ' + (activeIncDate === '__all__' ? 'Усі' : formatIsoToUaDate(activeIncDate)) + ' · Подій: ' + fInc.length);
           } else {
+            populatePeriodSelect([], null);
             var fIsps = inactiveFac.filter(function (f) { return matchesQuery([f.name, f.port, f.id], q); });
             var fRows = fIsps.map(function (f) {
               return '<tr>' +
@@ -2024,8 +2269,8 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
                 '<td><span class="badge badge-error">' + escapeHtml(f.planLabel) + '</span></td>' +
               '</tr>';
             }).join('');
-            renderTableOrEmpty('<th>ID</th><th>Портовий засіб</th><th>Порт</th><th>Статус</th><th>План охорони</th>', fRows, 'Неактивних ПЗ немає', 'Усі об’єкти активні.');
-            setText('modal-footer-left', 'Неактивних ПЗ: ' + fIsps.length);
+            renderTableOrEmpty('<th>ID</th><th>Портовий засіб (ISPS)</th><th>Порт</th><th>Статус</th><th>План охорони</th>', fRows, 'Неактивних ПЗ немає', 'Усі портові засоби активні.');
+            setText('modal-footer-left', 'Неактивних портових засобів: ' + fIsps.length);
           }
           setText('modal-footer-right', 'Оновлено: ' + stamp);
         }
@@ -2620,6 +2865,7 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
             var btn = ev.target.closest('[data-filter]');
             if (btn) {
               state.modalFilter = btn.getAttribute('data-filter');
+              state.modalPeriod = '__latest__';
               renderActiveModalBody();
             }
           });
@@ -2690,6 +2936,7 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
       window.closeModal = closeModal;
       window.handleBackdropClick = handleBackdropClick;
       window.onModalSearch = onModalSearch;
+      window.onModalPeriodChange = onModalPeriodChange;
 
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', initDashboard);

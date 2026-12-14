@@ -260,7 +260,6 @@ def _push_dataport_snapshot_to_ops_hub(
     service_key: str,
     ext_data: dict[str, Any],
 ) -> bool:
-    """Записує агрегований зріз DataPort у ops_hub.dataport_snapshot основної БД."""
     url = f"{main_url.rstrip('/')}/rest/v1/dataport_snapshot?on_conflict=id"
     body = {
         "id": 1,
@@ -350,8 +349,13 @@ def _build_vessels_summary_and_breakdown(
     )
 
 
+def _is_grain_metric(metric_type: str) -> bool:
+    mt = (metric_type or "").lower()
+    return bool(re.search(r"(зерн|grain)", mt)) and not bool(re.search(r"(не\s*зерн|non.?grain|інш|other)", mt))
+
+
 def _aggregate_dataport_direct(dp_url: str, dp_key: str) -> dict[str, Any]:
-    """Читає останні завантажені дані з DataPort (з пагінацією) та фіксує дату актуальності кожного зрізу."""
+    """Читає останні та історичні зрізи з DataPort (з розбивкою по періодах YYYY-MM без змішування)."""
     out: dict[str, Any] = {}
     meta: dict[str, str] = {}
 
@@ -381,7 +385,7 @@ def _aggregate_dataport_direct(dp_url: str, dp_key: str) -> dict[str, Any]:
             if rdate > max_cargo_date:
                 max_cargo_date = rdate
             cluster = _classify_cluster(port, r.get("cluster"))
-            period = str(r.get("period_str") or rdate[:7])
+            period = rdate[:7] if len(rdate) >= 7 else str(r.get("period_str") or "")
             vol = float(r.get("volume") or 0.0)
             prev_yr = float(r.get("volume_prev_year") or 0.0)
             direction = str(r.get("direction") or "").lower()
@@ -433,7 +437,7 @@ def _aggregate_dataport_direct(dp_url: str, dp_key: str) -> dict[str, Any]:
             if rdate > max_calls_date:
                 max_calls_date = rdate
             cluster = _classify_cluster(port, r.get("cluster"))
-            period = str(r.get("period_str") or rdate[:7])
+            period = rdate[:7] if len(rdate) >= 7 else str(r.get("period_str") or "")
             b = v_agg[(port, cluster, period)]
             b["vessels_count"] += int(r.get("vessels_count") or 0)
             if rdate > b["latest_date"]:
@@ -458,7 +462,8 @@ def _aggregate_dataport_direct(dp_url: str, dp_key: str) -> dict[str, Any]:
     cc_rows = _try_fetch_optional_table(dp_url, dp_key, "fact_corridors_cargo", "report_date.desc,port_name.asc")
     cv_rows = _try_fetch_optional_table(dp_url, dp_key, "fact_corridors_vessels", "report_date.desc,port_name.asc")
     if cc_rows is not None or cv_rows is not None:
-        c_ports: dict[str, dict[str, Any]] = defaultdict(
+        # Групуємо по (port_name, period), щоб не складати всі роки докупи!
+        c_slices: dict[tuple[str, str], dict[str, Any]] = defaultdict(
             lambda: {"total_explicit": 0.0, "total_all": 0.0, "grain_kt": 0.0, "vessels_count": 0, "latest_date": ""}
         )
         max_corr_date = ""
@@ -467,45 +472,60 @@ def _aggregate_dataport_direct(dp_url: str, dp_key: str) -> dict[str, Any]:
             if not port:
                 continue
             rdate = str(r.get("report_date") or "")[:10]
+            period = rdate[:7] if len(rdate) >= 7 else str(r.get("period_str") or "")
             if rdate > max_corr_date:
                 max_corr_date = rdate
-            if rdate > c_ports[port]["latest_date"]:
-                c_ports[port]["latest_date"] = rdate
+            b = c_slices[(port, period)]
+            if rdate > b["latest_date"]:
+                b["latest_date"] = rdate
             mt = str(r.get("metric_type") or "").lower()
             vol = float(r.get("volume") or 0.0)
-            c_ports[port]["total_all"] += vol
+            b["total_all"] += vol
             if re.search(r"(всього|total|загалом)", mt):
-                c_ports[port]["total_explicit"] += vol
-            if re.search(r"(зерн|grain)", mt):
-                c_ports[port]["grain_kt"] += vol
+                b["total_explicit"] += vol
+            if _is_grain_metric(mt):
+                b["grain_kt"] += vol
+
         for r in cv_rows or []:
             port = str(r.get("port_name") or "").strip()
-            if port:
-                rdate = str(r.get("report_date") or "")[:10]
-                if rdate > max_corr_date:
-                    max_corr_date = rdate
-                if rdate > c_ports[port]["latest_date"]:
-                    c_ports[port]["latest_date"] = rdate
-                c_ports[port]["vessels_count"] += int(r.get("vessels_count") or 0)
+            if not port:
+                continue
+            rdate = str(r.get("report_date") or "")[:10]
+            period = rdate[:7] if len(rdate) >= 7 else str(r.get("period_str") or "")
+            if rdate > max_corr_date:
+                max_corr_date = rdate
+            b = c_slices[(port, period)]
+            if rdate > b["latest_date"]:
+                b["latest_date"] = rdate
+            b["vessels_count"] += int(r.get("vessels_count") or 0)
 
-        corr_list = [
-            {
-                "port_name": p,
-                "latest_date": d["latest_date"],
-                "total_kt": round(d["total_explicit"] if d["total_explicit"] > 0 else d["total_all"], 2),
-                "grain_kt": round(d["grain_kt"], 2),
-                "vessels_count": d["vessels_count"],
-            }
-            for p, d in c_ports.items()
-        ]
-        corr_list.sort(key=lambda x: x["total_kt"], reverse=True)
+        corr_list = []
+        for (port, period), d in c_slices.items():
+            tot = round(d["total_explicit"] if d["total_explicit"] > 0 else d["total_all"], 2)
+            grn = round(d["grain_kt"], 2)
+            vcnt = int(d["vessels_count"])
+            if tot == 0 and vcnt == 0:
+                continue
+            corr_list.append(
+                {
+                    "port_name": port,
+                    "period": period,
+                    "latest_date": d["latest_date"],
+                    "total_kt": tot,
+                    "grain_kt": grn,
+                    "non_grain_kt": round(max(0.0, tot - grn), 2),
+                    "vessels_count": vcnt,
+                }
+            )
+        corr_list.sort(key=lambda x: (x["period"], x["total_kt"]), reverse=True)
         out["corridorStats"] = corr_list
         if max_corr_date:
             meta["corridorLatestDate"] = max_corr_date
+        print(f"DataPort: aggregated {len(corr_list)} corridorStats slices by period (latest={max_corr_date}).")
 
     atk_rows = _try_fetch_optional_table(dp_url, dp_key, "fact_corridors_attacks", "attack_date.desc")
     if atk_rows:
-        out["attacksRecent"] = atk_rows[:30]
+        out["attacksRecent"] = atk_rows[:200]
         out["attacksLatest"] = atk_rows[0]
         if atk_rows[0].get("attack_date"):
             meta["attacksLatestDate"] = str(atk_rows[0]["attack_date"])[:10]
@@ -527,7 +547,7 @@ def _derive_dataport_meta(ext: dict[str, Any]) -> dict[str, str]:
         if dates:
             meta["callsLatestDate"] = max(dates)
     if not meta.get("corridorLatestDate"):
-        dates = [str(r.get("latest_date") or "") for r in (ext.get("corridorStats") or [])]
+        dates = [str(r.get("latest_date") or r.get("period") or "") for r in (ext.get("corridorStats") or [])]
         dates = [d for d in dates if d]
         if dates:
             meta["corridorLatestDate"] = max(dates)
@@ -844,5 +864,5 @@ if __name__ == "__main__":
         f"OK ({mode}): synced & validated {len(data['allPortsRegistry'])} ports, "
         f"{len(data['portFacilities'])} facilities, vessels={vs.get('total')}/ISSC={vs.get('isscIssued')}, "
         f"cargoRows={len(data.get('portCargoStats') or [])}, callsRows={len(data.get('vesselCallsByPort') or [])}, "
-        f"meta={meta}."
+        f"corridorRows={len(data.get('corridorStats') or [])}, meta={meta}."
     )

@@ -902,12 +902,12 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
       }
 
       function formatSpacedNumber(num) {
-        return String(Number(num) || 0).replace(/\B(?=(\d{3}
+        return String(Number(num) || 0).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+      }
 
       function formatSignedDelta(num) {
         var n = Number(num) || 0;
         return n > 0 ? ('+' + n) : String(n);
-      })+(?!\d))/g, ' ');
       }
 
       function formatPct(part, total) {

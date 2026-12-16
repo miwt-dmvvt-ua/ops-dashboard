@@ -257,10 +257,9 @@ def main() -> int:
     else:
         print("[INFO] SUPABASE_URL / ключ не задано — використано базовий/локальний датасет.")
 
-    final_dataset = validate_and_build_dataset(base_data, fetched)
+final_dataset = validate_and_build_dataset(base_data, fetched)
     OUTPUT_JSON.write_text(
-        json.dumps(final_dataset, ensure_ascii=False, indent=2) + "
-",
+        json.dumps(final_dataset, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     print(f"[OK] Згенеровано {OUTPUT_JSON.name} (дата: {final_dataset.get('reference_date')})")

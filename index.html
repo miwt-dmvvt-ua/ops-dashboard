@@ -78,7 +78,7 @@ html:not([data-flat="1"]) .trend-flat,html[data-trends="0"] .trend-indicator,htm
 .badge{--c:var(--mut);display:inline-flex;padding:.1rem .5rem;border-radius:var(--r);font-size:.76rem;font-weight:600;white-space:nowrap;color:var(--c);background:color-mix(in srgb,var(--c) 11%,transparent)}
 .badge-sage{--c:var(--ok)}.badge-amber{--c:var(--warning)}.badge-error{--c:var(--error)}.badge-cyan{--c:var(--primary)}
 .modal-backdrop{position:fixed;inset:0;display:none;place-items:center;padding:1rem;background:rgba(6,18,30,.55);z-index:10}.modal-backdrop.open{display:grid}
-.modal-dialog,#settings-dialog{display:flex;flex-direction:column;width:min(74rem,95vw);max-height:88dvh;max-height:88dvh;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:calc(var(--r)*1.6);box-shadow:0 1.5rem 4rem rgba(0,0,0,.3);overflow:hidden}
+.modal-dialog,#settings-dialog{display:flex;flex-direction:column;width:min(74rem,95vw);max-height:88dvh;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:calc(var(--r)*1.6);box-shadow:0 1.5rem 4rem rgba(0,0,0,.3);overflow:hidden}
 [data-modal=compact] .modal-dialog{width:min(56rem,94vw)}[data-modal=wide] .modal-dialog{width:96vw;height:92dvh;max-height:92dvh}
 .modal-header,.modal-toolbar,.modal-footer,.modal-body{padding:.8rem 1.2rem}
 .modal-header,.modal-footer{display:flex;justify-content:space-between;align-items:center;gap:1rem;border-bottom:1px solid var(--line)}
@@ -100,7 +100,6 @@ html:not([data-flat="1"]) .trend-flat,html[data-trends="0"] .trend-indicator,htm
 .set-blocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.45rem;padding:.5rem;background:var(--soft);border:1px solid var(--line);border-radius:var(--r)}
 .blk-chk{display:flex;align-items:center;gap:.45rem;font-size:.85rem;cursor:pointer}
 .blk-chk input{width:1rem;height:1rem;accent-color:var(--primary);cursor:pointer}
-/* Типографіка та палітра для керівника */
 :root{--bg:#e5eaf0;--soft:#f3f6f9;--ink:#0a1a2f;--mut:#41546a;--line:#c9d4df;--primary:#2b5c8a;--ok:#0a6944;--warning:#8c4a00;--error:#aa1f2b;--head:color-mix(in srgb,var(--primary) 42%,#061526)}
 :root[data-mode=dark]{--bg:#0b131d;--card:#132131;--soft:#1a2b3e;--ink:#f0f5fa;--mut:#adc0d3;--line:#2d425a;--ok:#4fd09a;--warning:#f0b54f;--error:#ff858c}
 :root[data-tone=warm]:not([data-mode=dark]){--bg:#eeebe4;--soft:#f7f5f0;--line:#d8d2c6}
@@ -136,7 +135,6 @@ body{font-size:1rem}
 @media(max-width:1024px){html{font-size:calc(14px*var(--us))}.dashboard-shell{height:auto;overflow:visible}.topbar,.topbar-controls,.attention{flex-wrap:wrap}.page-grid,[data-swap="1"] .page-grid{grid-template-columns:1fr}.ops-panels,.security-stack{grid-template-rows:none}}
 @media(max-width:640px){.sar-grid{grid-template-columns:1fr 1fr;grid-template-rows:none}.ampu-grid,.set{grid-template-columns:1fr}.cards-2,.cards-3,.ext-grid-2,.ext-grid-3,.ext-grid-4{grid-template-columns:1fr;grid-auto-flow:row}.att{flex-basis:100%}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
-/* Порядок: 1) Перевалка/Судна/Пошкодження, 2) КП «МПРС», 3) Охорона 2×2, 4) ДП «АМПУ» */
 .page-grid{display:flex;flex-direction:column}
 .page-grid>.main-section:first-child,.ops-panels{display:contents}
 .ops-ext-row{order:1;flex:.82;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.55rem;min-height:0}
@@ -153,7 +151,6 @@ body{font-size:1rem}
 #ampu-toggle{background:var(--primary);border-color:var(--primary);color:var(--card);padding:.35rem .85rem}
 @media(min-width:1025px){.sar-grid{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}}
 @media(max-width:1024px){.security-stack{grid-template-columns:1fr;grid-template-rows:none}.ops-ext-row{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:1fr}}
-/* Видимість окремих блоків */
 html[data-blk-cargo="0"] [aria-labelledby=ext-cargo-heading],
 html[data-blk-calls="0"] [aria-labelledby=ext-calls-heading],
 html[data-blk-damage="0"] [aria-labelledby=ext-damage-heading],
@@ -165,7 +162,6 @@ html[data-blk-vessels="0"] [aria-labelledby=sec-vessels-heading],
 html[data-blk-ampu="0"] [aria-labelledby=ampu-heading],
 html[data-blk-cargo="0"][data-blk-calls="0"][data-blk-damage="0"] .ops-ext-row,
 html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="0"] .page-grid>.main-section:nth-child(2){display:none}
-/* Гармонізована гама та заповнення плиток */
 :root{--bg:#edf0f4;--card:#fff;--soft:#f6f8fa;--ink:#1b2a3c;--mut:#586a7e;--line:#dce2e9;--ok:#2c7461;--warning:#92611a;--error:#a4434a;--head:color-mix(in srgb,var(--primary) 52%,#0d1b2a)}
 :root[data-mode=dark]{--bg:#101822;--card:#17222f;--soft:#1d2a39;--ink:#e8eef5;--mut:#a3b3c4;--line:#2e3e50;--ok:#6cc2a8;--warning:#d9ab62;--error:#e28a90}
 .panel,.sec-panel,.ops-ext-panel{box-shadow:0 1px 2px rgba(27,42,60,.07)}
@@ -194,7 +190,7 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
 .ext-val{font-size:1.85rem;font-weight:700;line-height:1.05;white-space:nowrap}
 .ext-sub{font-size:.74rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:1300px){.ring{width:3.6rem;height:3.6rem;font-size:.85rem}.sec-stat-num{font-size:2.5rem}.kpi-hero{font-size:2.5rem}#sar-units-ratio{font-size:2rem}.ext-val{font-size:1.5rem}.kpi-period{display:none}}
-</style>
+  </style>
 </head>
 <body>
   <div class="dashboard-shell">
@@ -757,8 +753,7 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
       <button type="button" class="btn-control" id="set-reset">Скинути налаштування</button>
     </div>
   </dialog>
-
-  <script id="fallback-dashboard-data" type="application/json">{"ministry": "Міністерство з відновлення, інфраструктури та транспорту України", "department": "Департамент морського та внутрішнього водного транспорту", "sar": {"distress24h": 0, "distressYtd": 25, "ops24h": 0, "opsYtd": 254, "rescued24h": 0, "rescuedYtd": 5, "escort24h": 0, "escortYtd": 0, "safety24h": 4, "safetyYtd": 7, "unitsOnDuty": 14, "unitsTotal": 18}, "vesselsSummary": {"total": 114, "isscIssued": 108}, "operatingPorts": [{"id": "pivdennyi", "name": "МТП «Південний»", "locode": "UAYUZ", "statusType": "unrestricted", "statusLabel": "Без обмежень", "format": "Цілодобово (24/7)", "berthsActive": "12 / 14", "draftMax": "18.5 м", "note": "Працює без обмежень."}, {"id": "chornomorsk", "name": "МТП «Чорноморськ»", "locode": "UAILK", "statusType": "unrestricted", "statusLabel": "Без обмежень", "format": "Цілодобово (24/7)", "berthsActive": "14 / 16", "draftMax": "14.5 м", "note": "Без обмежень по енергозабезпеченню"}, {"id": "odessa", "name": "МТП «Одеса»", "locode": "UAODS", "statusType": "unrestricted", "statusLabel": "Без обмежень", "format": "Цілодобово (24/7)", "berthsActive": "18 / 22", "draftMax": "13.5 м", "note": "Без обмежень по енергозабезпеченню"}, {"id": "izmail", "name": "МТП «Ізмаїл»", "locode": "UAIZM", "statusType": "unrestricted", "statusLabel": "Без обмежень", "format": "Цілодобово (24/7)", "berthsActive": "11 / 12", "draftMax": "7.0 м", "note": "Без обмежень по енергозабезпеченню"}, {"id": "reni", "name": "МТП «Рені»", "locode": "UAREN", "statusType": "unrestricted", "statusLabel": "Без обмежень", "format": "Цілодобово (24/7)", "berthsActive": "9 / 10", "draftMax": "7.0 м", "note": "Без обмежень. РП «Орлівка» та паромний комплекс працюють у штатному режимі."}, {"id": "ust-dunaisk", "name": "МТП «Усть-Дунайськ»", "locode": "UAUDY", "statusType": "restricted", "statusLabel": "Обмеження живлення", "format": "Обмеження живлення", "berthsActive": "3 / 4", "draftMax": "5.2 м", "note": "Працює з обмеженнями по енергозабезпеченню"}, {"id": "mykolaiv", "name": "МТП «Миколаїв»", "locode": "UANLV", "statusType": "unrestricted", "statusLabel": "Без обмежень", "format": "Штатний режим", "berthsActive": "0 / 15", "draftMax": "10.3 м", "note": "Працює в штатному режимі"}, {"id": "olvia", "name": "СМП «Ольвія»", "locode": "UAOLV", "statusType": "unrestricted", "statusLabel": "Без обмежень", "format": "Штатний режим", "berthsActive": "0 / 7", "draftMax": "10.5 м", "note": "Працює в штатному режимі"}, {"id": "bilhorod-dnistrovskyi", "name": "МТП «Білгород-Дністровський»", "locode": "UABGD", "statusType": "unrestricted", "statusLabel": "Без обмежень", "format": "Штатний режим", "berthsActive": "2 / 5", "draftMax": "5.5 м", "note": "Працює в штатному режимі"}], "channels": [{"id": "sulina", "name": "Канал Суліна", "shortDesc": "Транзит Дунай — Чорне море", "statusType": "open", "statusLabel": "Відкрито", "maxDraft": "7.32 м", "mode": "Прохід суден відкрито", "details": "Транзитний рух у штатному режимі"}, {"id": "bystre", "name": "МПК гирло «Бистре»", "shortDesc": "Судновий хід р. Дунай — Чорне море", "statusType": "open", "statusLabel": "Відкрито", "maxDraft": "6.50 м", "mode": "Прохід суден до портів Дунаю відкрито", "details": "Прохід суден до портів Дунаю відкрито"}, {"id": "bdlk", "name": "Бузько-Дніпровсько-Лиманський канал", "shortDesc": "Підхід до портів Миколаїв та Ольвія", "statusType": "closed", "statusLabel": "Закрито", "maxDraft": "—", "mode": "Обмеження навігації воєнного стану", "details": "Обмеження навігації воєнного стану"}, {"id": "kherson-ch", "name": "Херсонський морський канал", "shortDesc": "Акваторія Дніпро-Бузького лиману", "statusType": "closed", "statusLabel": "Закрито", "maxDraft": "—", "mode": "Обмеження навігації воєнного стану", "details": "Обмеження навігації воєнного стану"}, {"id": "ua-corridor", "name": "Український морський коридор (Велика Одеса)", "shortDesc": "Одеса · Чорноморськ · Південний", "statusType": "open", "statusLabel": "Відкрито", "maxDraft": "15.0 м", "mode": "Прохід суден коридором відкрито", "details": "Прохід суден коридором до портів Великої Одеси відкрито"}], "allPortsRegistry": [{"name": "Одеса", "locode": "UAODS", "basin": "Чорне море", "status": "open", "statusLabel": "Відкритий", "facilities": 14, "note": "Працює 24/7 через Український морський коридор"}, {"name": "Чорноморськ", "locode": "UAILK", "basin": "Чорне море", "status": "open", "statusLabel": "Відкритий", "facilities": 11, "note": "Працює 24/7, задіяні контейнерні та зернові термінали"}, {"name": "Південний", "locode": "UAYUZ", "basin": "Чорне море", "status": "open", "statusLabel": "Відкритий", "facilities": 9, "note": "Працює з оперативними безпековими обмеженнями"}, {"name": "Ізмаїл", "locode": "UAIZM", "basin": "Дунай", "status": "open", "statusLabel": "Відкритий", "facilities": 7, "note": "Цілодобова перевалка вантажів Дунайського кластера"}, {"name": "Рені", "locode": "UAREN", "basin": "Дунай", "status": "open", "statusLabel": "Відкритий", "facilities": 5, "note": "Працює з обмеженнями за світловим часом та рівнем води"}, {"name": "Усть-Дунайськ", "locode": "UAUDY", "basin": "Дунай", "status": "open", "statusLabel": "Відкритий", "facilities": 2, "note": "Робота за заявками та погодними умовами"}, {"name": "Миколаїв", "locode": "UANLV", "basin": "Бузький лиман", "status": "closed", "statusLabel": "Закритий", "facilities": 6, "note": "Тимчасово закритий через неможливість виходу через БДЛК"}, {"name": "Ольвія", "locode": "UAOLV", "basin": "Бузький лиман", "status": "closed", "statusLabel": "Закритий", "facilities": 2, "note": "Спеціалізований порт; рух суден заблоковано"}, {"name": "Херсон", "locode": "UAKHE", "basin": "Дніпро", "status": "closed", "statusLabel": "Закритий", "facilities": 2, "note": "Закрито через воєнні дії в акваторії р. Дніпро"}, {"name": "Білгород-Дністровський", "locode": "UABGD", "basin": "Дністровський лиман", "status": "closed", "statusLabel": "Закритий", "facilities": 1, "note": "Закритий для суднозаходів; об'єкт в процесі реорганізації"}, {"name": "Скадовськ", "locode": "UASKA", "basin": "Джарилгацька зат.", "status": "closed", "statusLabel": "Закритий", "facilities": 1, "note": "Тимчасово окупований, закритий для міжнародного судноплавства"}, {"name": "Бердянськ", "locode": "UABRD", "basin": "Азовське море", "status": "closed", "statusLabel": "Закритий", "facilities": 1, "note": "Тимчасово окупований, офіційно закритий наказом МІУ"}, {"name": "Маріуполь", "locode": "UAMPW", "basin": "Азовське море", "status": "closed", "statusLabel": "Закритий", "facilities": 3, "note": "Тимчасово окупований, офіційно закритий наказом МІУ"}, {"name": "Севастополь", "locode": "UASVP", "basin": "АР Крим", "status": "inactive", "statusLabel": "Неактивний", "facilities": 0, "note": "Виведений з-під контролю; реєстрація ПЗ неактивна"}, {"name": "Керч", "locode": "UAKER", "basin": "АР Крим", "status": "inactive", "statusLabel": "Неактивний", "facilities": 0, "note": "Виведений з-під контролю; реєстрація ПЗ неактивна"}, {"name": "Феодосія", "locode": "UAFEO", "basin": "АР Крим", "status": "inactive", "statusLabel": "Неактивний", "facilities": 0, "note": "Виведений з-під контролю; реєстрація ПЗ неактивна"}, {"name": "Євпаторія", "locode": "UAEVP", "basin": "АР Крим", "status": "inactive", "statusLabel": "Неактивний", "facilities": 0, "note": "Виведений з-під контролю; реєстрація ПЗ неактивна"}, {"name": "Ялта", "locode": "UAYAL", "basin": "АР Крим", "status": "inactive", "statusLabel": "Неактивний", "facilities": 0, "note": "Виведений з-під контролю; реєстрація ПЗ неактивна"}], "portFacilities": [], "sarUnits": [], "sarKpiDetails": {}, "vesselBreakdown": [{"category": "Суховантажні та балкерні судна", "total": 42, "issc": 41, "flag": "Україна", "note": "Зернові та генеральні перевезення"}, {"category": "Танкери та газовози", "total": 14, "issc": 14, "flag": "Україна", "note": "100% чинні свідоцтва ISSC"}, {"category": "Судна забезпечення, буксири та технічний флот (>500 GT)", "total": 36, "issc": 33, "flag": "Україна", "note": "3 судна на плановому доковому ремонті"}, {"category": "Контейнеровози та судна Ro-Ro / пасажирські", "total": 9, "issc": 9, "flag": "Україна", "note": "100% відповідність Главі XI-2 SOLAS"}, {"category": "Науково-дослідні та рятувальні судна", "total": 13, "issc": 11, "flag": "Україна", "note": "2 судна у процедурі подовження ISSC"}]}</script>
+  <script id="fallback-dashboard-data" type="application/json">{"reference_date": "14.12.2026", "ministry": "Міністерство з відновлення, інфраструктури та транспорту України", "department": "Департамент морського та внутрішнього водного транспорту", "sar": {"distress24h": 1, "distressYtd": 213, "ops24h": 1, "opsYtd": 26, "rescued24h": 14, "rescuedYtd": 268, "escort24h": 6, "escortYtd": 3585, "safety24h": 9, "safetyYtd": 3394, "unitsOnDuty": 4, "unitsTotal": 7}, "vesselsSummary": {"total": 114, "isscIssued": 108}, "operatingPorts": [{"id": "pivdennyi", "name": "МТП «Південний»", "locode": "UAYUZ", "statusType": "unrestricted", "statusLabel": "Без обмежень", "format": "Цілодобово (24/7)", "berthsActive": "12 / 14", "draftMax": "18.5 м", "note": "Працює без обмежень."}, {"id": "chornomorsk", "name": "МТП «Чорноморськ»", "locode": "UAILK", "statusType": "unrestricted", "statusLabel": "Без обмежень", "format": "Цілодобово (24/7)", "berthsActive": "14 / 16", "draftMax": "14.5 м", "note": "Без обмежень по енергозабезпеченню"}, {"id": "odessa", "name": "МТП «Одеса»", "locode": "UAODS", "statusType": "unrestricted", "statusLabel": "Без обмежень", "format": "Цілодобово (24/7)", "berthsActive": "18 / 22", "draftMax": "13.5 м", "note": "Без обмежень по енергозабезпеченню"}, {"id": "izmail", "name": "МТП «Ізмаїл»", "locode": "UAIZM", "statusType": "unrestricted", "statusLabel": "Без обмежень", "format": "Цілодобово (24/7)", "berthsActive": "11 / 12", "draftMax": "7.0 м", "note": "Без обмежень по енергозабезпеченню"}, {"id": "reni", "name": "МТП «Рені»", "locode": "UAREN", "statusType": "unrestricted", "statusLabel": "Без обмежень", "format": "Цілодобово (24/7)", "berthsActive": "9 / 10", "draftMax": "7.0 м", "note": "Без обмежень. РП «Орлівка» та паромний комплекс працюють у штатному режимі."}, {"id": "ust-dunaisk", "name": "МТП «Усть-Дунайськ»", "locode": "UAUDY", "statusType": "restricted", "statusLabel": "Обмеження живлення", "format": "Обмеження живлення", "berthsActive": "3 / 4", "draftMax": "5.2 м", "note": "Обмеження живлення у Вилковому / 40 км р. Дунай"}, {"id": "mykolaiv", "name": "МТП «Миколаїв»", "locode": "UANLV", "statusType": "unrestricted", "statusLabel": "Без обмежень", "format": "Штатний режим", "berthsActive": "0 / 15", "draftMax": "10.3 м", "note": "Працює в штатному режимі"}, {"id": "olvia", "name": "СМП «Ольвія»", "locode": "UAOLV", "statusType": "unrestricted", "statusLabel": "Без обмежень", "format": "Штатний режим", "berthsActive": "0 / 7", "draftMax": "10.5 м", "note": "Працює в штатному режимі"}, {"id": "bilhorod-dnistrovskyi", "name": "МТП «Білгород-Дністровський»", "locode": "UABGD", "statusType": "unrestricted", "statusLabel": "Без обмежень", "format": "Штатний режим", "berthsActive": "2 / 5", "draftMax": "5.5 м", "note": "Працює в штатному режимі"}], "channels": [{"id": "sulina", "name": "Канал Суліна", "shortDesc": "Транзит Дунай — Чорне море", "statusType": "open", "statusLabel": "Відкрито", "maxDraft": "7.32 м", "mode": "Прохід суден відкрито", "details": "Транзитний рух у штатному режимі"}, {"id": "bystre", "name": "МПК гирло «Бистре»", "shortDesc": "Судновий хід р. Дунай — Чорне море", "statusType": "open", "statusLabel": "Відкрито", "maxDraft": "6.50 м", "mode": "Прохід суден до портів Дунаю відкрито", "details": "Прохід суден до портів Дунаю відкрито"}, {"id": "bdlk", "name": "Бузько-Дніпровсько-Лиманський канал", "shortDesc": "Підхід до портів Миколаїв та Ольвія", "statusType": "closed", "statusLabel": "Закрито", "maxDraft": "—", "mode": "Обмеження навігації воєнного стану", "details": "Обмеження навігації воєнного стану"}, {"id": "kherson-ch", "name": "Херсонський морський канал", "shortDesc": "Акваторія Дніпро-Бузького лиману", "statusType": "closed", "statusLabel": "Закрито", "maxDraft": "—", "mode": "Обмеження навігації воєнного стану", "details": "Обмеження навігації воєнного стану"}, {"id": "ua-corridor", "name": "Український морський коридор (Велика Одеса)", "shortDesc": "Одеса · Чорноморськ · Південний", "statusType": "open", "statusLabel": "Відкрито", "maxDraft": "15.0 м", "mode": "Прохід суден коридором відкрито", "details": "Прохід суден коридором до портів Великої Одеси відкрито"}], "allPortsRegistry": [{"name": "Одеса", "locode": "UAODS", "basin": "Чорне море", "status": "open", "statusLabel": "Відкритий", "facilities": 14, "note": "Працює 24/7 через Український морський коридор"}, {"name": "Чорноморськ", "locode": "UAILK", "basin": "Чорне море", "status": "open", "statusLabel": "Відкритий", "facilities": 11, "note": "Працює 24/7, задіяні контейнерні та зернові термінали"}, {"name": "Південний", "locode": "UAYUZ", "basin": "Чорне море", "status": "open", "statusLabel": "Відкритий", "facilities": 9, "note": "Працює з оперативними безпековими обмеженнями"}, {"name": "Ізмаїл", "locode": "UAIZM", "basin": "Дунай", "status": "open", "statusLabel": "Відкритий", "facilities": 7, "note": "Цілодобова перевалка вантажів Дунайського кластера"}, {"name": "Рені", "locode": "UAREN", "basin": "Дунай", "status": "open", "statusLabel": "Відкритий", "facilities": 5, "note": "Працює з обмеженнями за світловим часом та рівнем води"}, {"name": "Усть-Дунайськ", "locode": "UAUDY", "basin": "Дунай", "status": "open", "statusLabel": "Відкритий", "facilities": 2, "note": "Робота за заявками та погодними умовами"}, {"name": "Миколаїв", "locode": "UANLV", "basin": "Бузький лиман", "status": "closed", "statusLabel": "Закритий", "facilities": 6, "note": "Тимчасово закритий через неможливість виходу через БДЛК"}, {"name": "Ольвія", "locode": "UAOLV", "basin": "Бузький лиман", "status": "closed", "statusLabel": "Закритий", "facilities": 2, "note": "Спеціалізований порт; рух суден заблоковано"}, {"name": "Херсон", "locode": "UAKHE", "basin": "Дніпро", "status": "closed", "statusLabel": "Закритий", "facilities": 2, "note": "Закрито через воєнні дії в акваторії р. Дніпро"}, {"name": "Білгород-Дністровський", "locode": "UABGD", "basin": "Дністровський лиман", "status": "closed", "statusLabel": "Закритий", "facilities": 1, "note": "Закритий для суднозаходів; об'єкт в процесі реорганізації"}, {"name": "Скадовськ", "locode": "UASKA", "basin": "Джарилгацька зат.", "status": "closed", "statusLabel": "Закритий", "facilities": 1, "note": "Тимчасово окупований, закритий для міжнародного судноплавства"}, {"name": "Бердянськ", "locode": "UABRD", "basin": "Азовське море", "status": "closed", "statusLabel": "Закритий", "facilities": 1, "note": "Тимчасово окупований, офіційно закритий наказом МІУ"}, {"name": "Маріуполь", "locode": "UAMPW", "basin": "Азовське море", "status": "closed", "statusLabel": "Закритий", "facilities": 3, "note": "Тимчасово окупований, офіційно закритий наказом МІУ"}, {"name": "Севастополь", "locode": "UASVP", "basin": "АР Крим", "status": "inactive", "statusLabel": "Неактивний", "facilities": 0, "note": "Виведений з-під контролю; реєстрація ПЗ неактивна"}, {"name": "Керч", "locode": "UAKER", "basin": "АР Крим", "status": "inactive", "statusLabel": "Неактивний", "facilities": 0, "note": "Виведений з-під контролю; реєстрація ПЗ неактивна"}, {"name": "Феодосія", "locode": "UAFEO", "basin": "АР Крим", "status": "inactive", "statusLabel": "Неактивний", "facilities": 0, "note": "Виведений з-під контролю; реєстрація ПЗ неактивна"}, {"name": "Євпаторія", "locode": "UAEVP", "basin": "АР Крим", "status": "inactive", "statusLabel": "Неактивний", "facilities": 0, "note": "Виведений з-під контролю; реєстрація ПЗ неактивна"}, {"name": "Ялта", "locode": "UAYAL", "basin": "АР Крим", "status": "inactive", "statusLabel": "Неактивний", "facilities": 0, "note": "Виведений з-під контролю; реєстрація ПЗ неактивна"}], "portFacilities": [], "sarUnits": [], "sarKpiDetails": {}, "vesselBreakdown": [{"category": "Суховантажні та балкерні судна", "total": 42, "issc": 41, "flag": "Україна", "note": "Зернові та генеральні перевезення"}, {"category": "Танкери та газовози", "total": 14, "issc": 14, "flag": "Україна", "note": "100% чинні свідоцтва ISSC"}, {"category": "Судна забезпечення, буксири та технічний флот (>500 GT)", "total": 36, "issc": 33, "flag": "Україна", "note": "3 судна на плановому доковому ремонті"}, {"category": "Контейнеровози та судна Ro-Ro / пасажирські", "total": 9, "issc": 9, "flag": "Україна", "note": "100% відповідність Главі XI-2 SOLAS"}, {"category": "Науково-дослідні та рятувальні судна", "total": 13, "issc": 11, "flag": "Україна", "note": "2 судна у процедурі подовження ISSC"}]}</script>
   <script>
     (function () {
       'use strict';
@@ -772,7 +767,6 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
         anonKey: 'sb_publishable_QN5a5daGNsZSsj8jG7kUTA_RA3osyNZ'
       };
 
-      // Якщо DataPort в окремому Supabase-проєкті, вкажіть його URL та публічний ключ (або синхронізуйте через sync_script.py).
       var DATAPORT_CONFIG = {
         url: '',
         anonKey: ''
@@ -879,6 +873,31 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
           if (!k || seen[k]) continue;
           seen[k] = true;
           out.push(item);
+        }
+        return out;
+      }
+
+      function isZeroVesselBlockedPort(portName, vesselsCount) {
+        var cnt = Number(vesselsCount) || 0;
+        if (cnt > 0) return false;
+        return /(бердянськ|маріуполь|миколаїв|херсон|скадовськ|севастополь|керч|феодосія|євпаторія|ялта)/i.test(String(portName || ''));
+      }
+
+      function sanitizeCorridorRows(rows) {
+        if (!Array.isArray(rows)) return [];
+        var seen = Object.create(null);
+        var out = [];
+        for (var i = 0; i < rows.length; i++) {
+          var r = rows[i];
+          if (!r || typeof r !== 'object') continue;
+          var pName = String(r.port_name || r.port || '').trim();
+          var ves = Number(r.vessels_count != null ? r.vessels_count : r.vessels) || 0;
+          if (!pName || isZeroVesselBlockedPort(pName, ves)) continue;
+          var dtKey = String(r.report_date || r.period || r.latest_date || '').trim();
+          var dedupKey = (dtKey + '|' + pName).toLowerCase();
+          if (seen[dedupKey]) continue;
+          seen[dedupKey] = true;
+          out.push(Object.assign({}, r, { port_name: pName }));
         }
         return out;
       }
@@ -1101,7 +1120,7 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
 
         if (Array.isArray(data.portCargoStats)) state.portCargoStats = data.portCargoStats;
         if (Array.isArray(data.vesselCallsByPort)) state.vesselCallsByPort = data.vesselCallsByPort;
-        if (Array.isArray(data.corridorStats)) state.corridorStats = data.corridorStats;
+        if (Array.isArray(data.corridorStats)) state.corridorStats = sanitizeCorridorRows(data.corridorStats);
         if (Array.isArray(data.canalQueues)) state.canalQueues = data.canalQueues;
         if (data.attacksLatest && typeof data.attacksLatest === 'object') state.attacksLatest = data.attacksLatest;
         if (Array.isArray(data.attacksRecent)) state.attacksRecent = data.attacksRecent;
@@ -1365,12 +1384,13 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
       }
 
       function getLatestCorridorRows() {
-        var keys = getUniqueSortedValues(state.corridorStats, getCorridorKey);
+        var clean = sanitizeCorridorRows(state.corridorStats);
+        var keys = getUniqueSortedValues(clean, getCorridorKey);
         if (!keys.length) return { key: '', rows: [] };
         var latestKey = keys[0];
         return {
           key: latestKey,
-          rows: state.corridorStats.filter(function (r) { return getCorridorKey(r) === latestKey; })
+          rows: clean.filter(function (r) { return getCorridorKey(r) === latestKey; })
         };
       }
 
@@ -1384,20 +1404,44 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
         };
       }
 
+      function extractNumMatch(text, regexes) {
+        for (var i = 0; i < regexes.length; i++) {
+          var m = text.match(regexes[i]);
+          if (m && m[1] != null) return Number(m[1]) || 0;
+        }
+        return null;
+      }
+
       function parseQueueFromText(text) {
         var s = String(text || '');
-        var mTotal = s.match(/черг[аіу]\D{0,15}(\d+)/i) || s.match(/очіку\w*\D{0,15}(\d+)/i);
-        var mIn = s.match(/(?:вх[іід.]*|заход[уі])\D{0,12}(\d+)/i);
-        var mOut = s.match(/(?:вих[іід.]*|виход[уі])\D{0,12}(\d+)/i);
-        var mPass = s.match(/(?:пройш\w*|прохід)\D{0,15}(\d+)/i);
-        var qIn = mIn ? Number(mIn[1]) : 0;
-        var qOut = mOut ? Number(mOut[1]) : 0;
-        var qTot = (qIn + qOut) > 0 ? (qIn + qOut) : (mTotal ? Number(mTotal[1]) : 0);
+        var qIn = extractNumMatch(s, [
+          /(?:на\s*вхід|вхід|захід|на\s*захід|вх\.?)\D{0,14}(\d+)/i,
+          /(\d+)\s*(?:суд\w*\s*)?(?:на\s*вхід|вхід|захід)/i
+        ]);
+        var qOut = extractNumMatch(s, [
+          /(?:на\s*вихід|вихід|вибуття|вих\.?)\D{0,14}(\d+)/i,
+          /(\d+)\s*(?:суд\w*\s*)?(?:на\s*вихід|вихід)/i
+        ]);
+        var qTot = extractNumMatch(s, [
+          /(?:черг[аіуї]|очіку\w*|на\s*рейд\w*|на\s*якор\w*)\D{0,16}(\d+)/i,
+          /(\d+)\s*(?:суд\w*\s*)?(?:в\s*черз[іи]|очіку\w*|на\s*рейд\w*|на\s*якор\w*)/i
+        ]);
+        var mPass = extractNumMatch(s, [
+          /(?:пройш\w*|пропущ\w*|прохід|пройшло\s*каналом)\D{0,16}(\d+)/i,
+          /(\d+)\s*(?:суд\w*\s*)?(?:пройш\w*|пропущ\w*)/i
+        ]);
+
+        var resolvedIn = qIn != null ? qIn : 0;
+        var resolvedOut = qOut != null ? qOut : 0;
+        var resolvedTot = (resolvedIn + resolvedOut) > 0
+          ? (resolvedIn + resolvedOut)
+          : (qTot != null ? qTot : 0);
+
         return {
-          queue_in: qIn,
-          queue_out: qOut,
-          queue_total: qTot,
-          passed_24h: mPass ? Number(mPass[1]) : 0
+          queue_in: resolvedIn,
+          queue_out: resolvedOut,
+          queue_total: resolvedTot,
+          passed_24h: mPass != null ? mPass : 0
         };
       }
 
@@ -1420,12 +1464,15 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
             queue_total: 0,
             queue_note: ch.details || ch.mode
           });
-          var reportTxt = (base.reason || '') + ' ' + (base.summary_notes || '') + ' ' + (base.queue_note || '');
+          var reportTxt = [base.reason, base.summary_notes, base.queue_note, base.details, base.mode]
+            .filter(Boolean).join(' ');
           var parsed = parseQueueFromText(reportTxt);
           if (parsed.queue_total > 0) {
             base.queue_in = parsed.queue_in;
             base.queue_out = parsed.queue_out;
             base.queue_total = parsed.queue_total;
+          } else if ((Number(base.queue_in) || 0) + (Number(base.queue_out) || 0) > 0) {
+            base.queue_total = (Number(base.queue_in) || 0) + (Number(base.queue_out) || 0);
           }
           if (parsed.passed_24h > 0) {
             base.passed_24h = parsed.passed_24h;
@@ -1698,16 +1745,6 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
         $('attention').innerHTML = '<b class="t">' + (items.length ? 'Потребує уваги' : 'За наявними даними відхилень немає') + '</b>' + items.map(function (i) {
           return '<button type="button" class="att" style="--c:var(--' + i[2] + ')" onclick="' + i[3] + '"><strong>' + i[0] + '</strong><span>' + i[1] + '</span></button>';
         }).join('');
-      }
-
-      function openBlockList(kind) {
-        if (kind === 'channels') {
-          var c = state.channels.find(function (x) { return x.statusType === 'closed'; });
-          if (c) openChannelDetail(c.id);
-        } else {
-          var p = state.operatingPorts.find(function (x) { return x.statusType !== 'unrestricted' && x.statusType !== 'open'; });
-          if (p) openOperatingPortDetail(p.id);
-        }
       }
 
       function updateAutoRefreshUI() {
@@ -2081,6 +2118,7 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
           var callsPerCount = getUniqueSortedValues(state.vesselCallsByPort, function (r) { return r.period; });
           var latestCallsP = callsPerCount[0] || '';
           var latestCallsRows = latestCallsP ? state.vesselCallsByPort.filter(function (r) { return r.period === latestCallsP; }) : state.vesselCallsByPort;
+          var cleanCorr = sanitizeCorridorRows(state.corridorStats);
           var latestCorr = getLatestCorridorRows();
 
           renderTabs([
@@ -2113,9 +2151,9 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
             renderTableOrEmpty('<th>Період</th><th>Порт</th><th>Кластер</th><th class="num-cell">Суднозаходів</th>', pRows, 'Немає записів по суднозаходах', 'Очікування синхронізації DataPort (v_port_vessels).');
             setText('modal-footer-left', 'Період: ' + (activePer === '__all__' ? 'Усі' : formatIsoToUaDate(activePer)) + ' · Записів: ' + fPorts.length);
           } else if (state.modalFilter === 'corridor') {
-            var corrDates = getUniqueSortedValues(state.corridorStats, getCorridorKey);
+            var corrDates = getUniqueSortedValues(cleanCorr, getCorridorKey);
             var activeCorrDate = populatePeriodSelect(corrDates, null);
-            var fCorr = state.corridorStats.filter(function (r) {
+            var fCorr = cleanCorr.filter(function (r) {
               var okD = !activeCorrDate || getCorridorKey(r) === activeCorrDate;
               return okD && matchesQuery([r.port_name, r.report_date, r.period], q);
             });
@@ -2168,7 +2206,7 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
                 '<td style="font-size:var(--label-size);color:var(--mut);">' + escapeHtml(c.reason || c.queue_note || '—') + '</td>' +
               '</tr>';
             }).join('');
-            var noteBox = '<div class="detail-card"><span class="field-label">Автоматичне оновлення черги по Суліні та Бистрому зі звітів</span><span style="font-size:.85rem;">Дані оновлюються автоматично з останнього бюлетеня АМПУ в <code>Ops-Reporting</code> (якщо в описі каналу зазначено кількість суден на вхід/вихід/прохід, напр. «очікують заходу: 8, виходу: 5, пройшло: 11»).</span></div>';
+            var noteBox = '<div class="detail-card"><span class="field-label">Автоматичне оновлення черги по Суліні та Бистрому зі звітів</span><span style="font-size:.85rem;">Дані оновлюються автоматично з останнього бюлетеня АМПУ в <code>Ops-Reporting</code> (наприклад: «вхід: 8, вихід: 5, на рейді: 13, пройшло: 11»).</span></div>';
             renderTableOrEmpty('<th>Канал / Шлях</th><th>Статус</th><th class="num-cell">Прохід (24г)</th><th class="num-cell">Черга (вх/вих)</th><th class="num-cell">Черга всього</th><th>Деталі з бюлетеня</th>', qRows, 'Немає даних по каналах', 'Заповніть ops_hub.channel_queues.', noteBox);
             setText('modal-footer-left', 'Каналів: ' + fCan.length);
           }
@@ -2332,7 +2370,7 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
             ]);
           } else {
             renderTabs([
-              { key: 'all', label: 'Усі об\'єкти (' + facs.length + ')' },
+              { key: 'all', label: 'Усі об'єкти (' + facs.length + ')' },
               { key: 'acts', label: 'Акти відповідності (' + facs.filter(function (f) { return f.actValid; }).length + ')' },
               { key: 'active_plans', label: 'Діючі плани (' + facs.filter(function (f) { return f.planStatus === 'active'; }).length + ')' },
               { key: 'inactive_plans', label: 'Недіючі плани (' + facs.filter(function (f) { return f.planStatus === 'inactive'; }).length + ')' }
@@ -2687,239 +2725,238 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
         }
 
         if (Array.isArray(byTable.port_facilities) && byTable.port_facilities.length > 0) {
-          payload.portFacilities = byTable.port_facilities.map(function (f) {
+          payload.portFacilities = byTable.port_facilities.map(function (pf) {
             return {
-              id: f.id, name: f.name, port: f.port_name,
-              status: f.status, statusLabel: f.status_label,
-              secLevel: f.security_level, actCode: f.act_code,
-              actValid: Boolean(f.act_valid), planStatus: f.plan_status,
-              planLabel: f.plan_label
+              id: pf.id, name: pf.name, port: pf.port, status: pf.status,
+              statusLabel: pf.status_label, actValid: Boolean(pf.act_valid),
+              actCode: pf.act_code, planStatus: pf.plan_status,
+              planLabel: pf.plan_label, secLevel: pf.sec_level
             };
           });
         }
 
         if (Array.isArray(byTable.sar_units) && byTable.sar_units.length > 0) {
-          payload.sarUnits = byTable.sar_units.map(function (u) {
+          payload.sarUnits = byTable.sar_units.map(function (su) {
+            return { unit: su.unit, base: su.base, status: su.status, readiness: su.readiness };
+          });
+        }
+
+        if (Array.isArray(byTable.sar_kpi_events) && byTable.sar_kpi_events.length > 0) {
+          var kpiMap = {};
+          for (var j = 0; j < byTable.sar_kpi_events.length; j++) {
+            var ev = byTable.sar_kpi_events[j];
+            if (!kpiMap[ev.kpi_key]) {
+              kpiMap[ev.kpi_key] = { title: ev.kpi_title, events: [] };
+            }
+            kpiMap[ev.kpi_key].events.push({
+              time: ev.event_time, vessel: ev.vessel,
+              channel: ev.channel, action: ev.action, status: ev.status
+            });
+          }
+          payload.sarKpiDetails = kpiMap;
+        }
+
+        if (Array.isArray(byTable.vessel_breakdown) && byTable.vessel_breakdown.length > 0) {
+          payload.vesselBreakdown = byTable.vessel_breakdown.map(function (vb) {
             return {
-              unit: u.unit_name, base: u.base_name,
-              status: u.status, readiness: u.readiness
+              category: vb.category,
+              total: Number(vb.total) || 0,
+              issc: Number(vb.issc) || 0,
+              flag: vb.flag || 'Україна',
+              note: vb.note
             };
           });
         }
 
-        if (Array.isArray(byTable.sar_kpi_events)) {
-          var kpiMap = {};
-          Object.keys(state.sarKpiDetails || {}).forEach(function (k) {
-            kpiMap[k] = { title: state.sarKpiDetails[k].title, events: [] };
-          });
-          byTable.sar_kpi_events.forEach(function (ev) {
-            var k = ev.kpi_key;
-            if (!kpiMap[k]) kpiMap[k] = { title: ev.kpi_title || k, events: [] };
-            else if (ev.kpi_title) kpiMap[k].title = ev.kpi_title;
-            kpiMap[k].events.push({
-              time: ev.event_time,
-              vessel: ev.vessel,
-              channel: ev.channel,
-              action: ev.action_text,
-              status: ev.status_label
-            });
-          });
-          payload.sarKpiDetails = kpiMap;
-        }
-
-        var convRows = byTable.convention_vessels;
-        var vbRows = byTable.vessel_breakdown;
-        if (Array.isArray(convRows) && convRows.length > 0) {
-          var activeConv = dedupeBy(
-            convRows.filter(function (r) { return r.is_active !== false; }),
-            function (r) { return r.name || r.id; }
-          );
-          if (activeConv.length > 0) {
-            var isscCnt = activeConv.filter(function (r) {
-              var certExp = String(r.cert_expiry || '').trim();
-              var concl = String(r.conclusion || '').toLowerCase();
-              return certExp && !/(недійсн|анульов|призупин|відмов)/.test(concl);
-            }).length;
-            payload.vesselsSummary = { total: activeConv.length, isscIssued: isscCnt };
-            payload.vesselBreakdown = [{
-              category: 'Конвенційні судна під прапором України (convention_vessels)',
-              total: activeConv.length,
-              issc: isscCnt,
-              flag: 'Україна',
-              note: 'Активних записів: ' + activeConv.length
-            }];
-          }
-        } else if (Array.isArray(vbRows) && vbRows.length > 0) {
-          var cleanVB = dedupeBy(
-            vbRows.map(function (v) {
-              return {
-                category: v.category,
-                total: Number(v.total_vessels) || 0,
-                issc: Number(v.issc_issued) || 0,
-                flag: v.flag_state || 'Україна',
-                note: v.note || ''
-              };
-            }),
-            function (v) { return (v.category || '') + '|' + (v.flag || ''); }
-          );
-          var vbTotal = cleanVB.reduce(function (acc, v) { return acc + v.total; }, 0);
-          var vbIssc = cleanVB.reduce(function (acc, v) { return acc + v.issc; }, 0);
-          payload.vesselBreakdown = cleanVB;
-          if (vbTotal > 0) {
-            payload.vesselsSummary = { total: vbTotal, isscIssued: vbIssc };
+        if (Array.isArray(byTable.convention_vessels) && byTable.convention_vessels.length > 0) {
+          var cv = byTable.convention_vessels[0];
+          var cvTotal = Number(cv.total) || 0;
+          var cvIssc = Number(cv.issc_issued != null ? cv.issc_issued : cv.issc) || 0;
+          if (cvTotal > 0) {
+            payload.vesselsSummary = { total: cvTotal, isscIssued: cvIssc };
           }
         }
-
-        applyDataset(payload);
-        state.syncMode = coreOkCount === coreTotal ? 'supabase-ok' : 'supabase-partial';
 
         var extSpecs = [
-          { key: 'cargo',   table: 'ops_hub.get_port_cargo_summary',           fn: function () { return fetchSupabaseResource('rpc/get_port_cargo_summary', { method: 'POST', schema: 'ops_hub', body: {}, cfg: DATAPORT_CONFIG }); } },
-          { key: 'calls',   table: 'ops_hub.get_vessel_calls_summary',         fn: function () { return fetchSupabaseResource('rpc/get_vessel_calls_summary', { method: 'POST', schema: 'ops_hub', body: {}, cfg: DATAPORT_CONFIG }); } },
-          { key: 'corrAtk', table: 'ops_hub.get_corridor_and_attacks_summary', fn: function () { return fetchSupabaseResource('rpc/get_corridor_and_attacks_summary', { method: 'POST', schema: 'ops_hub', body: {}, cfg: DATAPORT_CONFIG }); } },
-          { key: 'queues',  table: 'ops_hub.v_canal_queues',                   fn: function () { return fetchSupabaseResource('v_canal_queues?select=*', { schema: 'ops_hub' }); } },
-          { key: 'inc',     table: 'ops_hub.v_ampu_incidents',                 fn: function () { return fetchSupabaseResource('v_ampu_incidents?select=*', { schema: 'ops_hub' }); } }
+          {
+            key: 'ops_hub.get_port_cargo_summary',
+            run: function () { return fetchSupabaseResource('rpc/get_port_cargo_summary', { schema: 'ops_hub', method: 'POST', body: {} }); }
+          },
+          {
+            key: 'ops_hub.get_vessel_calls_summary',
+            run: function () { return fetchSupabaseResource('rpc/get_vessel_calls_summary', { schema: 'ops_hub', method: 'POST', body: {} }); }
+          },
+          {
+            key: 'ops_hub.get_corridor_and_attacks_summary',
+            run: function () { return fetchSupabaseResource('rpc/get_corridor_and_attacks_summary', { schema: 'ops_hub', method: 'POST', body: {} }); }
+          },
+          {
+            key: 'ops_hub.v_canal_queues',
+            run: function () { return fetchSupabaseResource('v_canal_queues?select=*&order=channel_id.asc', { schema: 'ops_hub' }); }
+          },
+          {
+            key: 'ops_hub.v_ampu_incidents',
+            run: function () { return fetchSupabaseResource('v_ampu_incidents?select=*&order=report_date.desc&limit=100', { schema: 'ops_hub' }); }
+          }
         ];
 
-        var activeExt = extSpecs.filter(function (sp) {
-          return forceExtRetry || !state.extSkipAuto[sp.table];
-        });
+        var activeExt = extSpecs.filter(function (es) { return forceExtRetry || !state.extSkipAuto[es.key]; });
+        var extSettled = await Promise.allSettled(activeExt.map(function (es) { return es.run(); }));
 
-        var extRes = await Promise.allSettled(activeExt.map(function (s) { return s.fn(); }));
-        activeExt.forEach(function (sp, idx) {
-          var r = extRes[idx];
-          if (r.status === 'fulfilled' && r.value != null) {
-            delete state.extSkipAuto[sp.table];
-            var rows = Array.isArray(r.value) ? r.value : [r.value];
-            state.rawTables[sp.table] = rows;
-            state.syncDiagnostics.push({ table: sp.table, ok: true, rows: rows.length, note: 'Інтеграція (ops_hub)' });
-
-            if (sp.key === 'cargo' && Array.isArray(r.value) && r.value.length > 0) state.portCargoStats = r.value;
-            if (sp.key === 'calls' && Array.isArray(r.value) && r.value.length > 0) state.vesselCallsByPort = r.value;
-            if (sp.key === 'queues' && Array.isArray(r.value) && r.value.length > 0) state.canalQueues = r.value;
-            if (sp.key === 'inc' && Array.isArray(r.value) && r.value.length > 0) state.ampuIncidents = r.value;
-            if (sp.key === 'corrAtk' && r.value && typeof r.value === 'object') {
-              if (Array.isArray(r.value.corridor_by_port) && r.value.corridor_by_port.length > 0) state.corridorStats = r.value.corridor_by_port;
-              if (r.value.attacks_latest) state.attacksLatest = r.value.attacks_latest;
-              if (Array.isArray(r.value.attacks_recent) && r.value.attacks_recent.length > 0) state.attacksRecent = r.value.attacks_recent;
+        for (var eIdx = 0; eIdx < activeExt.length; eIdx++) {
+          var es = activeExt[eIdx];
+          var eRes = extSettled[eIdx];
+          if (eRes.status === 'fulfilled' && Array.isArray(eRes.value)) {
+            state.rawTables[es.key] = eRes.value;
+            diag.push({ table: es.key, ok: true, rows: eRes.value.length, note: 'ops_hub OK' });
+            if (es.key === 'ops_hub.get_port_cargo_summary' && eRes.value.length > 0) {
+              payload.portCargoStats = eRes.value;
+            } else if (es.key === 'ops_hub.get_vessel_calls_summary' && eRes.value.length > 0) {
+              payload.vesselCallsByPort = eRes.value;
+            } else if (es.key === 'ops_hub.get_corridor_and_attacks_summary' && eRes.value.length > 0) {
+              var corrRows = [];
+              var atkRows = [];
+              eRes.value.forEach(function (row) {
+                if (row.row_type === 'attack') atkRows.push(row);
+                else corrRows.push(row);
+              });
+              if (corrRows.length > 0) payload.corridorStats = sanitizeCorridorRows(corrRows);
+              if (atkRows.length > 0) {
+                atkRows.sort(function (a, b) { return String(b.report_date || '').localeCompare(String(a.report_date || '')); });
+                payload.attacksLatest = atkRows[0];
+                payload.attacksRecent = atkRows;
+              }
+            } else if (es.key === 'ops_hub.v_canal_queues' && eRes.value.length > 0) {
+              payload.canalQueues = eRes.value;
+            } else if (es.key === 'ops_hub.v_ampu_incidents') {
+              payload.ampuIncidents = eRes.value;
             }
           } else {
-            var reason = r.status === 'rejected' ? r.reason : null;
-            var msg = reason ? reason.message : 'Недоступно';
-            if (reason && (reason.httpStatus === 404 || reason.httpStatus === 400)) {
-              state.extSkipAuto[sp.table] = msg;
+            var eErr = eRes.status === 'rejected' && eRes.reason ? eRes.reason : new Error('Empty');
+            if (eErr.httpStatus === 400 || eErr.httpStatus === 404 || eErr.httpStatus === 401 || eErr.httpStatus === 403) {
+              state.extSkipAuto[es.key] = true;
             }
-            state.rawTables[sp.table] = [];
-            state.syncDiagnostics.push({ table: sp.table, ok: false, rows: 0, note: 'Опц. інтеграція: ' + msg });
+            diag.push({ table: es.key, ok: false, rows: 0, note: eErr.message });
           }
-        });
+        }
 
-        extSpecs.forEach(function (sp) {
-          if (state.extSkipAuto[sp.table] && !state.syncDiagnostics.some(function (d) { return d.table === sp.table; })) {
-            state.syncDiagnostics.push({ table: sp.table, ok: false, rows: 0, note: 'Пауза до ручного оновлення (' + state.extSkipAuto[sp.table] + ')' });
+        if (DATAPORT_CONFIG.url && DATAPORT_CONFIG.anonKey) {
+          var dpSpecs = [
+            { key: 'dataport.port_cargo', path: 'v_port_cargo_summary?select=*&order=period.desc&limit=100' },
+            { key: 'dataport.corridor', path: 'v_corridor_summary?select=*&order=report_date.desc&limit=50' },
+            { key: 'dataport.attacks', path: 'v_attacks_summary?select=*&order=attack_date.desc&limit=30' }
+          ];
+          var dpSettled = await Promise.allSettled(dpSpecs.map(function (ds) {
+            return fetchSupabaseResource(ds.path, { cfg: DATAPORT_CONFIG });
+          }));
+          for (var dIdx = 0; dIdx < dpSpecs.length; dIdx++) {
+            var ds = dpSpecs[dIdx];
+            var dRes = dpSettled[dIdx];
+            if (dRes.status === 'fulfilled' && Array.isArray(dRes.value) && dRes.value.length > 0) {
+              state.rawTables[ds.key] = dRes.value;
+              diag.push({ table: ds.key, ok: true, rows: dRes.value.length, note: 'DataPort OK' });
+              if (ds.key === 'dataport.port_cargo') payload.portCargoStats = dRes.value;
+              if (ds.key === 'dataport.corridor') payload.corridorStats = sanitizeCorridorRows(dRes.value);
+              if (ds.key === 'dataport.attacks') {
+                payload.attacksLatest = dRes.value[0];
+                payload.attacksRecent = dRes.value;
+              }
+            } else {
+              var dMsg = dRes.status === 'rejected' && dRes.reason ? dRes.reason.message : 'Empty';
+              diag.push({ table: ds.key, ok: false, rows: 0, note: dMsg });
+            }
           }
-        });
+        }
 
+        state.syncDiagnostics = diag;
+        applyDataset(payload);
+        state.syncMode = coreOkCount === coreTotal ? 'supabase-ok' : 'supabase-partial';
         return true;
       }
 
-      async function loadExternalJsonIfAvailable() {
-        if (window.location && window.location.protocol === 'file:') return false;
-        try {
-          var resp = await fetch('./dashboard-data.json', { cache: 'no-store' });
-          if (resp && resp.ok) {
-            applyDataset(await resp.json());
-            return true;
-          }
-        } catch (e) {}
-        return false;
-      }
-
       async function refreshLiveSource(forceExtRetry) {
-        var ok = await loadLiveDataFromSupabase(Boolean(forceExtRetry));
-        if (!ok) {
-          var jsonOk = await loadExternalJsonIfAvailable();
-          if (jsonOk) state.syncMode = 'json-fallback';
+        var loadedFromSupabase = false;
+        try {
+          loadedFromSupabase = await loadLiveDataFromSupabase(Boolean(forceExtRetry));
+        } catch (e) {
+          loadedFromSupabase = false;
+        }
+
+        if (!loadedFromSupabase) {
+          try {
+            var resp = await fetch('./dashboard-data.json?t=' + Date.now(), { cache: 'no-store' });
+            if (resp.ok) {
+              var liveJson = await resp.json();
+              applyDataset(liveJson);
+              state.syncMode = 'json-fallback';
+            }
+          } catch (e) {}
         }
         renderAll(true);
       }
 
       function bindDelegatedEvents() {
-        var opList = $('operating-ports-list');
-        if (opList) {
-          opList.addEventListener('click', function (ev) {
-            var btn = ev.target.closest('[data-action="op-port"]');
-            if (btn) openOperatingPortDetail(btn.getAttribute('data-id'));
-          });
-        }
-        var chList = $('channels-list');
-        if (chList) {
-          chList.addEventListener('click', function (ev) {
-            var btn = ev.target.closest('[data-action="channel"]');
-            if (btn) openChannelDetail(btn.getAttribute('data-id'));
-          });
-        }
-        var tabsEl = $('modal-tabs');
-        if (tabsEl) {
-          tabsEl.addEventListener('click', function (ev) {
-            var btn = ev.target.closest('[data-filter]');
-            if (btn) {
-              state.modalFilter = btn.getAttribute('data-filter');
-              state.modalPeriod = '__latest__';
-              renderActiveModalBody();
-            }
-          });
-        }
-        document.addEventListener('keydown', function (ev) {
-          if (ev.key === 'Escape') closeModal();
+        document.addEventListener('click', function (e) {
+          var rowBtn = e.target.closest('.list-row-btn');
+          if (rowBtn) {
+            var action = rowBtn.getAttribute('data-action');
+            var id = rowBtn.getAttribute('data-id');
+            if (action === 'op-port') openOperatingPortDetail(id);
+            if (action === 'channel') openChannelDetail(id);
+            return;
+          }
+
+          var tabBtn = e.target.closest('.tab-btn');
+          if (tabBtn && state.modalMode) {
+            state.modalFilter = tabBtn.getAttribute('data-filter') || 'all';
+            renderActiveModalBody();
+          }
+        });
+
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && $('modal-backdrop').classList.contains('open')) {
+            closeModal();
+          }
         });
       }
 
-      async function initDashboard() {
-        loadFallbackDataset();
+      function startTimers() {
+        setInterval(function () {
+          updateClocksAndTimestamps(false);
+          if (!state.autoRefresh) return;
+          state.countdown -= 1;
+          if (state.countdown <= 0) {
+            state.countdown = AUTO_REFRESH_PERIOD;
+            performTelemetryTick(false);
+          }
+          updateAutoRefreshUI();
+        }, 1000);
+      }
+
+      async function bootstrap() {
         loadTrendHistory();
+        loadFallbackDataset();
+        bindDelegatedEvents();
+        bindSettings();
+        applyUI();
+        renderAll(true);
+        updateClocksAndTimestamps(true);
 
         if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
           try {
             var saved = await window.notebookAppApi.getAppState();
-            if (saved && typeof saved.autoRefresh === 'boolean') state.autoRefresh = saved.autoRefresh;
+            if (saved && typeof saved === 'object') {
+              if (typeof saved.autoRefresh === 'boolean') state.autoRefresh = saved.autoRefresh;
+            }
           } catch (e) {}
         }
 
-        applyUI();
-        await loadExternalJsonIfAvailable();
-        var liveOk = await loadLiveDataFromSupabase(true);
-        if (!liveOk && state.syncMode === 'init') {
-          state.syncMode = 'offline-fallback';
-        }
-
-        renderAll(true);
+        await refreshLiveSource(false);
         updateClocksAndTimestamps(true);
         updateAutoRefreshUI();
-        bindDelegatedEvents();
-        bindSettings();
-        applyUI();
-
-        setInterval(function () {
-          updateClocksAndTimestamps(false);
-          if (state.autoRefresh) {
-            state.countdown -= 1;
-            if (state.countdown <= 0) {
-              state.countdown = AUTO_REFRESH_PERIOD;
-              performTelemetryTick(false);
-            }
-            updateAutoRefreshUI();
-          }
-        }, 1000);
-
-        if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
-          window.notebookAppApi.notifyAppReady();
-        }
+        startTimers();
       }
 
-      window.openSettings = openSettings;
-      window.toggleAmpu = toggleAmpu;
-      window.openBlockList = openBlockList;
       window.toggleAutoRefresh = toggleAutoRefresh;
       window.manualRefresh = manualRefresh;
       window.openSyncDiagnosticsModal = openSyncDiagnosticsModal;
@@ -2927,9 +2964,9 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
       window.openPortsModal = openPortsModal;
       window.openFacilitiesModal = openFacilitiesModal;
       window.openSecurityDocsModal = openSecurityDocsModal;
-      window.openSarKpiModal = openSarKpiModal;
-      window.openSarDetailsModal = openSarDetailsModal;
       window.openVesselsModal = openVesselsModal;
+      window.openSarDetailsModal = openSarDetailsModal;
+      window.openSarKpiModal = openSarKpiModal;
       window.openCargoStatsModal = openCargoStatsModal;
       window.openVesselCallsModal = openVesselCallsModal;
       window.openDamageRegistryModal = openDamageRegistryModal;
@@ -2937,11 +2974,14 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
       window.handleBackdropClick = handleBackdropClick;
       window.onModalSearch = onModalSearch;
       window.onModalPeriodChange = onModalPeriodChange;
+      window.openSettings = openSettings;
+      window.toggleAmpu = toggleAmpu;
+      window.openBlockList = openBlockList;
 
       if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initDashboard);
+        document.addEventListener('DOMContentLoaded', bootstrap);
       } else {
-        initDashboard();
+        bootstrap();
       }
     })();
   </script>

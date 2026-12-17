@@ -2613,7 +2613,7 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
               ok: true,
               rows: res.value.length,
               note: sp.table === 'sar_metrics' && res.value[0]
-                ? 'reference_date=' + (res.value[0].reference_date || '—')
+                ? 'дата: ' + formatDateNow() + ' (у БД: ' + (res.value[0].reference_date || '—') + ')'
                 : 'Завантажено'
             });
           } else {

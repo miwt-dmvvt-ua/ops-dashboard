@@ -255,6 +255,32 @@ def _try_call_rpc(
         return None
 
 
+def _stamp_reference_date_in_db(main_url: str, service_key: str) -> bool:
+    """Оновлює sar_metrics.reference_date на поточну київську дату (щоб у БД не лишалась стара дата)."""
+    if not service_key:
+        return False
+    url = f"{main_url.rstrip('/')}/rest/v1/sar_metrics?id=eq.1"
+    headers = _build_headers(
+        service_key,
+        extra={
+            "Content-Type": "application/json",
+            "Prefer": "return=minimal",
+        },
+    )
+    body = {"reference_date": _current_kyiv_date()}
+    req = Request(url, data=json.dumps(body, ensure_ascii=False).encode("utf-8"), headers=headers, method="PATCH")
+    try:
+        with urlopen(req, timeout=20):
+            return True
+    except HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace")
+        print(f"[WARN] Could not update sar_metrics.reference_date: HTTP {exc.code}: {detail}")
+        return False
+    except Exception as exc:
+        print(f"[WARN] Could not update sar_metrics.reference_date: {exc}")
+        return False
+
+
 def _push_dataport_snapshot_to_ops_hub(
     main_url: str,
     service_key: str,
@@ -827,6 +853,9 @@ def sync_data(json_path: Path) -> tuple[dict[str, Any], str]:
         payload.update(ext_only)
         payload["synced_at"] = _current_kyiv_timestamp()
         source_mode = "dataport-only" if os.environ.get("DATAPORT_SUPABASE_URL") else "local-fallback"
+
+    if source_mode == "supabase" and service_key:
+        _stamp_reference_date_in_db(supabase_url, service_key)
 
     errors = validate_dashboard_payload(payload)
     if errors:

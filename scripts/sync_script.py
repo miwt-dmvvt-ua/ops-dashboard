@@ -584,6 +584,19 @@ def _derive_dataport_meta(ext: dict[str, Any]) -> dict[str, str]:
     return meta
 
 
+def _fetch_ops_hub_view(main_url: str, key: str, view: str) -> tuple[list[dict[str, Any]] | None, str]:
+    """Читає в'юху ops_hub (дані з Ops-Reporting). Повертає (рядки, "") або (None, причина)."""
+    try:
+        return _fetch_table(main_url, key, view, order_by="", schema="ops_hub"), ""
+    except Exception as exc:
+        msg = str(exc)
+        if "HTTP 406" in msg or "PGRST106" in msg:
+            msg = ("Схема ops_hub не відкрита в API Supabase: Settings → API → Exposed schemas "
+                   "додайте ops_hub. " + msg)
+        print(f"[WARN] ops_hub.{view} не прочитано: {msg}")
+        return None, msg[:400]
+
+
 def _collect_extended_integrations(
     main_url: str,
     main_key: str,
@@ -601,14 +614,26 @@ def _collect_extended_integrations(
         "dataportMeta": fallback.get("dataportMeta", {}),
     }
 
-    if main_url and main_key:
-        queues = _try_fetch_optional_table(main_url, main_key, "v_canal_queues", order_by="", schema="ops_hub")
-        if queues:
-            ext["canalQueues"] = queues
-
-        incidents = _try_fetch_optional_table(main_url, main_key, "v_ampu_incidents", order_by="", schema="ops_hub")
-        if incidents:
-            ext["ampuIncidents"] = incidents
+    # Дані Ops-Reporting (бюлетень АМПУ) через в'юхи ops_hub. Статус кожного джерела — у JSON,
+    # щоб дашборд показував причину, якщо синхронізація не спрацювала (а не мовчки старий знімок).
+    ops_sources: list[dict[str, Any]] = []
+    ops_key = main_service_key or main_key
+    if main_url and ops_key:
+        for view, target in (("v_canal_queues", "canalQueues"), ("v_ampu_incidents", "ampuIncidents")):
+            rows, err = _fetch_ops_hub_view(main_url, ops_key, view)
+            if rows is None:
+                ops_sources.append({"table": f"ops_hub.{view}", "ok": False, "rows": 0, "note": err})
+            else:
+                ext[target] = rows
+                ops_sources.append({
+                    "table": f"ops_hub.{view}", "ok": True, "rows": len(rows),
+                    "note": "Завантажено з Ops-Reporting" if rows else "Немає записів у в'юсі (перевірте бюлетень АМПУ)",
+                })
+    else:
+        for view in ("v_canal_queues", "v_ampu_incidents"):
+            ops_sources.append({"table": f"ops_hub.{view}", "ok": False, "rows": 0,
+                                "note": "Немає підключення до Supabase (показано збережений знімок)"})
+    ext["opsReportingSync"] = {"at": _current_kyiv_timestamp(), "sources": ops_sources}
 
     dp_url = os.environ.get("DATAPORT_SUPABASE_URL", "").strip()
     dp_key = (

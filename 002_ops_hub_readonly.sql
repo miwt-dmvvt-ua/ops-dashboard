@@ -45,8 +45,9 @@ INSERT INTO ops_hub.dataport_snapshot (id) VALUES (1) ON CONFLICT (id) DO NOTHIN
 DO $do$
 BEGIN
   IF EXISTS (SELECT 1 FROM information_schema.schemata WHERE schema_name = 'ops_reporting') THEN
+    DROP VIEW IF EXISTS ops_hub.v_canal_queues;
     EXECUTE $v1$
-      CREATE OR REPLACE VIEW ops_hub.v_canal_queues AS
+      CREATE VIEW ops_hub.v_canal_queues AS
       WITH latest_ampu AS (
         SELECT id, report_date, report_time
         FROM ops_reporting.operational_reports
@@ -93,8 +94,9 @@ BEGIN
       LEFT JOIN mapped_canals mc ON mc.mapped_id = q.channel_id;
     $v1$;
 
+    DROP VIEW IF EXISTS ops_hub.v_ampu_incidents;
     EXECUTE $v2$
-      CREATE OR REPLACE VIEW ops_hub.v_ampu_incidents AS
+      CREATE VIEW ops_hub.v_ampu_incidents AS
       SELECT
         si.id,
         r.report_date,
@@ -356,7 +358,8 @@ GRANT ALL ON ALL TABLES IN SCHEMA ops_hub TO service_role;
 
 GRANT SELECT ON ALL TABLES IN SCHEMA public TO service_role;
 
-CREATE OR REPLACE VIEW ops_hub.v_ampu_incidents AS
+DROP VIEW IF EXISTS ops_hub.v_ampu_incidents;
+CREATE VIEW ops_hub.v_ampu_incidents AS
 SELECT
   si.id,
   r.report_date,

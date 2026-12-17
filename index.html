@@ -1105,6 +1105,7 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
         if (data.attacksLatest && typeof data.attacksLatest === 'object') state.attacksLatest = data.attacksLatest;
         if (Array.isArray(data.attacksRecent)) state.attacksRecent = data.attacksRecent;
         if (Array.isArray(data.ampuIncidents)) state.ampuIncidents = data.ampuIncidents;
+        if (data.opsReportingSync && typeof data.opsReportingSync === 'object') state.opsSync = data.opsReportingSync;
         if (data.dataportMeta && typeof data.dataportMeta === 'object') state.dataportMeta = data.dataportMeta;
       }
 
@@ -1844,6 +1845,10 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
         var list = filterTables
           ? state.syncDiagnostics.filter(function (d) { return filterTables.indexOf(d.table) !== -1; })
           : state.syncDiagnostics;
+        // статус в'юх Ops-Reporting (ops_hub) — лише у загальній діагностиці
+        if (!filterTables && state.opsSync && Array.isArray(state.opsSync.sources)) {
+          list = list.concat(state.opsSync.sources);
+        }
 
         return list.map(function (d) {
           var badge = d.ok
@@ -2439,13 +2444,42 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
         setText('modal-footer-right', 'ДП «АМПУ» · Оновлено: ' + getSyncStamp());
       }
 
+      // Час події у форматі «дд.мм ГГ:ХХ» або «дд.мм.рррр ГГ:ХХ» (київський час, без зсуву поясу)
+      function parseKyivEventMs(s) {
+        var m = String(s == null ? '' : s).trim().match(/^(\d{1,2})\.(\d{1,2})(?:\.(\d{4}))?\D+(\d{1,2}):(\d{2})/);
+        if (!m) return null;
+        var now = kyivParts(new Date());
+        var nowMs = Date.UTC(Number(now.year), Number(now.month) - 1, Number(now.day), Number(now.hour), Number(now.minute));
+        var year = m[3] ? Number(m[3]) : Number(now.year);
+        var ms = Date.UTC(year, Number(m[2]) - 1, Number(m[1]), Number(m[4]), Number(m[5]));
+        // без року: якщо подія «в майбутньому» більш ніж на пів року, це минулий рік
+        if (!m[3] && ms > nowMs + 183 * 864e5) ms = Date.UTC(year - 1, Number(m[2]) - 1, Number(m[1]), Number(m[4]), Number(m[5]));
+        return ms;
+      }
+
+      // Показуємо лише події за останні 24 години (до +1 год на розбіжність годинників)
+      function isWithinLast24h(ev) {
+        var evMs = parseKyivEventMs(ev && ev.time);
+        if (evMs === null) return false;
+        var now = kyivParts(new Date());
+        var nowMs = Date.UTC(Number(now.year), Number(now.month) - 1, Number(now.day), Number(now.hour), Number(now.minute));
+        var diff = evMs - nowMs;
+        return diff >= -24 * 3600 * 1000 && diff <= 3600 * 1000;
+      }
+
       function openSarKpiModal(kpiKey) {
         var item = state.sarKpiDetails[kpiKey];
         if (!item) return;
         state.modalMode = 'detail';
-        showModalShell(item.title, 'Журнал оперативної зміни КП «МПРС» за останні 24 години', false);
+        showModalShell(
+          item.title,
+          'Журнал оперативної зміни КП «МПРС» за останні 24 години · станом на ' + formatDateNow() + ' ' + formatTimeNow().slice(0, 5),
+          false
+        );
 
-        var events = Array.isArray(item.events) ? item.events : [];
+        var allEvents = Array.isArray(item.events) ? item.events : [];
+        var events = allEvents.filter(isWithinLast24h);
+        var lastKnown = allEvents.length ? String(allEvents[0].time || '—') : '';
         var rows = events.map(function (ev) {
           return '<tr>' +
             '<td style="font-family:var(--font-label);white-space:nowrap;">' + escapeHtml(ev.time) + '</td>' +
@@ -2460,7 +2494,7 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
           '<th>Час</th><th>Судно / Операція</th><th>Канал / Район</th><th>Вжиті заходи</th><th>Результат</th>',
           rows,
           'Подій за останню добу не зафіксовано',
-          'Журнал оперативної зміни порожній.'
+          lastKnown ? ('Останній запис у журналі: ' + lastKnown + ' (поза вікном 24 год).') : 'Журнал оперативної зміни порожній.'
         );
         setText('modal-footer-left', 'Записів у журналі: ' + events.length);
         setText('modal-footer-right', 'МРКЦ Одеса · Оновлено: ' + getSyncStamp());

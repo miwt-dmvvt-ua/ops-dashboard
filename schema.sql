@@ -7,7 +7,7 @@ BEGIN;
 
 CREATE TABLE IF NOT EXISTS public.sar_metrics (
     id INTEGER PRIMARY KEY DEFAULT 1 CHECK (id = 1),
-    reference_date TEXT NOT NULL DEFAULT '09.12.2026',
+    reference_date TEXT NOT NULL DEFAULT to_char(NOW() AT TIME ZONE 'Europe/Kyiv', 'DD.MM.YYYY'),
     ministry TEXT NOT NULL DEFAULT 'Міністерство з відновлення, інфраструктури та транспорту України',
     department TEXT NOT NULL DEFAULT 'Департамент морського та внутрішнього водного транспорту',
     distress_24h INTEGER NOT NULL DEFAULT 0 CHECK (distress_24h >= 0),

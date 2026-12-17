@@ -883,22 +883,23 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
         return out;
       }
 
-      function formatDateNow(dateObj) {
-        var d = dateObj || new Date();
-        return (
-          String(d.getDate()).padStart(2, '0') + '.' +
-          String(d.getMonth() + 1).padStart(2, '0') + '.' +
-          d.getFullYear()
-        );
+      // Поточна дата і час завжди за Києвом (Europe/Kyiv), незалежно від часового поясу пристрою
+      var KYIV_CLOCK_FMT = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Europe/Kyiv', year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+      });
+      function kyivParts(dateObj) {
+        var out = {};
+        KYIV_CLOCK_FMT.formatToParts(dateObj || new Date()).forEach(function (p) { out[p.type] = p.value; });
+        return out;
       }
-
+      function formatDateNow(dateObj) {
+        var p = kyivParts(dateObj);
+        return p.day + '.' + p.month + '.' + p.year;
+      }
       function formatTimeNow(dateObj) {
-        var d = dateObj || new Date();
-        return (
-          String(d.getHours()).padStart(2, '0') + ':' +
-          String(d.getMinutes()).padStart(2, '0') + ':' +
-          String(d.getSeconds()).padStart(2, '0')
-        );
+        var p = kyivParts(dateObj);
+        return p.hour + ':' + p.minute + ':' + p.second;
       }
 
       function formatSpacedNumber(num) {
@@ -1034,9 +1035,7 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
 
       function applyDataset(data) {
         if (!data || typeof data !== 'object') return;
-        if (typeof data.reference_date === 'string' && data.reference_date.trim()) {
-          state.reportDate = data.reference_date.trim();
-        }
+        // reference_date із файлу/БД ігноруємо: дата у звітах завжди поточна (див. formatDateNow)
         if (typeof data.ministry === 'string' && data.ministry.trim()) {
           setText('ministry-name', data.ministry.trim());
         }
@@ -1863,7 +1862,7 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
         state.modalMode = 'detail';
         showModalShell(
           'Діагностика синхронізації з Supabase',
-          'Фактичний стан REST-запитів до ' + SUPABASE_CONFIG.url + ' (звітна дата в БД: ' + (state.reportDate || 'не задано') + ')',
+          'Фактичний стан REST-запитів до ' + SUPABASE_CONFIG.url + ' (поточна дата: ' + formatDateNow() + ')',
           false
         );
 
@@ -1873,7 +1872,7 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
           'Запити до Supabase ще не виконувались',
           'Натисніть «Оновити дані».'
         );
-        setText('modal-footer-left', 'Режим: ' + state.syncMode + ' · reportDate: ' + (state.reportDate || '—'));
+        setText('modal-footer-left', 'Режим: ' + state.syncMode + ' · дата: ' + formatDateNow());
         setText('modal-footer-right', 'Оновлено: ' + getSyncStamp());
       }
 

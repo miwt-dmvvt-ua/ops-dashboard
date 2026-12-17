@@ -761,7 +761,7 @@ def build_payload_from_supabase(
     ext_data = _collect_extended_integrations(supabase_url, api_key, service_key, fallback)
 
     payload: dict[str, Any] = {
-        "reference_date": m.get("reference_date") or _current_kyiv_date(),
+        "reference_date": _current_kyiv_date(),  # завжди поточна дата синхронізації (Київ)
         "synced_at": _current_kyiv_timestamp(),
         "ministry": m.get("ministry") or fallback["ministry"],
         "department": m.get("department") or fallback["department"],
@@ -817,6 +817,7 @@ def sync_data(json_path: Path) -> tuple[dict[str, Any], str]:
             raise RuntimeError(f"Supabase sync failed: {exc}") from exc
     else:
         payload = dict(current)
+        payload["reference_date"] = _current_kyiv_date()  # не залишати стару дату з JSON
         ext_only = _collect_extended_integrations(
             supabase_url or DEFAULT_MAIN_SUPABASE_URL,
             supabase_key,

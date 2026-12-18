@@ -990,56 +990,82 @@ def _collect_extended_integrations(
 
 
 
-def _apply_ops_mprs_if_newer(payload: dict[str, Any], mprs_rows: list[dict[str, Any]]) -> None:
+def _apply_ops_mprs_if_newer(
+    payload: dict[str, Any],
+    mprs_rows: list[dict[str, Any]],
+    reports_rows: list[dict[str, Any]],
+) -> None:
     if not mprs_rows:
         return
-    r = mprs_rows[0]
-    def _pick(*keys: str, default: int = 0) -> int:
-        for k in keys:
-            if k in r and r[k] is not None:
-                try:
-                    return int(r[k])
-                except Exception:
-                    pass
-        return default
+    reports_by_id = {r.get("id"): r for r in (reports_rows or []) if isinstance(r, dict) and r.get("id") is not None}
 
-    rdate_raw = str(r.get("report_date") or r.get("date") or r.get("created_at") or "")[:10]
-    if not rdate_raw:
+    by_rep: dict[Any, list[dict[str, Any]]] = defaultdict(list)
+    for row in mprs_rows:
+        if isinstance(row, dict) and row.get("report_id") is not None:
+            by_rep[row["report_id"]].append(row)
+    if not by_rep:
         return
+
+    def _rep_sort_key(rid: Any) -> tuple[str, str]:
+        rep = reports_by_id.get(rid) or {}
+        dt = str(rep.get("report_date") or rep.get("period_date") or rep.get("created_at") or "")[:19]
+        tm = str(rep.get("report_time") or "")
+        return (dt, tm)
+
+    latest_rid = max(by_rep.keys(), key=_rep_sort_key)
+    rep = reports_by_id.get(latest_rid) or {}
+    rows = sorted(by_rep[latest_rid], key=lambda x: int(x.get("indicator_order") or 0))
+
+    rdate_raw = str(rep.get("report_date") or rep.get("period_date") or rep.get("created_at") or "")[:10]
     m_iso = re.match(r"^(\d{4})-(\d{2})-(\d{2})", rdate_raw)
-    ua_date = f"{m_iso.group(3)}.{m_iso.group(2)}.{m_iso.group(1)}" if m_iso else rdate_raw
+    ua_date = f"{m_iso.group(3)}.{m_iso.group(2)}.{m_iso.group(1)}" if m_iso else (rdate_raw or _current_kyiv_date())
+    rtime = str(rep.get("report_time") or "08:00")[:5]
 
-    # Оновлюємо SAR-метрики, якщо у Ops-Reporting є дані за новішу дату
-    sar = payload.get("sar") or {}
-    d24 = _pick("distress_24h", "distress_signals_24h", "signals_24h", default=sar.get("distress24h", 0))
-    dytd = _pick("distress_ytd", "distress_signals_ytd", "signals_ytd", default=sar.get("distressYtd", 0))
-    o24 = _pick("ops_24h", "sar_ops_24h", "operations_24h", default=sar.get("ops24h", 0))
-    oytd = _pick("ops_ytd", "sar_ops_ytd", "operations_ytd", default=sar.get("opsYtd", 0))
-    r24 = _pick("rescued_24h", "rescued_people_24h", default=sar.get("rescued24h", 0))
-    rytd = _pick("rescued_ytd", "rescued_people_ytd", default=sar.get("rescuedYtd", 0))
-    e24 = _pick("escort_24h", "escorted_24h", default=sar.get("escort24h", 0))
-    eytd = _pick("escort_ytd", "escorted_ytd", default=sar.get("escortYtd", 0))
-    s24 = _pick("safety_24h", "safety_msgs_24h", default=sar.get("safety24h", 0))
-    sytd = _pick("safety_ytd", "safety_msgs_ytd", default=sar.get("safetyYtd", 0))
-    u_on = _pick("units_on_duty", "ready_units", default=sar.get("unitsOnDuty", 0))
-    u_tot = max(1, _pick("units_total", "total_units", default=sar.get("unitsTotal", 1)))
+    sar = dict(payload.get("sar") or {})
+    for row in rows:
+        code = str(row.get("indicator_code") or "").lower()
+        name = str(row.get("indicator_name") or "").lower()
+        txt = f"{code} {name}"
+        d_val = int(row.get("daily_count") or 0)
+        y_val = int(row.get("ytd_count") or 0)
+        if re.search(r"(лих|distress)", txt):
+            sar["distress24h"], sar["distressYtd"] = d_val, y_val
+        elif re.search(r"(операц|ops|рятувальн.*опер)", txt):
+            sar["ops24h"], sar["opsYtd"] = d_val, y_val
+        elif re.search(r"(врятов|допомог|rescued)", txt):
+            sar["rescued24h"], sar["rescuedYtd"] = d_val, y_val
+        elif re.search(r"(супров|ескорт|escort)", txt):
+            sar["escort24h"], sar["escortYtd"] = d_val, y_val
+        elif re.search(r"(safety|безпек)", txt):
+            sar["safety24h"], sar["safetyYtd"] = d_val, y_val
+        elif re.search(r"(готовн|чергуван|одиниц|unit)", txt):
+            if d_val > 0:
+                sar["unitsOnDuty"] = d_val
+            if y_val > 0:
+                sar["unitsTotal"] = max(d_val, y_val)
 
-    payload["sar"] = {
-        "distress24h": d24, "distressYtd": dytd, "ops24h": o24, "opsYtd": oytd,
-        "rescued24h": r24, "rescuedYtd": rytd, "escort24h": e24, "escortYtd": eytd,
-        "safety24h": s24, "safetyYtd": sytd, "unitsOnDuty": u_on, "unitsTotal": u_tot,
-    }
+    payload["sar"] = sar
     payload["reference_date"] = ua_date
-    ev_time = ua_date[:5] + " " + str(r.get("report_time") or "08:00")[:5]
-    summary = str(r.get("summary") or r.get("notes") or f"Звіт КП «МПРС» з Ops-Reporting станом на {ua_date}")
-    for key, val24, val_ytd in (
-        ("distress", d24, dytd), ("operations", o24, oytd),
-        ("rescued", r24, rytd), ("escort", e24, eytd), ("safety", s24, sytd),
+    ev_time = f"{ua_date[:5]} {rtime}"
+    summary = str(rep.get("summary") or rep.get("notes") or f"Звіт КП «МПРС» з Ops-Reporting станом на {ua_date} {rtime}")
+    for key, d_k, y_k in (
+        ("distress", "distress24h", "distressYtd"),
+        ("operations", "ops24h", "opsYtd"),
+        ("rescued", "rescued24h", "rescuedYtd"),
+        ("escort", "escort24h", "escortYtd"),
+        ("safety", "safety24h", "safetyYtd"),
     ):
         blk = (payload.get("sarKpiDetails") or {}).get(key)
         if blk is not None:
-            ev = {"time": ev_time, "vessel": f"Звіт КП «МПРС» ({ua_date})", "channel": "Ops-Reporting / ДМРКЦ", "action": f"{summary} (доба: {val24}, з поч. року: {val_ytd})", "status": "Опрацьовано"}
+            ev = {
+                "time": ev_time,
+                "vessel": f"Звіт КП «МПРС» ({ua_date} {rtime})",
+                "channel": "Ops-Reporting / ДМРКЦ",
+                "action": f"{summary} (за добу: {sar.get(d_k, 0)}, з поч. року: {sar.get(y_k, 0)})",
+                "status": "Опрацьовано",
+            }
             blk["events"] = [ev] + [x for x in (blk.get("events") or []) if x.get("time") != ev_time]
+
 
 def build_payload_from_supabase(
     supabase_url: str, api_key: str, service_key: str, fallback: dict[str, Any]
@@ -1099,9 +1125,12 @@ def build_payload_from_supabase(
     )
 
     ext_data = _collect_extended_integrations(supabase_url, api_key, service_key, fallback)
-    mprs_ops = _try_fetch_optional_table(supabase_url, api_key, "v_mprs_indicators", "id.desc", schema="ops_hub")
+    mprs_ops = _try_fetch_optional_table(supabase_url, api_key, "v_mprs_indicators", "", schema="ops_hub")
     if mprs_ops:
-        ext_data["opsMprsIndicators"] = mprs_ops[:5]
+        ext_data["opsMprsIndicators"] = mprs_ops
+    op_reps = _try_fetch_optional_table(supabase_url, api_key, "v_operational_reports", "", schema="ops_hub")
+    if op_reps:
+        ext_data["opsOperationalReports"] = op_reps
     nl_needs = _try_fetch_optional_table(supabase_url, api_key, "nl_needs", "id.desc", schema="public")
     if nl_needs is not None:
         open_n = [x for x in nl_needs if str(x.get("status") or "").lower() not in ("closed", "completed", "done", "виконано", "закрито")]
@@ -1131,7 +1160,7 @@ def build_payload_from_supabase(
         "vesselBreakdown": final_vessels_rows,
     }
     payload.update(ext_data)
-    _apply_ops_mprs_if_newer(payload, ext_data.get("opsMprsIndicators") or [])
+    _apply_ops_mprs_if_newer(payload, ext_data.get("opsMprsIndicators") or [], ext_data.get("opsOperationalReports") or [])
     return payload
 
 

@@ -11,10 +11,10 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
 :root{
-  --us:1;--fit:1;--r:.5rem;
-  --bg:#e6ecf2;--card:#ffffff;--soft:#f3f6fa;--ink:#0d1f33;--mut:#4c6075;--line:#cdd7e2;
-  --primary:#1f4e79;--ok:#126b47;--warning:#945206;--error:#b12734;
-  --head:color-mix(in srgb,var(--primary) 62%,#081422);
+  --us:1;--fit:1;--r:.48rem;
+  --bg:#e7edf3;--card:#ffffff;--soft:#f4f7fa;--ink:#0d1f33;--mut:#4f6478;--line:#cfd9e4;
+  --primary:#1e4d78;--ok:#126b47;--warning:#945206;--error:#b12734;
+  --head:color-mix(in srgb,var(--primary) 64%,#071320);
   --tint:color-mix(in srgb,var(--primary) 9%,var(--card));
   color-scheme:light;
 }
@@ -22,129 +22,123 @@
 :root[data-tone=neutral]{--bg:#eceeef;--soft:#f6f7f8;--line:#d5d8dc}
 :root[data-mode=dark]{
   --bg:#0b131c;--card:#131f2b;--soft:#192837;--ink:#ebf1f7;--mut:#9cb0c4;--line:#293b4e;
-  --ok:#52c897;--warning:#ebb254;--error:#f38087;--head:#09131f;
+  --ok:#52c897;--warning:#ebb254;--error:#f38087;--head:#08121d;
   color-scheme:dark;
 }
 *{box-sizing:border-box;min-width:0}
-html{font-size:calc(clamp(10.5px,min(.82vw,1.65vh),21px)*var(--us)*var(--fit))}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 .94rem/1.28 'IBM Plex Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+html{font-size:calc(clamp(10.5px,min(.82vw,1.62vh),20.5px)*var(--us)*var(--fit))}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 .93rem/1.26 'IBM Plex Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;text-align:left}
 :focus-visible{outline:2px solid var(--primary);outline-offset:1px}
 svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 h1,h2,h3,p{margin:0}
 
-.dashboard-shell{height:100dvh;display:flex;flex-direction:column;gap:.48rem;padding:0 .85rem .55rem;overflow:hidden}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:.6rem;background:var(--head);color:#fff;margin:0 -.85rem;padding:.46rem .85rem}
-.topbar-left{display:flex;align-items:center;gap:.65rem;min-width:0}
-.ministry-emblem{display:grid;place-items:center;width:2.4rem;height:2.4rem;border-radius:var(--r);background:rgba(255,255,255,.13);color:#fff;flex-shrink:0}
-.topbar-title{font-size:1.32rem;font-weight:700;line-height:1.12}
-.topbar-org{font-size:.8rem;color:#c3d5e8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.topbar-controls{display:flex;align-items:center;gap:.4rem;flex-shrink:0}
-.clock-well{display:flex;align-items:baseline;gap:.38rem;padding:0 .35rem;font-size:.85rem}
-.clock-date{color:#c3d5e8}.clock-time{font-size:1.1rem;font-weight:600}
+.dashboard-shell{height:100dvh;display:flex;flex-direction:column;gap:.45rem;padding:0 .85rem .5rem;overflow:hidden}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:.6rem;background:var(--head);color:#fff;margin:0 -.85rem;padding:.44rem .85rem;flex-shrink:0}
+.topbar-left{display:flex;align-items:center;gap:.6rem;min-width:0}
+.ministry-emblem{display:grid;place-items:center;width:2.35rem;height:2.35rem;border-radius:var(--r);background:rgba(255,255,255,.14);color:#fff;flex-shrink:0}
+.topbar-title{font-size:1.28rem;font-weight:700;line-height:1.12}
+.topbar-org{font-size:.78rem;color:#c3d5e8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar-controls{display:flex;align-items:center;gap:.38rem;flex-shrink:0}
+.clock-well{display:flex;align-items:baseline;gap:.36rem;padding:0 .35rem;font-size:.84rem}
+.clock-date{color:#c3d5e8}.clock-time{font-size:1.08rem;font-weight:600}
 
-.btn-control,.sync-status-btn,.link-btn,.sec-total-pill,.diag-chip-btn,.tab-btn{
-  display:inline-flex;align-items:center;gap:.32rem;border:1px solid var(--line);border-radius:var(--r);
-  background:var(--card);padding:.32rem .6rem;font-size:.82rem;font-weight:500;white-space:nowrap
+.btn-control,.sync-status-btn,.link-btn,.diag-chip-btn,.tab-btn{
+  display:inline-flex;align-items:center;gap:.3rem;border:1px solid var(--line);border-radius:var(--r);
+  background:var(--card);padding:.3rem .58rem;font-size:.8rem;font-weight:500;white-space:nowrap
 }
 .topbar .btn-control,.topbar .sync-status-btn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff}
-.topbar .btn-primary-action{background:#fff;border-color:#fff;color:#081422;font-weight:600}
-.link-btn,.sec-total-pill,.diag-chip-btn{padding:.16rem .5rem;font-size:.78rem;font-weight:600;color:var(--primary);background:transparent}
+.topbar .btn-primary-action{background:#fff;border-color:#fff;color:#071320;font-weight:600}
+.link-btn,.diag-chip-btn{padding:.14rem .48rem;font-size:.76rem;font-weight:600;color:var(--primary);background:transparent}
 button:hover{border-color:var(--primary)}
-.sync-status-btn::before,.toggle-dot{content:"";width:.46rem;height:.46rem;border-radius:50%;background:var(--ok)}
+.sync-status-btn::before,.toggle-dot{content:"";width:.45rem;height:.45rem;border-radius:50%;background:var(--ok)}
 .topbar .sync-status-btn::before,.topbar .toggle-dot{background:#5be0a5}
 .sync-status-btn.warn::before{background:#ffc966}.sync-status-btn.err::before{background:#ff888f}
 [aria-pressed=false] .toggle-dot{background:#90a4b8}
 .spinning{animation:spin .5s}@keyframes spin{to{transform:rotate(360deg)}}
 
 /* Стрічка оперативної уваги */
-.attention{display:flex;align-items:stretch;gap:.42rem;flex-shrink:0}
-.attention b.t{align-self:center;font-size:.84rem;color:var(--mut);white-space:nowrap;margin-right:.1rem}
-.att{flex:1;display:flex;align-items:center;gap:.48rem;background:var(--card);border:1px solid var(--line);border-left:.28rem solid var(--c);border-radius:var(--r);padding:.26rem .6rem}
-.att strong{font-size:1.35rem;font-weight:700;color:var(--c);line-height:1}
-.att span{font-size:.82rem;font-weight:500;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.attention{display:flex;align-items:stretch;gap:.4rem;flex-shrink:0}
+.attention b.t{align-self:center;font-size:.82rem;color:var(--mut);white-space:nowrap;margin-right:.1rem}
+.att{flex:1;display:flex;align-items:center;gap:.45rem;background:var(--card);border:1px solid var(--line);border-left:.26rem solid var(--c);border-radius:var(--r);padding:.22rem .55rem}
+.att strong{font-size:1.25rem;font-weight:700;color:var(--c);line-height:1}
+.att span{font-size:.8rem;font-weight:500;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-/* Головна двоярусна сітка для керівника */
-.bridge-grid{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1.28fr) minmax(0,.92fr);gap:.5rem}
-.bridge-top{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);gap:.5rem;min-height:0}
-.bridge-right-top{display:grid;grid-template-rows:minmax(0,1.08fr) minmax(0,.82fr);gap:.5rem;min-height:0}
-.bridge-bottom{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1.15fr);gap:.5rem;min-height:0}
-[data-swap="1"] .bridge-top{order:2}
-[data-swap="1"] .bridge-bottom{order:1}
+/* 3-ярусна 12-колонкова пропорційна сітка */
+.bridge-grid{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1.22fr) minmax(0,.88fr) minmax(0,.52fr);gap:.45rem}
+.band-1{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:.45rem;min-height:0}
+.band-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr) minmax(0,1.1fr);gap:.45rem;min-height:0}
+.band-3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.45rem;min-height:0}
 
-.panel,.sec-panel{
-  display:flex;flex-direction:column;gap:.32rem;background:var(--card);border:1px solid var(--line);
-  border-radius:calc(var(--r)*1.25);padding:.48rem .7rem;min-height:0;box-shadow:0 1px 2px rgba(13,31,51,.05)
+.panel{
+  display:flex;flex-direction:column;gap:.28rem;background:var(--card);border:1px solid var(--line);
+  border-radius:calc(var(--r)*1.25);padding:.44rem .66rem;min-height:0;box-shadow:0 1px 2px rgba(13,31,51,.05)
 }
-.panel-header,.sec-header{display:flex;align-items:center;justify-content:space-between;gap:.45rem;flex-shrink:0}
-.head-text{display:flex;flex-direction:column;gap:.04rem;min-width:0}
-.panel-title,.sec-title{font-size:1.02rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.desc{font-size:.76rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.panel-actions{display:flex;align-items:center;gap:.32rem;flex-shrink:0}
-.fresh-pill{font-size:.73rem;padding:.08rem .42rem;border-radius:var(--r);background:var(--soft);border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+.panel-header{display:flex;align-items:center;justify-content:space-between;gap:.45rem;flex-shrink:0}
+.head-text{display:flex;flex-direction:column;gap:.02rem;min-width:0}
+.panel-title{font-size:.98rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.desc{font-size:.74rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.panel-actions{display:flex;align-items:center;gap:.3rem;flex-shrink:0}
+.fresh-pill{font-size:.72rem;padding:.06rem .4rem;border-radius:var(--r);background:var(--soft);border:1px solid var(--line);color:var(--mut);white-space:nowrap}
 .fresh-pill.stale{color:var(--warning);border-color:color-mix(in srgb,var(--warning) 48%,var(--line));background:color-mix(in srgb,var(--warning) 8%,var(--card))}
 
-/* Оперативна панель ДП АМПУ (ліворуч зверху) */
+/* Ярус 1.1: ДП АМПУ */
 .ampu-stats-strip{
-  display:flex;flex-wrap:wrap;gap:.38rem;align-items:center;justify-content:space-between;
-  background:var(--soft);border:1px solid var(--line);border-radius:var(--r);padding:.28rem .55rem;font-size:.8rem;flex-shrink:0
+  display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;justify-content:space-between;
+  background:var(--soft);border:1px solid var(--line);border-radius:var(--r);padding:.22rem .5rem;font-size:.78rem;flex-shrink:0
 }
-.ampu-chips{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center}
+.ampu-chips{display:flex;gap:.65rem;flex-wrap:wrap;align-items:center}
 .ampu-chip b{font-weight:700;color:var(--ink)}
 .ampu-split{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1.05fr;gap:.65rem}
 .sub-well{display:flex;flex-direction:column;min-height:0}
-.sub-well-header{display:flex;justify-content:space-between;font-size:.76rem;font-weight:600;color:var(--mut);padding-bottom:.2rem;border-bottom:1.5px solid var(--line);flex-shrink:0}
-.status-list{flex:1;display:flex;flex-direction:column;min-height:0;overflow:auto}
-.list-row-btn{display:flex;align-items:center;justify-content:space-between;gap:.4rem;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:.24rem .22rem}
+.sub-well-header{display:flex;justify-content:space-between;font-size:.73rem;font-weight:600;color:var(--mut);padding-bottom:.16rem;border-bottom:1.5px solid var(--line);flex-shrink:0}
+.status-list{flex:1;display:flex;flex-direction:column;justify-content:space-between;min-height:0;overflow:auto}
+.list-row-btn{flex:1 0 auto;display:flex;align-items:center;justify-content:space-between;gap:.4rem;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:.14rem .18rem}
 .list-row-btn:last-child{border-bottom:0}.list-row-btn:hover{background:var(--soft)}
+.port-line{display:flex;align-items:baseline;gap:.4rem;min-width:0;flex:1}
+.port-name{font-size:.82rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.port-meta{font-size:.72rem;color:var(--mut);white-space:nowrap}
 .row-main{display:flex;flex-direction:column;min-width:0;flex:1}
-.row-name{font-size:.85rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row-meta{font-size:.73rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ampu-inc-bar{
-  display:flex;align-items:center;justify-content:space-between;gap:.5rem;
-  border-top:1px solid var(--line);padding-top:.28rem;font-size:.78rem;flex-shrink:0
-}
+.row-name{font-size:.82rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-meta{font-size:.72rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ampu-inc-bar{display:flex;align-items:center;justify-content:space-between;gap:.5rem;border-top:1px solid var(--line);padding-top:.22rem;font-size:.76rem;flex-shrink:0}
 .ampu-inc-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
 
-/* Плитки КП МПРС (3x2) */
-.sar-grid{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:.38rem;min-height:0}
-.kpi-tile,.ext-tile,.sec-mini{
-  display:flex;flex-direction:column;justify-content:space-between;gap:.1rem;
-  background:var(--soft);border:1px solid var(--line);border-radius:var(--r);padding:.32rem .52rem;min-height:0;overflow:hidden
+/* Ярус 1.2: КП МПРС (3x2) */
+.sar-grid{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:.36rem;min-height:0}
+.kpi-tile,.ext-tile{
+  display:flex;flex-direction:column;justify-content:space-between;gap:.12rem;
+  background:var(--soft);border:1px solid var(--line);border-radius:var(--r);padding:.34rem .52rem;min-height:0;overflow:hidden
 }
-.kpi-label,.ext-lbl{font-size:.8rem;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kpi-figures{display:flex;align-items:baseline;justify-content:space-between;gap:.35rem}
-.kpi-hero{font-size:2.05rem;font-weight:700;line-height:1;letter-spacing:-.02em;white-space:nowrap}
-.kpi-ytd-val{font-size:.95rem;font-weight:600;color:var(--mut)}
-.kpi-sub-row{display:flex;justify-content:space-between;align-items:baseline;font-size:.72rem;color:var(--mut)}
+.kpi-label,.ext-lbl{font-size:.78rem;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi-figures{display:flex;align-items:baseline;justify-content:space-between;gap:.3rem}
+.kpi-hero{font-size:1.95rem;font-weight:700;line-height:1;letter-spacing:-.02em;white-space:nowrap}
+.kpi-ytd-val{font-size:.94rem;font-weight:600;color:var(--mut)}
+.kpi-sub-row{display:flex;justify-content:space-between;align-items:baseline;font-size:.7rem;color:var(--mut)}
 
-/* Ураження VDM + DataPort (4 плитки) */
-.ext-grid-4{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.38rem;min-height:0}
-.ext-val{font-size:1.72rem;font-weight:700;line-height:1.05;white-space:nowrap}
-.ext-sub{font-size:.73rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-
-/* Нижній лівий блок: DataPort економіка */
-.econ-grid{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.38rem;min-height:0}
-.ratio-bar{display:flex;gap:2px;height:.3rem;flex-shrink:0;border-radius:1rem;overflow:hidden;background:var(--line);width:100%}
+/* Ярус 2: 3 пропорційні аналітичні панелі */
+.cargo-2{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:.36rem;min-height:0}
+.calls-3{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.36rem;min-height:0}
+.vdm-2x2{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:.36rem;min-height:0}
+.ext-val{font-size:1.68rem;font-weight:700;line-height:1.05;white-space:nowrap}
+.vdm-2x2 .ext-val{font-size:1.42rem}
+.ext-sub{font-size:.72rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ratio-bar{display:flex;gap:2px;height:.28rem;flex-shrink:0;border-radius:1rem;overflow:hidden;background:var(--line);width:100%}
 .ratio-seg-sage,.readiness-bar-fill{background:var(--ok)}.ratio-seg-cyan{background:var(--primary)}.ratio-seg-amber{background:var(--warning)}.ratio-seg-muted{background:#8b9aa9}
-.readiness-bar-track{height:.3rem;border-radius:1rem;overflow:hidden;background:var(--line);width:100%}
+.readiness-bar-track{height:.28rem;border-radius:1rem;overflow:hidden;background:var(--line);width:100%}
 
-/* Нижній правий блок: 4 картки безпеки (2x2) */
-.compliance-grid{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:.4rem;min-height:0}
-.comp-card{display:flex;flex-direction:column;justify-content:space-between;gap:.2rem;background:var(--soft);border:1px solid var(--line);border-radius:var(--r);padding:.36rem .55rem;min-height:0}
-.comp-head{display:flex;justify-content:space-between;align-items:center;gap:.3rem}
-.comp-title{font-size:.82rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.comp-figs{display:flex;gap:.55rem;align-items:baseline;flex-wrap:wrap}
-.comp-fig{display:inline-flex;align-items:baseline;gap:.22rem}
-.comp-fig b{font-size:1.42rem;font-weight:700;line-height:1}
-.comp-fig span{font-size:.73rem;color:var(--mut)}
+/* Ярус 3: 4 рівні картки морської безпеки */
+.comp-panel{justify-content:space-between}
+.comp-figs{display:flex;align-items:baseline;justify-content:space-between;gap:.45rem;margin:.08rem 0}
+.comp-fig{display:inline-flex;align-items:baseline;gap:.24rem}
+.comp-fig b{font-size:1.58rem;font-weight:700;line-height:1}
+.comp-fig span{font-size:.74rem;color:var(--mut)}
 
 .num-sage,.accent-sage{color:var(--ok)}.num-amber,.accent-amber{color:var(--warning)}.num-error{color:var(--error)}.num-cyan,.accent-cyan{color:var(--primary)}.num-muted{color:var(--mut)}
-.badge{--c:var(--mut);display:inline-flex;padding:.1rem .44rem;border-radius:var(--r);font-size:.74rem;font-weight:600;white-space:nowrap;color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}
+.badge{--c:var(--mut);display:inline-flex;padding:.08rem .42rem;border-radius:var(--r);font-size:.72rem;font-weight:600;white-space:nowrap;color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}
 .badge-sage{--c:var(--ok)}.badge-amber{--c:var(--warning)}.badge-error{--c:var(--error)}.badge-cyan{--c:var(--primary)}
-.trend-pill svg{width:.85rem;height:.85rem;display:block}.trend-up{color:var(--primary)}.trend-down{color:var(--warning)}.trend-flat{color:var(--mut)}
-html:not([data-flat="1"]) .trend-flat,html[data-trends="0"] .trend-indicator,html:not([data-sql="1"]) .diag-chip-btn,html[data-strip="0"] .attention{display:none}
+html:not([data-sql="1"]) .diag-chip-btn,html[data-strip="0"] .attention{display:none}
 
 /* Модалки та налаштування */
 .modal-backdrop{position:fixed;inset:0;display:none;place-items:center;padding:1rem;background:rgba(6,18,30,.58);z-index:10}
@@ -194,18 +188,18 @@ html:not([data-flat="1"]) .trend-flat,html[data-trends="0"] .trend-indicator,htm
 
 html[data-blk-ampu="0"] [aria-labelledby=ampu-heading],
 html[data-blk-mprs="0"] [aria-labelledby=mprs-heading],
-html[data-blk-damage="0"] [aria-labelledby=ext-damage-heading],
 html[data-blk-cargo="0"] [aria-labelledby=econ-heading],
-html[data-blk-ports="0"] [aria-labelledby=comp-heading]{display:none}
+html[data-blk-calls="0"] [aria-labelledby=calls-heading],
+html[data-blk-damage="0"] [aria-labelledby=ext-damage-heading],
+html[data-blk-ports="0"] .band-3{display:none}
 
-@media(max-width:1024px){
+@media(max-width:1080px){
   html{font-size:calc(14px*var(--us))}.dashboard-shell{height:auto;overflow:visible}
   .topbar,.topbar-controls,.attention{flex-wrap:wrap}
-  .bridge-grid,.bridge-top,.bridge-bottom,.bridge-right-top,.ampu-split{grid-template-columns:1fr;grid-template-rows:none}
-  .econ-grid,.ext-grid-4{grid-template-columns:1fr 1fr}
+  .bridge-grid,.band-1,.band-2,.band-3,.ampu-split{grid-template-columns:1fr;grid-template-rows:none}
 }
 @media(max-width:640px){
-  .sar-grid,.econ-grid,.ext-grid-4,.compliance-grid,.set{grid-template-columns:1fr;grid-template-rows:none}
+  .sar-grid,.cargo-2,.calls-3,.vdm-2x2,.set{grid-template-columns:1fr;grid-template-rows:none}
 }
   </style>
 </head>
@@ -247,25 +241,24 @@ html[data-blk-ports="0"] [aria-labelledby=comp-heading]{display:none}
     <nav class="attention" id="attention" aria-label="Оперативна увага"></nav>
 
     <main class="bridge-grid">
-      <!-- ЯРУС 1: ОПЕРАТИВНА ОБСТАНОВКА СЬОГОДНІ -->
-      <section class="bridge-top">
-        <!-- Ліворуч: ДП «АМПУ» (порти, канали, лід, плавзасоби, події) -->
+      <!-- ЯРУС 1: ДП «АМПУ» + КП «МПРС» -->
+      <section class="band-1">
         <article class="panel" aria-labelledby="ampu-heading">
           <div class="panel-header">
             <div class="head-text">
               <h3 class="panel-title" id="ampu-heading">ДП «АМПУ» — Порти, канали та навігаційна обстановка</h3>
-              <p class="desc" id="ampu-bulletin-line">Очікування диспетчерського бюлетеня…</p>
+              <p class="desc" id="ampu-bulletin-line">Диспетчерський бюлетень…</p>
             </div>
             <div class="panel-actions">
               <span class="fresh-pill" id="ampu-fresh-pill">АМПУ: —</span>
-              <button type="button" class="diag-chip-btn" id="diag-btn-ampu" onclick="openBlockDiagnosticsModal('ampu')">SQL</button>
+              <button type="button" class="diag-chip-btn" onclick="openBlockDiagnosticsModal('ampu')">SQL</button>
               <button type="button" class="link-btn" onclick="openVesselCallsModal('canals')">Черги →</button>
             </div>
           </div>
 
           <div class="ampu-stats-strip">
             <div class="ampu-chips">
-              <span class="ampu-chip">Працює портів: <b id="ampu-working-ports">—</b></span>
+              <span class="ampu-chip">Портів: <b id="ampu-working-ports">—</b></span>
               <span class="ampu-chip">Канали: <b id="ampu-open-canals">—</b></span>
               <span class="ampu-chip">Лід: <b id="ampu-ice-state">0</b></span>
               <span class="ampu-chip">Плавзасобів: <b id="ampu-craft-count">—</b></span>
@@ -279,7 +272,7 @@ html[data-blk-ports="0"] [aria-labelledby=comp-heading]{display:none}
               <div class="status-list" id="operating-ports-list"></div>
             </div>
             <div class="sub-well">
-              <div class="sub-well-header"><span id="channels-heading">Канали та Морський коридор</span><span>Статус / Черга</span></div>
+              <div class="sub-well-header"><span id="channels-heading">Канали та Морський коридор</span><span>Статус</span></div>
               <div class="status-list" id="channels-list"></div>
             </div>
           </div>
@@ -290,115 +283,74 @@ html[data-blk-ports="0"] [aria-labelledby=comp-heading]{display:none}
           </div>
         </article>
 
-        <!-- Праворуч: КП «МПРС» + Ураження інфраструктури та суден (VDM + DataPort) -->
-        <div class="bridge-right-top">
-          <article class="panel" aria-labelledby="mprs-heading">
-            <div class="panel-header">
-              <div class="head-text">
-                <h3 class="panel-title" id="mprs-heading">КП «МПРС» — Пошуково-рятувальна служба</h3>
-                <p class="desc">Реагування за звітну добу / з початку року</p>
-              </div>
-              <div class="panel-actions">
-                <span class="fresh-pill" id="mprs-fresh-pill">Звіт: —</span>
-                <button type="button" class="diag-chip-btn" id="diag-btn-mprs" onclick="openBlockDiagnosticsModal('mprs')">SQL</button>
-                <button type="button" class="link-btn" onclick="openSarDetailsModal()">Флот (<span id="sar-units-ratio-hdr">0/0</span>) →</button>
-              </div>
+        <article class="panel" aria-labelledby="mprs-heading">
+          <div class="panel-header">
+            <div class="head-text">
+              <h3 class="panel-title" id="mprs-heading">КП «МПРС» — Пошуково-рятувальна служба</h3>
+              <p class="desc" id="mprs-sub-line">Реагування за звітну добу / з початку року</p>
             </div>
-
-            <div class="sar-grid">
-              <button type="button" class="kpi-tile" onclick="openSarKpiModal('distress')">
-                <div class="kpi-label">Сигнали лиха</div>
-                <div class="kpi-figures"><span class="kpi-hero accent-cyan" id="sar-distress-24h">0</span><span class="kpi-ytd-val" id="sar-distress-ytd">0</span></div>
-                <div class="kpi-sub-row"><span>за добу</span><span>з поч. року</span></div>
-              </button>
-
-              <button type="button" class="kpi-tile" onclick="openSarKpiModal('operations')">
-                <div class="kpi-label">Операції SAR</div>
-                <div class="kpi-figures"><span class="kpi-hero accent-cyan" id="sar-ops-24h">0</span><span class="kpi-ytd-val" id="sar-ops-ytd">0</span></div>
-                <div class="kpi-sub-row"><span>за добу</span><span>з поч. року</span></div>
-              </button>
-
-              <button type="button" class="kpi-tile" onclick="openSarKpiModal('rescued')">
-                <div class="kpi-label">Врятовано осіб</div>
-                <div class="kpi-figures"><span class="kpi-hero accent-sage" id="sar-rescued-24h">0</span><span class="kpi-ytd-val" id="sar-rescued-ytd">0</span></div>
-                <div class="kpi-sub-row"><span>за добу</span><span>з поч. року</span></div>
-              </button>
-
-              <button type="button" class="kpi-tile" onclick="openSarKpiModal('escort')">
-                <div class="kpi-label">Супровід суден</div>
-                <div class="kpi-figures"><span class="kpi-hero" id="sar-escort-24h">0</span><span class="kpi-ytd-val" id="sar-escort-ytd">0</span></div>
-                <div class="kpi-sub-row"><span>за добу</span><span>з поч. року</span></div>
-              </button>
-
-              <button type="button" class="kpi-tile" onclick="openSarKpiModal('safety')">
-                <div class="kpi-label">Повідомл. Safety</div>
-                <div class="kpi-figures"><span class="kpi-hero accent-amber" id="sar-safety-24h">0</span><span class="kpi-ytd-val" id="sar-safety-ytd">0</span></div>
-                <div class="kpi-sub-row"><span>за добу</span><span>з поч. року</span></div>
-              </button>
-
-              <button type="button" class="kpi-tile" onclick="openSarDetailsModal()">
-                <div class="kpi-label">Готовність сил</div>
-                <div class="kpi-figures"><span class="kpi-hero accent-sage" id="sar-units-ratio">0 / 0</span><span class="kpi-ytd-val" id="sar-units-pct">0%</span></div>
-                <div class="readiness-bar-track"><div class="readiness-bar-fill" id="sar-units-bar" style="width:0%"></div></div>
-              </button>
+            <div class="panel-actions">
+              <span class="fresh-pill" id="mprs-fresh-pill">Звіт: —</span>
+              <button type="button" class="diag-chip-btn" onclick="openBlockDiagnosticsModal('mprs')">SQL</button>
+              <button type="button" class="link-btn" onclick="openSarDetailsModal()">Флот (<span id="sar-units-ratio-hdr">0/0</span>) →</button>
             </div>
-          </article>
+          </div>
 
-          <article class="panel" aria-labelledby="ext-damage-heading">
-            <div class="panel-header">
-              <div class="head-text">
-                <h3 class="panel-title" id="ext-damage-heading">Воєнні втрати: інфраструктура та судна</h3>
-                <p class="desc" id="ext-damage-sub">VesselDamageMonitor · DataPort</p>
-              </div>
-              <div class="panel-actions">
-                <span class="fresh-pill" id="vdm-fresh-pill">VDM: —</span>
-                <button type="button" class="diag-chip-btn" id="diag-btn-damage" onclick="openBlockDiagnosticsModal('damage')">SQL</button>
-                <button type="button" class="link-btn" onclick="openDamageRegistryModal('vdm')">Реєстр VDM →</button>
-              </div>
-            </div>
+          <div class="sar-grid">
+            <button type="button" class="kpi-tile" onclick="openSarKpiModal('distress')">
+              <div class="kpi-label">Сигнали лиха</div>
+              <div class="kpi-figures"><span class="kpi-hero accent-cyan" id="sar-distress-24h">0</span><span class="kpi-ytd-val" id="sar-distress-ytd">0</span></div>
+              <div class="kpi-sub-row"><span>за добу</span><span>з поч. року</span></div>
+            </button>
 
-            <div class="ext-grid-4">
-              <button type="button" class="ext-tile" onclick="openDamageRegistryModal('attacks')">
-                <span class="ext-lbl">Об’єкти (DataPort)</span>
-                <span class="ext-val num-error" id="ext-dmg-objects">0</span>
-                <span class="ext-sub" id="ext-dmg-objects-sub">Δ 0</span>
-              </button>
-              <button type="button" class="ext-tile" onclick="openDamageRegistryModal('vdm')">
-                <span class="ext-lbl">Судна (VDM)</span>
-                <span class="ext-val num-amber" id="ext-dmg-vessels">0</span>
-                <span class="ext-sub" id="ext-dmg-vessels-sub">унік. 0 · повт. 0</span>
-              </button>
-              <button type="button" class="ext-tile" onclick="openDamageRegistryModal('vdm')">
-                <span class="ext-lbl">Затонулі / ТФ</span>
-                <span class="ext-val" id="ext-dmg-sunk">0</span>
-                <span class="ext-sub" id="ext-dmg-sunk-sub">ТФ: 0 · в рейсі: 0</span>
-              </button>
-              <button type="button" class="ext-tile" onclick="openDamageRegistryModal('vdm')">
-                <span class="ext-lbl">Постраждалі</span>
-                <span class="ext-val num-error" id="ext-dmg-casualties">0</span>
-                <span class="ext-sub" id="ext-dmg-casualties-sub">заг. 0 · пор. 0 · зн. 0</span>
-              </button>
-            </div>
-          </article>
-        </div>
+            <button type="button" class="kpi-tile" onclick="openSarKpiModal('operations')">
+              <div class="kpi-label">Операції SAR</div>
+              <div class="kpi-figures"><span class="kpi-hero accent-cyan" id="sar-ops-24h">0</span><span class="kpi-ytd-val" id="sar-ops-ytd">0</span></div>
+              <div class="kpi-sub-row"><span>за добу</span><span>з поч. року</span></div>
+            </button>
+
+            <button type="button" class="kpi-tile" onclick="openSarKpiModal('rescued')">
+              <div class="kpi-label">Врятовано осіб</div>
+              <div class="kpi-figures"><span class="kpi-hero accent-sage" id="sar-rescued-24h">0</span><span class="kpi-ytd-val" id="sar-rescued-ytd">0</span></div>
+              <div class="kpi-sub-row"><span>за добу</span><span>з поч. року</span></div>
+            </button>
+
+            <button type="button" class="kpi-tile" onclick="openSarKpiModal('escort')">
+              <div class="kpi-label">Супровід суден</div>
+              <div class="kpi-figures"><span class="kpi-hero" id="sar-escort-24h">0</span><span class="kpi-ytd-val" id="sar-escort-ytd">0</span></div>
+              <div class="kpi-sub-row"><span>за добу</span><span>з поч. року</span></div>
+            </button>
+
+            <button type="button" class="kpi-tile" onclick="openSarKpiModal('safety')">
+              <div class="kpi-label">Повідомл. Safety</div>
+              <div class="kpi-figures"><span class="kpi-hero accent-amber" id="sar-safety-24h">0</span><span class="kpi-ytd-val" id="sar-safety-ytd">0</span></div>
+              <div class="kpi-sub-row"><span>за добу</span><span>з поч. року</span></div>
+            </button>
+
+            <button type="button" class="kpi-tile" onclick="openSarDetailsModal()">
+              <div class="kpi-label">Готовність сил</div>
+              <div class="kpi-figures"><span class="kpi-hero accent-sage" id="sar-units-ratio">0 / 0</span><span class="kpi-ytd-val" id="sar-units-pct">0%</span></div>
+              <div class="readiness-bar-track"><div class="readiness-bar-fill" id="sar-units-bar" style="width:0%"></div></div>
+            </button>
+          </div>
+        </article>
       </section>
 
-      <!-- ЯРУС 2: ВАНТАЖООБІГ (DATAPORT) ТА БЕЗПЕКОВІ РЕЄСТРИ (ISPS / PORTSECURITY) -->
-      <section class="bridge-bottom">
+      <!-- ЯРУС 2: ЕКОНОМІЧНИЙ ПУЛЬС (DATAPORT) ТА ВОЄННІ ВТРАТИ (VDM + DATAPORT) -->
+      <section class="band-2">
         <article class="panel" aria-labelledby="econ-heading">
           <div class="panel-header">
             <div class="head-text">
-              <h3 class="panel-title" id="econ-heading">Вантажообіг та суднозаходи (DataPort)</h3>
-              <p class="desc" id="ext-cargo-period">Очікування зрізу DataPort…</p>
+              <h3 class="panel-title" id="econ-heading">Перевалка вантажів</h3>
+              <p class="desc" id="ext-cargo-period">DataPort · завантаження…</p>
             </div>
             <div class="panel-actions">
               <span class="fresh-pill" id="dp-fresh-pill">Зріз: —</span>
-              <button type="button" class="diag-chip-btn" id="diag-btn-cargo" onclick="openBlockDiagnosticsModal('cargo')">SQL</button>
               <button type="button" class="link-btn" onclick="openCargoStatsModal('all')">Порти →</button>
             </div>
           </div>
 
-          <div class="econ-grid">
+          <div class="cargo-2">
             <button type="button" class="ext-tile" onclick="openCargoStatsModal('great_odessa')">
               <span class="ext-lbl">Велика Одеса</span>
               <span class="ext-val num-cyan" id="ext-cargo-odessa">0</span>
@@ -409,76 +361,117 @@ html[data-blk-ports="0"] [aria-labelledby=comp-heading]{display:none}
               <span class="ext-val num-sage" id="ext-cargo-danube">0</span>
               <span class="ext-sub" id="ext-cargo-danube-sub">тис. т</span>
             </button>
-            <button type="button" class="ext-tile" onclick="openVesselCallsModal('ports')">
-              <span class="ext-lbl">Суднозаходи</span>
-              <span class="ext-val" id="ext-calls-ports">0</span>
-              <span class="ext-sub" id="ext-calls-ports-sub">В.О / Дун</span>
-            </button>
-            <button type="button" class="ext-tile" onclick="openVesselCallsModal('corridor')">
-              <span class="ext-lbl">Коридор (В. Одеса)</span>
-              <span class="ext-val" id="ext-calls-corridor">0</span>
-              <span class="ext-sub" id="ext-calls-corridor-sub">тис. т</span>
-            </button>
           </div>
 
-          <div class="ratio-bar" id="ext-cargo-bar" aria-hidden="true">
-            <div class="ratio-seg-cyan" style="width:0%"></div>
-            <div class="ratio-seg-sage" style="width:0%"></div>
-          </div>
+          <div class="ratio-bar" id="ext-cargo-bar"><div class="ratio-seg-cyan" style="width:0%"></div><div class="ratio-seg-sage" style="width:0%"></div></div>
         </article>
 
-        <article class="panel" aria-labelledby="comp-heading">
+        <article class="panel" aria-labelledby="calls-heading">
           <div class="panel-header">
             <div class="head-text">
-              <h3 class="panel-title" id="comp-heading">Морська безпека та реєстри (PortSecurity · ISPS · Прапор України)</h3>
-              <p class="desc">Стан портів, портових засобів, планів охорони та конвенційного флоту</p>
+              <h3 class="panel-title" id="calls-heading">Суднозаходи та пропускна здатність</h3>
+              <p class="desc" id="ext-calls-sub">Порти · Коридор · Канал Суліна</p>
             </div>
             <div class="panel-actions">
-              <button type="button" class="diag-chip-btn" id="diag-btn-ports" onclick="openBlockDiagnosticsModal('ports')">SQL</button>
-              <button type="button" class="link-btn" onclick="openPortsModal('all')">Реєстри →</button>
+              <button type="button" class="link-btn" onclick="openVesselCallsModal('ports')">Детальніше →</button>
             </div>
           </div>
 
-          <div class="compliance-grid">
-            <button type="button" class="comp-card" onclick="openPortsModal('all')">
-              <div class="comp-head"><span class="comp-title">Морські порти (<span id="sec-ports-total">0</span>)</span><span class="desc">Реєстр</span></div>
-              <div class="comp-figs">
-                <span class="comp-fig"><b class="num-sage" id="sec-ports-open">0</b><span>відкр.</span></span>
-                <span class="comp-fig"><b class="num-amber" id="sec-ports-closed">0</b><span>закр.</span></span>
-                <span class="comp-fig"><b class="num-muted" id="sec-ports-inactive">0</b><span>неакт.</span></span>
-              </div>
-              <div class="ratio-bar" id="sec-ports-bar"><div class="ratio-seg-sage"></div><div class="ratio-seg-amber"></div><div class="ratio-seg-muted"></div></div>
+          <div class="calls-3">
+            <button type="button" class="ext-tile" onclick="openVesselCallsModal('ports')">
+              <span class="ext-lbl">Порти (всього)</span>
+              <span class="ext-val" id="ext-calls-ports">0</span>
+              <span class="ext-sub" id="ext-calls-ports-sub">—</span>
             </button>
-
-            <button type="button" class="comp-card" onclick="openFacilitiesModal('all')">
-              <div class="comp-head"><span class="comp-title">Портові засоби ISPS (<span id="sec-fac-total">0</span>)</span><span class="desc" id="sec-fac-pct-lbl">0%</span></div>
-              <div class="comp-figs">
-                <span class="comp-fig"><b class="num-sage" id="sec-fac-open">0</b><span>діючих</span></span>
-                <span class="comp-fig"><b class="num-muted" id="sec-fac-inactive">0</b><span>призупинено</span></span>
-              </div>
-              <div class="ratio-bar" id="sec-fac-bar"><div class="ratio-seg-sage"></div><div class="ratio-seg-muted"></div></div>
+            <button type="button" class="ext-tile" onclick="openVesselCallsModal('corridor')">
+              <span class="ext-lbl">Коридор В.О.</span>
+              <span class="ext-val" id="ext-calls-corridor">0</span>
+              <span class="ext-sub" id="ext-calls-corridor-sub">—</span>
             </button>
-
-            <button type="button" class="comp-card" onclick="openSecurityDocsModal('all')">
-              <div class="comp-head"><span class="comp-title">Документи охорони</span><span class="desc">SoCPF / PFSP</span></div>
-              <div class="comp-figs">
-                <span class="comp-fig"><b class="num-cyan" id="sec-acts-count">0</b><span>актів</span></span>
-                <span class="comp-fig"><b class="num-sage" id="sec-plans-active">0</b><span>діючих</span></span>
-                <span class="comp-fig"><b class="num-error" id="sec-plans-inactive">0</b><span>недіючих</span></span>
-              </div>
-              <div class="ratio-bar" id="sec-docs-bar"><div class="ratio-seg-sage"></div><div class="ratio-seg-amber"></div></div>
-            </button>
-
-            <button type="button" class="comp-card" onclick="openVesselsModal()">
-              <div class="comp-head"><span class="comp-title">Судна під прапором України</span><span class="desc" id="sec-issc-hint">0% ISSC</span></div>
-              <div class="comp-figs">
-                <span class="comp-fig"><b class="num-cyan" id="sec-vessels-count">0</b><span>суден</span></span>
-                <span class="comp-fig"><b class="num-sage" id="sec-issc-count">0</b><span>чинних ISSC</span></span>
-              </div>
-              <div class="ratio-bar" id="sec-vessels-bar"><div class="ratio-seg-cyan"></div><div class="ratio-seg-amber"></div></div>
+            <button type="button" class="ext-tile" onclick="openVesselCallsModal('canals')">
+              <span class="ext-lbl">Черга Суліни</span>
+              <span class="ext-val" id="ext-sulina-queue">0</span>
+              <span class="ext-sub" id="ext-canals-sub">Бистре: 0</span>
             </button>
           </div>
         </article>
+
+        <article class="panel" aria-labelledby="ext-damage-heading">
+          <div class="panel-header">
+            <div class="head-text">
+              <h3 class="panel-title" id="ext-damage-heading">Воєнні втрати: об’єкти та флот</h3>
+              <p class="desc" id="ext-damage-sub">VesselDamageMonitor · DataPort</p>
+            </div>
+            <div class="panel-actions">
+              <span class="fresh-pill" id="vdm-fresh-pill">VDM: —</span>
+              <button type="button" class="link-btn" onclick="openDamageRegistryModal('vdm')">Реєстр VDM →</button>
+            </div>
+          </div>
+
+          <div class="vdm-2x2">
+            <button type="button" class="ext-tile" onclick="openDamageRegistryModal('attacks')">
+              <span class="ext-lbl">Об’єкти (DataPort)</span>
+              <span class="ext-val num-error" id="ext-dmg-objects">0</span>
+              <span class="ext-sub" id="ext-dmg-objects-sub">Δ 0</span>
+            </button>
+            <button type="button" class="ext-tile" onclick="openDamageRegistryModal('vdm')">
+              <span class="ext-lbl">Судна (VDM)</span>
+              <span class="ext-val num-amber" id="ext-dmg-vessels">0</span>
+              <span class="ext-sub" id="ext-dmg-vessels-sub">унік. 0 · повт. 0</span>
+            </button>
+            <button type="button" class="ext-tile" onclick="openDamageRegistryModal('vdm')">
+              <span class="ext-lbl">Затонулі / ТФ</span>
+              <span class="ext-val" id="ext-dmg-sunk">0</span>
+              <span class="ext-sub" id="ext-dmg-sunk-sub">ТФ: 0 · в рейсі: 0</span>
+            </button>
+            <button type="button" class="ext-tile" onclick="openDamageRegistryModal('vdm')">
+              <span class="ext-lbl">Постраждалі</span>
+              <span class="ext-val num-error" id="ext-dmg-casualties">0</span>
+              <span class="ext-sub" id="ext-dmg-casualties-sub">заг. 0 · пор. 0 · зн. 0</span>
+            </button>
+          </div>
+        </article>
+      </section>
+
+      <!-- ЯРУС 3: МОРСЬКА БЕЗПЕКА (4 РІВНІ КАРТКИ В ОДИН РЯД) -->
+      <section class="band-3" aria-label="Морська безпека та реєстри">
+        <button type="button" class="panel comp-panel" onclick="openPortsModal('all')">
+          <div class="panel-header"><h3 class="panel-title">Морські порти (<span id="sec-ports-total">0</span>)</h3><span class="desc">PortSecurity →</span></div>
+          <div class="comp-figs">
+            <span class="comp-fig"><b class="num-sage" id="sec-ports-open">0</b><span>відкр.</span></span>
+            <span class="comp-fig"><b class="num-amber" id="sec-ports-closed">0</b><span>закр.</span></span>
+            <span class="comp-fig"><b class="num-muted" id="sec-ports-inactive">0</b><span>неакт.</span></span>
+          </div>
+          <div class="ratio-bar" id="sec-ports-bar"><div class="ratio-seg-sage"></div><div class="ratio-seg-amber"></div><div class="ratio-seg-muted"></div></div>
+        </button>
+
+        <button type="button" class="panel comp-panel" onclick="openFacilitiesModal('all')">
+          <div class="panel-header"><h3 class="panel-title">Портові засоби (<span id="sec-fac-total">0</span>)</h3><span class="desc" id="sec-fac-pct-lbl">ISPS →</span></div>
+          <div class="comp-figs">
+            <span class="comp-fig"><b class="num-sage" id="sec-fac-open">0</b><span>діючих</span></span>
+            <span class="comp-fig"><b class="num-muted" id="sec-fac-inactive">0</b><span>призупинено</span></span>
+          </div>
+          <div class="ratio-bar" id="sec-fac-bar"><div class="ratio-seg-sage"></div><div class="ratio-seg-muted"></div></div>
+        </button>
+
+        <button type="button" class="panel comp-panel" onclick="openSecurityDocsModal('all')">
+          <div class="panel-header"><h3 class="panel-title">Документи охорони</h3><span class="desc">SoCPF / PFSP →</span></div>
+          <div class="comp-figs">
+            <span class="comp-fig"><b class="num-cyan" id="sec-acts-count">0</b><span>актів</span></span>
+            <span class="comp-fig"><b class="num-sage" id="sec-plans-active">0</b><span>діючих</span></span>
+            <span class="comp-fig"><b class="num-error" id="sec-plans-inactive">0</b><span>недіючих</span></span>
+          </div>
+          <div class="ratio-bar" id="sec-docs-bar"><div class="ratio-seg-sage"></div><div class="ratio-seg-amber"></div></div>
+        </button>
+
+        <button type="button" class="panel comp-panel" onclick="openVesselsModal()">
+          <div class="panel-header"><h3 class="panel-title">Судна під прапором UA</h3><span class="desc" id="sec-issc-hint">ISSC →</span></div>
+          <div class="comp-figs">
+            <span class="comp-fig"><b class="num-cyan" id="sec-vessels-count">0</b><span>конвенц.</span></span>
+            <span class="comp-fig"><b class="num-sage" id="sec-issc-count">0</b><span>чинних ISSC</span></span>
+          </div>
+          <div class="ratio-bar" id="sec-vessels-bar"><div class="ratio-seg-cyan"></div><div class="ratio-seg-amber"></div></div>
+        </button>
       </section>
     </main>
   </div>
@@ -527,13 +520,12 @@ html[data-blk-ports="0"] [aria-labelledby=comp-heading]{display:none}
     </div>
     <div class="modal-body" style="display:grid;gap:.6rem">
       <label class="set"><span>Режим теми</span><select data-k="mode"><option value="light">Світлий</option><option value="dark">Темний</option><option value="auto">Системний</option></select></label>
-      <div class="set"><span>Акцент</span><div class="sw"><button type="button" data-accent="#1f4e79" style="background:#1f4e79"></button><button type="button" data-accent="#1d4f9e" style="background:#1d4f9e"></button><button type="button" data-accent="#0f6b66" style="background:#0f6b66"></button><button type="button" data-accent="#3f4f63" style="background:#3f4f63"></button><input type="color" data-k="accent"></div></div>
+      <div class="set"><span>Акцент</span><div class="sw"><button type="button" data-accent="#1e4d78" style="background:#1e4d78"></button><button type="button" data-accent="#1d4f9e" style="background:#1d4f9e"></button><button type="button" data-accent="#0f6b66" style="background:#0f6b66"></button><button type="button" data-accent="#3f4f63" style="background:#3f4f63"></button><input type="color" data-k="accent"></div></div>
       <label class="set"><span>Фон</span><select data-k="tone"><option value="cool">Холодний</option><option value="neutral">Нейтральний</option><option value="warm">Теплий</option></select></label>
       <label class="set"><span>Масштаб</span><input type="range" data-k="scale" min="0.9" max="1.2" step="0.05"></label>
-      <label class="set"><span>Порядок ярусів</span><select data-k="swap"><option value="0">Оперативна обстановка зверху</option><option value="1">Економіка та безпека зверху</option></select></label>
       <label class="set"><span>Модальні вікна</span><select data-k="modal"><option value="standard">Стандартні</option><option value="compact">Компактні</option><option value="wide">На весь екран</option></select></label>
       <label class="set"><span>Оперативна увага</span><select data-k="strip"><option value="1">Показувати</option><option value="0">Приховати</option></select></label>
-      <label class="set"><span>SQL-діагностика на картках</span><select data-k="sql"><option value="0">Приховати</option><option value="1">Показувати</option></select></label>
+      <label class="set"><span>SQL-кнопки</span><select data-k="sql"><option value="0">Приховати</option><option value="1">Показувати</option></select></label>
       <label class="set"><span>Автооновлення</span><select data-k="period"><option value="30">30 сек</option><option value="60">1 хв</option><option value="300">5 хв</option></select></label>
 
       <div style="border-top:1px solid var(--line);padding-top:.55rem;display:grid;gap:.45rem">
@@ -541,16 +533,16 @@ html[data-blk-ports="0"] [aria-labelledby=comp-heading]{display:none}
         <label class="set"><span>VDM Supabase URL</span><input type="url" class="field-input" data-k="vdmUrl"></label>
         <label class="set"><span>VDM Anon Key</span><input type="text" class="field-input" data-k="vdmKey"></label>
         <label class="set"><span>VDM Таблиця</span><input type="text" class="field-input" data-k="vdmTable"></label>
-        <label class="set"><span>Або VDM JSON URL</span><input type="url" class="field-input" data-k="vdmJsonUrl"></label>
       </div>
 
       <div style="border-top:1px solid var(--line);padding-top:.55rem">
         <div style="font-size:.84rem;font-weight:600;margin-bottom:.35rem">Видимість блоків</div>
         <div class="set-blocks">
-          <label class="blk-chk"><input type="checkbox" data-k="blkAmpu"><span>ДП «АМПУ» (Порти та канали)</span></label>
+          <label class="blk-chk"><input type="checkbox" data-k="blkAmpu"><span>ДП «АМПУ»</span></label>
           <label class="blk-chk"><input type="checkbox" data-k="blkMprs"><span>КП «МПРС»</span></label>
-          <label class="blk-chk"><input type="checkbox" data-k="blkDamage"><span>Воєнні втрати (VDM / DataPort)</span></label>
-          <label class="blk-chk"><input type="checkbox" data-k="blkCargo"><span>Вантажообіг (DataPort)</span></label>
+          <label class="blk-chk"><input type="checkbox" data-k="blkCargo"><span>Перевалка (DataPort)</span></label>
+          <label class="blk-chk"><input type="checkbox" data-k="blkCalls"><span>Суднозаходи та канали</span></label>
+          <label class="blk-chk"><input type="checkbox" data-k="blkDamage"><span>Воєнні втрати (VDM)</span></label>
           <label class="blk-chk"><input type="checkbox" data-k="blkPorts"><span>Морська безпека (ISPS)</span></label>
         </div>
       </div>
@@ -572,18 +564,18 @@ html[data-blk-ports="0"] [aria-labelledby=comp-heading]{display:none}
       anonKey: 'sb_publishable_QN5a5daGNsZSsj8jG7kUTA_RA3osyNZ'
     };
 
-    var UI_KEY = 'miwt_dmvvt_ui_v5';
+    var UI_KEY = 'miwt_dmvvt_ui_v6';
     var UI_DEF = {
-      mode: 'light', accent: '#1f4e79', tone: 'cool', scale: '1', swap: '0',
-      modal: 'standard', strip: '1', trends: '1', flat: '0', sql: '0', period: '30',
-      vdmUrl: 'https://ogopbpmxpxjzvzktxder.supabase.co', vdmKey: 'sb_publishable_TW3_RvzDwi2GTaTwFNQz9Q_u3wAwLiw', vdmTable: 'vessel_incidents', vdmJsonUrl: '',
-      blkAmpu: '1', blkMprs: '1', blkDamage: '1', blkCargo: '1', blkPorts: '1'
+      mode: 'light', accent: '#1e4d78', tone: 'cool', scale: '1',
+      modal: 'standard', strip: '1', sql: '0', period: '30',
+      vdmUrl: 'https://ogopbpmxpxjzvzktxder.supabase.co', vdmKey: 'sb_publishable_TW3_RvzDwi2GTaTwFNQz9Q_u3wAwLiw', vdmTable: 'vessel_incidents',
+      blkAmpu: '1', blkMprs: '1', blkCargo: '1', blkCalls: '1', blkDamage: '1', blkPorts: '1'
     };
     var ui = Object.assign({}, UI_DEF);
     try { Object.assign(ui, JSON.parse(localStorage.getItem(UI_KEY) || '{}')); } catch (e) {}
 
     var IdbStore = (function () {
-      var DB_NAME = 'miwt_ops_cache_v2', STORE = 'kv', dbPromise = null;
+      var DB_NAME = 'miwt_ops_cache_v3', STORE = 'kv', dbPromise = null;
       function openDb() {
         if (!('indexedDB' in window)) return Promise.resolve(null);
         if (!dbPromise) {
@@ -602,8 +594,7 @@ html[data-blk-ports="0"] [aria-labelledby=comp-heading]{display:none}
             if (!db) return null;
             return new Promise(function (res) {
               var rq = db.transaction(STORE, 'readonly').objectStore(STORE).get(k);
-              rq.onsuccess = function () { res(rq.result || null); };
-              rq.onerror = function () { res(null); };
+              rq.onsuccess = function () { res(rq.result || null); }; rq.onerror = function () { res(null); };
             });
           });
         },
@@ -611,8 +602,7 @@ html[data-blk-ports="0"] [aria-labelledby=comp-heading]{display:none}
           return openDb().then(function (db) {
             if (!db) return;
             return new Promise(function (res) {
-              var tx = db.transaction(STORE, 'readwrite');
-              tx.objectStore(STORE).put(v, k);
+              var tx = db.transaction(STORE, 'readwrite'); tx.objectStore(STORE).put(v, k);
               tx.oncomplete = res; tx.onerror = res;
             });
           });
@@ -672,22 +662,13 @@ html[data-blk-ports="0"] [aria-labelledby=comp-heading]{display:none}
       var w = null, seq = 0, pend = Object.create(null);
       try {
         w = new Worker(URL.createObjectURL(new Blob([src], { type: 'application/javascript' })));
-        w.onmessage = function (ev) {
-          var p = pend[ev.data.id]; if (!p) return; delete pend[ev.data.id];
-          if (ev.data.ok) p.resolve(ev.data.result); else p.reject(new Error(ev.data.error));
-        };
+        w.onmessage = function (ev) { var p = pend[ev.data.id]; if (!p) return; delete pend[ev.data.id]; if (ev.data.ok) p.resolve(ev.data.result); else p.reject(new Error(ev.data.error)); };
       } catch (e) { w = null; }
       return {
         run: function (type, payload, transfer) {
-          if (!w) {
-            if (type === 'parseJson') return Promise.resolve(JSON.parse(payload));
-            return Promise.reject(new Error('No WebWorker'));
-          }
+          if (!w) { if (type === 'parseJson') return Promise.resolve(JSON.parse(payload)); return Promise.reject(new Error('No WebWorker')); }
           var id = ++seq;
-          return new Promise(function (resolve, reject) {
-            pend[id] = { resolve: resolve, reject: reject };
-            w.postMessage({ id: id, type: type, payload: payload }, transfer || []);
-          });
+          return new Promise(function (resolve, reject) { pend[id] = { resolve: resolve, reject: reject }; w.postMessage({ id: id, type: type, payload: payload }, transfer || []); });
         }
       };
     })();
@@ -702,13 +683,9 @@ html[data-blk-ports="0"] [aria-labelledby=comp-heading]{display:none}
     function formatTimeNow(d) { var p = kyivParts(d); return p.hour + ':' + p.minute + ':' + p.second; }
 
     var BLOCK_TABLES = {
-      mprs: { title: 'КП «МПРС»', tables: ['sar_metrics', 'sar_units', 'sar_kpi_events', 'ops_hub.v_mprs_indicators'] },
-      ampu: { title: 'ДП «АМПУ»', tables: ['operating_ports', 'channels_status', 'ops_hub.v_canal_queues', 'ops_hub.v_ampu_incidents'] },
-      ports: { title: 'Морська безпека', tables: ['seaports', 'port_facilities', 'convention_vessels'] },
-      cargo: { title: 'DataPort', tables: ['ops_hub.get_port_cargo_summary', 'ops_hub.get_vessel_calls_summary', 'ops_hub.get_corridor_and_attacks_summary'] },
-      damage: { title: 'Ураження / VDM', tables: ['VesselDamageMonitor (public.vessel_incidents)', 'ops_hub.get_corridor_and_attacks_summary', 'ops_hub.v_ampu_incidents'] }
+      mprs: { title: 'КП «МПРС»', tables: ['sar_metrics', 'sar_units', 'sar_kpi_events', 'ops_hub.v_mprs_indicators', 'ops_hub.v_operational_reports'] },
+      ampu: { title: 'ДП «АМПУ»', tables: ['operating_ports', 'channels_status', 'ops_hub.v_canal_queues', 'ops_hub.v_ampu_incidents'] }
     };
-
     var OCCUPIED_PORTS = { 'бердянськ':1, 'маріуполь':1, 'миколаїв':1, 'ольвія':1, 'херсон':1, 'скадовськ':1, 'білгород-дністровський':1, 'білгород-дн.':1 };
 
     var state = {
@@ -721,8 +698,8 @@ html[data-blk-ports="0"] [aria-labelledby=comp-heading]{display:none}
       sarUnits: [], sarKpiDetails: {}, vesselBreakdown: [], portCargoStats: [],
       vesselCallsByPort: [], corridorStats: [], canalQueues: [], attacksLatest: null,
       attacksRecent: [], ampuIncidents: [], vesselDamageMonitor: null,
-      vdmDiag: { ok: false, note: '', tables: [], url: '' },
-      dataportMeta: {}, cargoNomenclature: [], teuTotal: 0, opsSync: null,
+      opsMprsIndicators: [], opsOperationalReports: [],
+      dataportMeta: {}, opsSync: null,
       modalMode: null, modalFilter: 'all', modalPeriod: '__latest__', modalSearch: '',
       vdmFilter: { year: 'all', region: 'all', onlyCas: false, onlyRepeat: false }
     };
@@ -773,9 +750,7 @@ html[data-blk-ports="0"] [aria-labelledby=comp-heading]{display:none}
       var out = [];
       Object.keys(byPer).forEach(function (p) {
         var grp = byPer[p], sigs = Object.create(null), seen = Object.create(null);
-        grp.forEach(function (r) {
-          if ((Number(r.vessels_count) || 0) > 0) sigs[(Number(r.total_kt) || 0).toFixed(2) + '|' + (Number(r.grain_kt) || 0).toFixed(2)] = true;
-        });
+        grp.forEach(function (r) { if ((Number(r.vessels_count) || 0) > 0) sigs[(Number(r.total_kt) || 0).toFixed(2) + '|' + (Number(r.grain_kt) || 0).toFixed(2)] = true; });
         grp.forEach(function (r) {
           var pn = String(r.port_name || '').trim(), pl = pn.toLowerCase(), vc = Number(r.vessels_count) || 0;
           var sig = (Number(r.total_kt) || 0).toFixed(2) + '|' + (Number(r.grain_kt) || 0).toFixed(2);
@@ -790,6 +765,45 @@ html[data-blk-ports="0"] [aria-labelledby=comp-heading]{display:none}
         return pa !== pb ? pb.localeCompare(pa) : ((Number(b.total_kt) || 0) - (Number(a.total_kt) || 0));
       });
       return out;
+    }
+
+    function applyOpsMprsIfNewer() {
+      var mprsRows = state.opsMprsIndicators, repRows = state.opsOperationalReports;
+      if (!Array.isArray(mprsRows) || !mprsRows.length) return;
+      var byId = Object.create(null);
+      (repRows || []).forEach(function (r) { if (r && r.id != null) byId[r.id] = r; });
+      var byRep = Object.create(null);
+      mprsRows.forEach(function (row) { if (row && row.report_id != null) (byRep[row.report_id] = byRep[row.report_id] || []).push(row); });
+      var rids = Object.keys(byRep); if (!rids.length) return;
+      rids.sort(function (a, b) {
+        var ra = byId[a] || {}, rb = byId[b] || {};
+        var ka = String(ra.report_date || '') + ' ' + String(ra.report_time || ''), kb = String(rb.report_date || '') + ' ' + String(rb.report_time || '');
+        return kb !== ka ? kb.localeCompare(ka) : ((+b || 0) - (+a || 0));
+      });
+      var latestId = rids[0], rep = byId[latestId] || {}, rows = byRep[latestId];
+      var rdate = String(rep.report_date || rep.created_at || '').slice(0, 10);
+      var uaDate = rdate ? fmtUaDate(rdate) : formatDateNow(), rtime = String(rep.report_time || '08:00').slice(0, 5);
+      var sar = Object.assign({}, state.sar);
+      if (rep.units_on_duty != null) sar.unitsOnDuty = +rep.units_on_duty;
+      if (rep.units_total != null) sar.unitsTotal = Math.max(1, +rep.units_total);
+      rows.forEach(function (row) {
+        var code = String(row.indicator_code || '').toLowerCase().trim(), name = String(row.indicator_name || '').toLowerCase(), ord = +row.indicator_order || 0;
+        var dVal = +row.daily_count || 0, yVal = +row.ytd_count || 0;
+        if (code === 'distress_signals' || code === 'distress' || (!code && ord === 1) || /(сигнал.*лих|distress)/.test(name)) { sar.distress24h = dVal; sar.distressYtd = yVal; }
+        else if (code === 'sar_operations' || code === 'sar_ops' || (!code && ord === 2) || /пошуково-рятувальн.*операц/.test(name)) { sar.ops24h = dVal; sar.opsYtd = yVal; }
+        else if (code === 'rescued_people' || code === 'people_rescued' || code === 'rescued' || (!code && ord === 3) || (/(врятов|надано допомогу.*осіб)/.test(name) && name.indexOf('mas') === -1)) { sar.rescued24h = dVal; sar.rescuedYtd = yVal; }
+        else if (code === 'war_zone_escort' || code === 'escort' || (!code && ord === 7) || /(супров|ескорт|переходу суден через зону)/.test(name)) { sar.escort24h = dVal; sar.escortYtd = yVal; }
+        else if (code === 'safety_calls' || code === 'safety' || (!code && ord === 10) || /(«safety»|категорії.*безпека)/.test(name)) { sar.safety24h = dVal; sar.safetyYtd = yVal; }
+      });
+      state.sar = sar; state.reportDate = uaDate;
+      var evTime = uaDate.slice(0, 5) + ' ' + rtime;
+      var sumTxt = String(rep.summary_notes || rep.summary || ('Звіт КП «МПРС» (' + uaDate + ' ' + rtime + ')'));
+      [['distress','distress24h','distressYtd'],['operations','ops24h','opsYtd'],['rescued','rescued24h','rescuedYtd'],['escort','escort24h','escortYtd'],['safety','safety24h','safetyYtd']]
+        .forEach(function (t) {
+          var blk = state.sarKpiDetails[t[0]]; if (!blk) return;
+          var ev = { time: evTime, vessel: 'Звіт КП «МПРС» (' + uaDate + ' ' + rtime + ')', channel: 'Ops-Reporting / ДМРКЦ', action: 'За добу: ' + sar[t[1]] + ', з поч. року: ' + sar[t[2]] + '. ' + sumTxt, status: 'Опрацьовано' };
+          blk.events = [ev].concat((blk.events || []).filter(function (x) { return x.time !== evTime; }));
+        });
     }
 
     function applyDataset(data) {
@@ -815,10 +829,11 @@ html[data-blk-ports="0"] [aria-labelledby=comp-heading]{display:none}
       if (Array.isArray(data.attacksRecent)) state.attacksRecent = data.attacksRecent;
       if (Array.isArray(data.ampuIncidents)) state.ampuIncidents = data.ampuIncidents;
       if (data.vesselDamageMonitor) state.vesselDamageMonitor = data.vesselDamageMonitor;
+      if (Array.isArray(data.opsMprsIndicators)) state.opsMprsIndicators = data.opsMprsIndicators;
+      if (Array.isArray(data.opsOperationalReports)) state.opsOperationalReports = data.opsOperationalReports;
       if (data.opsReportingSync) state.opsSync = data.opsReportingSync;
       if (data.dataportMeta) state.dataportMeta = data.dataportMeta;
-      if (Array.isArray(data.cargoNomenclature)) state.cargoNomenclature = data.cargoNomenclature;
-      if (data.teuTotal != null) state.teuTotal = Number(data.teuTotal) || 0;
+      applyOpsMprsIfNewer();
     }
 
     function parseKyivEventMs(s) {
@@ -849,8 +864,7 @@ html[data-blk-ports="0"] [aria-labelledby=comp-heading]{display:none}
         var v = String(fn(list[i]) || '').trim();
         if (v && !map[v]) { map[v] = true; out.push(v); }
       }
-      out.sort().reverse();
-      return out;
+      out.sort().reverse(); return out;
     }
     function getLatestPeriodInList(list) { var v = getUniqueSortedValues(list, function (x) { return x && (x.period || (x.latest_date ? String(x.latest_date).slice(0, 7) : '')); }); return v.length ? v[0] : ''; }
     function getLatestDateInList(list) { var v = getUniqueSortedValues(list, function (x) { return x && (x.report_date || x.attack_date || x.latest_date); }); return v.length ? v[0] : ''; }
@@ -884,13 +898,13 @@ html[data-blk-ports="0"] [aria-labelledby=comp-heading]{display:none}
     function renderAll() {
       var canals = getMergedCanals();
 
-      // 1. ДП АМПУ (зведення, порти, канали, останній інцидент)
+      // 1. ДП АМПУ (парсимо без розривів по крапці всередині дати/ініціалів!)
       var summaryNote = (state.canalQueues || []).map(function (q) { return q.summary_notes; }).find(Boolean) || '';
+      var mBul = summaryNote.match(/^(№\s*[^\n]+?\d{2}\.\d{2}\.\d{4})/i);
       var mWork = summaryNote.match(/Працює портів:\s*([\d\/]+)/i);
-      var mIce = summaryNote.match(/Лід:\s*([^.]+)/i);
+      var mIce = summaryNote.match(/Лід:\s*([^.\n]+)/i);
       var mCraft = summaryNote.match(/Плавзасобів:\s*(\d+)/i);
-      var mDisp = summaryNote.match(/Диспетчер:\s*([^.]+)/i);
-      var mBul = summaryNote.match(/^(№\s*[^.]+)/i);
+      var mDisp = summaryNote.match(/Диспетчер:\s*([^\n]+?)\.?\s*$/i);
       var openCh = canals.filter(function (c) { return c.is_open; }).length;
 
       setText('ampu-bulletin-line', mBul ? ('Бюлетень ' + mBul[1]) : 'Оперативний стан портів і каналів');
@@ -898,19 +912,21 @@ html[data-blk-ports="0"] [aria-labelledby=comp-heading]{display:none}
       setText('ampu-fresh-pill', canDate ? ('АМПУ: ' + fmtUaDate(canDate)) : 'АМПУ');
       setText('ampu-working-ports', mWork ? mWork[1] : String(state.operatingPorts.length));
       setText('ampu-open-canals', openCh + '/' + canals.length);
-      setText('ampu-ice-state', mIce ? mIce[1] : '0');
+      setText('ampu-ice-state', mIce ? mIce[1] : 'портів 0, каналів 0');
       setText('ampu-craft-count', mCraft ? mCraft[1] : '—');
-      setText('ampu-dispatcher', mDisp ? ('Дисп.: ' + mDisp[1]) : '');
+      setText('ampu-dispatcher', mDisp ? ('Диспетчер: ' + mDisp[1]) : '');
 
       setText('operating-ports-heading', 'Діючі порти (' + state.operatingPorts.length + ')');
       setText('channels-heading', 'Канали та коридор (' + canals.length + ')');
 
+      // Компактні однорядкові кнопки портів — усі 9 портів вміщуються без скролу!
       var f1 = document.createDocumentFragment();
       state.operatingPorts.forEach(function (p) {
         var b = document.createElement('button'); b.type = 'button'; b.className = 'list-row-btn';
         b.setAttribute('data-action', 'op-port'); b.setAttribute('data-id', p.id);
         var bc = (p.statusType === 'unrestricted' || p.statusType === 'open') ? 'badge-sage' : (p.statusType === 'closed' ? 'badge-error' : 'badge-amber');
-        b.innerHTML = '<div class="row-main"><span class="row-name">' + esc(p.name) + '</span><span class="row-meta">' + esc(p.format + ' · ' + p.berthsActive + ' прич.') + '</span></div><span class="badge ' + bc + '">' + esc(p.statusLabel) + '</span>';
+        var shortMode = p.format.indexOf('24/7') !== -1 ? '24/7' : p.format;
+        b.innerHTML = '<div class="port-line"><span class="port-name">' + esc(p.name) + '</span><span class="port-meta">' + esc(shortMode + ' · ' + p.berthsActive) + '</span></div><span class="badge ' + bc + '">' + esc(p.statusLabel) + '</span>';
         f1.appendChild(b);
       });
       $('operating-ports-list').replaceChildren(f1);
@@ -930,7 +946,7 @@ html[data-blk-ports="0"] [aria-labelledby=comp-heading]{display:none}
       var latestIncs = latestIncDate ? state.ampuIncidents.filter(function (x) { return String(x.report_date || '') === latestIncDate; }) : [];
       setText('ampu-inc-total', state.ampuIncidents.length);
       setText('ampu-latest-inc', latestIncs.length
-        ? ('Подія (' + fmtUaDate(latestIncDate) + '): ' + latestIncs[0].port_or_area + ' — ' + String(latestIncs[0].description || '').slice(0, 78) + '…')
+        ? ('Подія (' + fmtUaDate(latestIncDate) + '): ' + latestIncs[0].port_or_area + ' — ' + String(latestIncs[0].description || '').slice(0, 74) + '…')
         : 'Нових подій АМПУ за добу немає');
 
       // 2. КП МПРС
@@ -954,10 +970,10 @@ html[data-blk-ports="0"] [aria-labelledby=comp-heading]{display:none}
           : ('Дата БД: ' + (state.reportDate || '—'));
       }
 
-      // 3. Воєнні втрати (VDM + DataPort)
+      // 3. Воєнні втрати
       var atk = state.attacksLatest || {}, vdm = state.vesselDamageMonitor, vdmSum = (vdm && vdm.summary) || null;
       setText('vdm-fresh-pill', vdm && vdm.asOfDate ? ('VDM: ' + fmtUaDate(vdm.asOfDate)) : 'VDM');
-      setText('ext-damage-sub', 'DataPort (об’єкти на ' + fmtUaDate(atk.attack_date || '') + ') · VesselDamageMonitor (' + (vdmSum ? vdmSum.totalIncidents + ' інц.' : '—') + ')');
+      setText('ext-damage-sub', 'DataPort (на ' + fmtUaDate(atk.attack_date || '') + ') · VesselDamageMonitor (' + (vdmSum ? vdmSum.totalIncidents + ' інц.' : '—') + ')');
       setText('ext-dmg-objects', fmtNum(atk.objects_damaged || 0));
       setText('ext-dmg-objects-sub', 'Δ ' + fmtDelta(atk.delta_objects || 0));
       setText('ext-dmg-vessels', fmtNum(vdmSum ? vdmSum.totalIncidents : (atk.vessels_damaged || 0)));
@@ -967,7 +983,7 @@ html[data-blk-ports="0"] [aria-labelledby=comp-heading]{display:none}
       setText('ext-dmg-casualties', fmtNum(vdmSum ? vdmSum.casualtiesTotal : (atk.casualties || 0)));
       setText('ext-dmg-casualties-sub', vdmSum ? ('заг. ' + vdmSum.killed + ' · пор. ' + vdmSum.wounded + ' · зн. ' + vdmSum.missing) : 'DataPort');
 
-      // 4. DataPort Економіка (виправлено пошук Великої Одеси в Коридорі)
+      // 4. DataPort Економіка
       var latestCargoPer = getLatestPeriodInList(state.portCargoStats);
       var cargoRows = latestCargoPer ? state.portCargoStats.filter(function (r) { return r.period === latestCargoPer; }) : state.portCargoStats;
       var odessaKt = 0, danubeKt = 0, oExp = 0, dExp = 0, dGrain = 0;
@@ -978,7 +994,7 @@ html[data-blk-ports="0"] [aria-labelledby=comp-heading]{display:none}
       });
       var cDate = getLatestDateInList(cargoRows) || (state.dataportMeta && state.dataportMeta.cargoLatestDate) || latestCargoPer;
       setText('dp-fresh-pill', cDate ? ('Зріз: ' + fmtUaDate(cDate)) : 'Зріз: —');
-      setText('ext-cargo-period', 'Період: ' + fmtUaDate(latestCargoPer || cDate) + ' · Експорт, зернові та суднозаходи');
+      setText('ext-cargo-period', 'Період: ' + fmtUaDate(latestCargoPer || cDate) + ' · тис. тонн');
       setText('ext-cargo-odessa', fmtKt(odessaKt));
       setText('ext-cargo-odessa-sub', 'експ. ' + fmtKt(oExp) + ' тис. т');
       setText('ext-cargo-danube', fmtKt(danubeKt));
@@ -996,7 +1012,6 @@ html[data-blk-ports="0"] [aria-labelledby=comp-heading]{display:none}
       setText('ext-calls-ports', fmtNum(totCalls));
       setText('ext-calls-ports-sub', 'В.О: ' + cO + ' / Дун: ' + cD);
 
-      // Знаходимо найсвіжіший період коридору, де є порти Великої Одеси (з фолбеком на cO / odessaKt)
       var corrPeriods = getUniqueSortedValues(state.corridorStats, function (r) { return r.period; });
       var corrUsedPer = '', corrOdessa = [];
       for (var ci = 0; ci < corrPeriods.length; ci++) {
@@ -1010,7 +1025,13 @@ html[data-blk-ports="0"] [aria-labelledby=comp-heading]{display:none}
       setText('ext-calls-corridor', fmtNum(corrVessels));
       setText('ext-calls-corridor-sub', fmtKt(corrKt) + ' тис. т · ' + fmtUaDate(corrUsedPer || callsPer));
 
-      // 5. Морська безпека 2x2
+      var sulina = canals.find(function (c) { return c.channel_id === 'sulina'; });
+      var bystre = canals.find(function (c) { return c.channel_id === 'bystre'; });
+      setText('ext-sulina-queue', String(sulina ? sulina.queue_total : 0));
+      setText('ext-canals-sub', 'Бистре: ' + (bystre ? bystre.passed_24h : 0) + ' за добу');
+      setText('ext-calls-sub', 'Порти: ' + fmtUaDate(callsPer) + (canDate ? (' · Канали: ' + fmtUaDate(canDate)) : ''));
+
+      // 5. Ярус 3: 4 картки безпеки
       var ports = state.allPortsRegistry;
       var pO = ports.filter(function (p) { return p.status === 'open'; }).length;
       var pC = ports.filter(function (p) { return p.status === 'closed'; }).length;
@@ -1024,7 +1045,7 @@ html[data-blk-ports="0"] [aria-labelledby=comp-heading]{display:none}
       var fI = facs.filter(function (f) { return f.status === 'inactive'; }).length;
       setText('sec-fac-total', facs.length);
       setText('sec-fac-open', fO); setText('sec-fac-inactive', fI);
-      setText('sec-fac-pct-lbl', fmtPct(fO, facs.length) + ' діючих');
+      setText('sec-fac-pct-lbl', fmtPct(fO, facs.length) + ' діючих →');
       updateRatioBar('sec-fac-bar', [fO, fI]);
 
       var acts = facs.filter(function (f) { return f.actValid; }).length;
@@ -1035,27 +1056,25 @@ html[data-blk-ports="0"] [aria-labelledby=comp-heading]{display:none}
 
       var vTot = Number(state.vesselsSummary.total) || 0, vIssc = Number(state.vesselsSummary.isscIssued) || 0;
       setText('sec-vessels-count', vTot); setText('sec-issc-count', vIssc);
-      setText('sec-issc-hint', fmtPct(vIssc, vTot) + ' ISSC');
+      setText('sec-issc-hint', fmtPct(vIssc, vTot) + ' ISSC →');
       updateRatioBar('sec-vessels-bar', [vIssc, Math.max(0, vTot - vIssc)]);
 
-      // 6. Динамічна стрічка «Оперативна увага» (тільки реальні відхилення доби, без постійного шуму БДЛК/ХМК)
+      // 6. Оперативна увага
       var limitedPorts = state.operatingPorts.filter(function (p) { return p.statusType !== 'unrestricted' && p.statusType !== 'open'; });
-      var sulina = canals.find(function (c) { return c.channel_id === 'sulina'; });
       var sulQ = sulina ? sulina.queue_total : 0;
-      var iceCount = 0;
-      if (mIce) { (mIce[1].match(/\d+/g) || []).forEach(function (x) { iceCount += Number(x) || 0; }); }
+      var iceCount = 0; if (mIce) { (mIce[1].match(/\d+/g) || []).forEach(function (x) { iceCount += Number(x) || 0; }); }
 
       var alerts = [
         [limitedPorts.length, limitedPorts.length === 1 ? ('Обмеження: ' + limitedPorts[0].name.replace(/МТП\s*/g, '')) : 'Порти з обмеженнями', 'warning', "openOperatingPortDetail('" + ((limitedPorts[0] && limitedPorts[0].id) || '') + "')"],
         [sulQ, 'Черга Суліни (' + (sulina ? (sulina.queue_in + ' вх / ' + sulina.queue_out + ' вих') : '') + ')', 'warning', "openVesselCallsModal('canals')"],
         [latestIncs.length, 'Інцидент АМПУ (' + fmtUaDate(latestIncDate) + ')', 'error', "openDamageRegistryModal('incidents')"],
         [iceCount, 'Льодові обмеження', 'cyan', "openVesselCallsModal('canals')"],
-        [!sarInfo.isFresh && sarInfo.latestTime ? 1 : 0, 'Звіт МПРС не оновлено (від ' + sarInfo.latestTime + ')', 'warning', "openSarKpiModal('distress')"]
+        [!sarInfo.isFresh && sarInfo.latestTime ? 1 : 0, 'Звіт МПРС від ' + sarInfo.latestTime + ' (потребує оновлення)', 'warning', "openSarKpiModal('distress')"]
       ].filter(function (a) { return a[0] > 0; });
 
       var nav = $('attention'), frag = document.createDocumentFragment();
       var lbl = document.createElement('b'); lbl.className = 't';
-      lbl.textContent = alerts.length ? 'Оперативна увага' : 'Критичних відхилень за добу немає';
+      lbl.textContent = alerts.length ? 'Оперативна увага' : 'Відхилень за добу немає';
       frag.appendChild(lbl);
       alerts.forEach(function (a) {
         var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'att';
@@ -1143,7 +1162,7 @@ html[data-blk-ports="0"] [aria-labelledby=comp-heading]{display:none}
       var now = kyivParts(new Date()), nowMs = Date.UTC(+now.year, +now.month - 1, +now.day, +now.hour, +now.minute);
       var recent = allEvents.filter(function (ev) { var ms = parseKyivEventMs(ev && ev.time); return ms !== null && (nowMs - ms) <= 36 * 3600 * 1000 && (ms - nowMs) <= 3600 * 1000; });
       var toShow = recent.length ? recent : allEvents;
-      var prefix = (!recent.length && allEvents.length) ? '<div class="notice-banner">За поточну добу (<strong>' + esc(today) + '</strong>) нових записів не надходило. Показано останній зафіксований звіт зміни (<strong>' + esc(allEvents[0].time) + '</strong>).</div>' : '';
+      var prefix = (!recent.length && allEvents.length) ? '<div class="notice-banner">За поточну добу (<strong>' + esc(today) + '</strong>) нових записів у БД не надходило (останній звіт: <strong>' + esc(allEvents[0].time) + '</strong>).</div>' : '';
       renderVirtualizedTable($('modal-body'), '<th>Час звіту</th><th>Судно / Звіт</th><th>Район</th><th>Зміст</th><th>Статус</th>', toShow, function (ev) {
         return '<tr><td style="white-space:nowrap">' + esc(ev.time) + '</td><td><strong>' + esc(ev.vessel) + '</strong></td><td>' + esc(ev.channel) + '</td><td>' + esc(ev.action) + '</td><td><span class="badge badge-sage">' + esc(ev.status) + '</span></td></tr>';
       }, 'Журнал порожній', 'Немає записів.', prefix);
@@ -1206,8 +1225,7 @@ html[data-blk-ports="0"] [aria-labelledby=comp-heading]{display:none}
         return [r.date, r.vessel, r.imo, r.fleetType, r.port, r.region, r.status, r.weapon, r.killed, r.wounded, r.missing, r.isRepeat ? 'Так' : 'Ні']
           .map(function (x) { return '"' + String(x == null ? '' : x).replace(/"/g, '""') + '"'; }).join(';');
       })).join('\n');
-      var a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' }));
+      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' }));
       a.download = 'vdm-incidents-' + formatDateNow() + '.csv'; a.click();
     }
 
@@ -1278,7 +1296,7 @@ html[data-blk-ports="0"] [aria-labelledby=comp-heading]{display:none}
         if (state.modalFilter === 'vdm') {
           populatePeriodSelect([], null);
           if (!vdm || !vdm.incidents || !vdm.incidents.length) {
-            body.innerHTML = '<div class="notice-banner"><strong>VesselDamageMonitor: дані завантажуються або не підключені</strong></div>';
+            body.innerHTML = '<div class="notice-banner"><strong>VesselDamageMonitor: дані завантажуються</strong></div>';
           } else {
             var years = getUniqueSortedValues(vdm.incidents, function (x) { return x.year; });
             var regions = getUniqueSortedValues(vdm.incidents, function (x) { return x.region; });
@@ -1378,8 +1396,7 @@ html[data-blk-ports="0"] [aria-labelledby=comp-heading]{display:none}
               if (patch && patch.baseHash === cached.rootHash && Array.isArray(patch.ops) && patch.ops.length <= 40) {
                 var patched = patch.ops.length ? await WorkerEngine.run('applyPatch', { base: cached.data, ops: patch.ops }) : cached.data;
                 if (patched && Array.isArray(patched.corridorStats) && patched.corridorStats.length) {
-                  state.transportMode = 'rfc6902-patch (' + patch.ops.length + ' ops)';
-                  applyDataset(patched);
+                  state.transportMode = 'rfc6902-patch (' + patch.ops.length + ' ops)'; applyDataset(patched);
                   await IdbStore.set('snapshot', { data: patched, rootHash: patch.targetHash || state.merkleRoot });
                   return true;
                 }
@@ -1532,12 +1549,17 @@ html[data-blk-ports="0"] [aria-labelledby=comp-heading]{display:none}
 
       var extRes = await Promise.allSettled([
         fetchSupabase(SUPABASE_CONFIG, 'v_canal_queues?select=*', 'ops_hub'),
-        fetchSupabase(SUPABASE_CONFIG, 'v_ampu_incidents?select=*', 'ops_hub')
+        fetchSupabase(SUPABASE_CONFIG, 'v_ampu_incidents?select=*', 'ops_hub'),
+        fetchSupabase(SUPABASE_CONFIG, 'v_mprs_indicators?select=*', 'ops_hub'),
+        fetchSupabase(SUPABASE_CONFIG, 'v_operational_reports?select=id,enterprise_id,report_type,report_date,report_time,title,dispatcher_name,units_on_duty,units_total,summary_notes,created_at&order=report_date.desc&limit=20', 'ops_hub')
       ]);
       if (extRes[0].status === 'fulfilled' && Array.isArray(extRes[0].value) && extRes[0].value.length) state.canalQueues = extRes[0].value;
-      diag.push({ table: 'ops_hub.v_canal_queues', ok: extRes[0].status === 'fulfilled', rows: extRes[0].status === 'fulfilled' ? extRes[0].value.length : 0, note: extRes[0].status === 'fulfilled' ? 'OK' : extRes[0].reason.message });
       if (extRes[1].status === 'fulfilled' && Array.isArray(extRes[1].value) && extRes[1].value.length) state.ampuIncidents = extRes[1].value;
-      diag.push({ table: 'ops_hub.v_ampu_incidents', ok: extRes[1].status === 'fulfilled', rows: extRes[1].status === 'fulfilled' ? extRes[1].value.length : 0, note: extRes[1].status === 'fulfilled' ? 'OK' : extRes[1].reason.message });
+      if (extRes[2].status === 'fulfilled' && Array.isArray(extRes[2].value) && extRes[2].value.length) state.opsMprsIndicators = extRes[2].value;
+      if (extRes[3].status === 'fulfilled' && Array.isArray(extRes[3].value) && extRes[3].value.length) state.opsOperationalReports = extRes[3].value;
+      ['ops_hub.v_canal_queues', 'ops_hub.v_ampu_incidents', 'ops_hub.v_mprs_indicators', 'ops_hub.v_operational_reports'].forEach(function (nm, idx) {
+        diag.push({ table: nm, ok: extRes[idx].status === 'fulfilled', rows: extRes[idx].status === 'fulfilled' ? extRes[idx].value.length : 0, note: extRes[idx].status === 'fulfilled' ? 'OK' : extRes[idx].reason.message });
+      });
 
       state.syncDiagnostics = diag;
       if (okCnt === 0) { state.syncMode = 'offline-fallback'; return false; }
@@ -1605,7 +1627,7 @@ html[data-blk-ports="0"] [aria-labelledby=comp-heading]{display:none}
     function applyUI() {
       var root = document.documentElement, dark = ui.mode === 'dark' || (ui.mode === 'auto' && darkMq.matches);
       root.dataset.mode = dark ? 'dark' : 'light';
-      ['tone', 'swap', 'modal', 'strip', 'trends', 'flat', 'sql', 'blkAmpu', 'blkMprs', 'blkDamage', 'blkCargo', 'blkPorts'].forEach(function (k) { root.dataset[k] = ui[k]; });
+      ['tone', 'modal', 'strip', 'sql', 'blkAmpu', 'blkMprs', 'blkCargo', 'blkCalls', 'blkDamage', 'blkPorts'].forEach(function (k) { root.dataset[k] = ui[k]; });
       root.style.setProperty('--primary', ui.accent); root.style.setProperty('--us', ui.scale);
       if (AUTO_REFRESH_PERIOD !== +ui.period) { AUTO_REFRESH_PERIOD = +ui.period; state.countdown = AUTO_REFRESH_PERIOD; updateAutoRefreshUI(); }
       document.querySelectorAll('[data-k]').forEach(function (el) {
@@ -1618,9 +1640,9 @@ html[data-blk-ports="0"] [aria-labelledby=comp-heading]{display:none}
     function openSettings() { $('settings-dialog').showModal(); }
     function fitScreen() {
       var root = document.documentElement, fit = 1; root.style.setProperty('--fit', fit);
-      if (window.innerWidth <= 1024) return;
+      if (window.innerWidth <= 1080) return;
       function over() {
-        return Array.prototype.some.call(document.querySelectorAll('.dashboard-shell,.panel,.kpi-tile,.ext-tile,.comp-card'), function (el) {
+        return Array.prototype.some.call(document.querySelectorAll('.dashboard-shell,.panel,.kpi-tile,.ext-tile'), function (el) {
           return el.offsetParent && (el.scrollHeight > el.clientHeight + 2);
         });
       }

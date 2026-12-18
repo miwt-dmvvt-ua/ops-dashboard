@@ -1006,11 +1006,11 @@ def _apply_ops_mprs_if_newer(
     if not by_rep:
         return
 
-    def _rep_sort_key(rid: Any) -> tuple[str, str]:
+    def _rep_sort_key(rid: Any) -> tuple[str, str, int]:
         rep = reports_by_id.get(rid) or {}
         dt = str(rep.get("report_date") or rep.get("period_date") or rep.get("created_at") or "")[:19]
         tm = str(rep.get("report_time") or "")
-        return (dt, tm)
+        return (dt, tm, int(rid) if str(rid).isdigit() else 0)
 
     latest_rid = max(by_rep.keys(), key=_rep_sort_key)
     rep = reports_by_id.get(latest_rid) or {}
@@ -1022,32 +1022,37 @@ def _apply_ops_mprs_if_newer(
     rtime = str(rep.get("report_time") or "08:00")[:5]
 
     sar = dict(payload.get("sar") or {})
+    if rep.get("units_on_duty") is not None:
+        sar["unitsOnDuty"] = int(rep["units_on_duty"])
+    if rep.get("units_total") is not None:
+        sar["unitsTotal"] = max(1, int(rep["units_total"]))
+
+    extras: list[dict[str, Any]] = []
     for row in rows:
-        code = str(row.get("indicator_code") or "").lower()
+        code = str(row.get("indicator_code") or "").lower().strip()
         name = str(row.get("indicator_name") or "").lower()
-        txt = f"{code} {name}"
+        order = int(row.get("indicator_order") or 0)
         d_val = int(row.get("daily_count") or 0)
         y_val = int(row.get("ytd_count") or 0)
-        if re.search(r"(лих|distress)", txt):
+
+        if code in ("distress_signals", "distress") or (not code and order == 1) or re.search(r"(сигнал.*лих|distress)", name):
             sar["distress24h"], sar["distressYtd"] = d_val, y_val
-        elif re.search(r"(операц|ops|рятувальн.*опер)", txt):
+        elif code in ("sar_operations", "sar_ops", "operations") or (not code and order == 2) or re.search(r"пошуково-рятувальн.*операц", name):
             sar["ops24h"], sar["opsYtd"] = d_val, y_val
-        elif re.search(r"(врятов|допомог|rescued)", txt):
+        elif code in ("rescued_people", "people_rescued", "rescued", "persons_rescued") or (not code and order == 3) or (re.search(r"(врятов|надано допомогу.*осіб)", name) and "mas" not in name):
             sar["rescued24h"], sar["rescuedYtd"] = d_val, y_val
-        elif re.search(r"(супров|ескорт|escort)", txt):
+        elif code in ("war_zone_escort", "escort", "vessel_escort") or (not code and order == 7) or re.search(r"(супров|ескорт|переходу суден через зону)", name):
             sar["escort24h"], sar["escortYtd"] = d_val, y_val
-        elif re.search(r"(safety|безпек)", txt):
+        elif code in ("safety_calls", "safety") or (not code and order == 10) or re.search(r"(«safety»|категорії.*безпека)", name):
             sar["safety24h"], sar["safetyYtd"] = d_val, y_val
-        elif re.search(r"(готовн|чергуван|одиниц|unit)", txt):
-            if d_val > 0:
-                sar["unitsOnDuty"] = d_val
-            if y_val > 0:
-                sar["unitsTotal"] = max(d_val, y_val)
+        else:
+            extras.append({"name": row.get("indicator_name"), "daily": d_val, "ytd": y_val})
 
     payload["sar"] = sar
+    payload["sarExtras"] = extras
     payload["reference_date"] = ua_date
     ev_time = f"{ua_date[:5]} {rtime}"
-    summary = str(rep.get("summary") or rep.get("notes") or f"Звіт КП «МПРС» з Ops-Reporting станом на {ua_date} {rtime}")
+    summary = str(rep.get("summary_notes") or rep.get("summary") or f"Звіт КП «МПРС» ({ua_date} {rtime})")
     for key, d_k, y_k in (
         ("distress", "distress24h", "distressYtd"),
         ("operations", "ops24h", "opsYtd"),
@@ -1061,7 +1066,7 @@ def _apply_ops_mprs_if_newer(
                 "time": ev_time,
                 "vessel": f"Звіт КП «МПРС» ({ua_date} {rtime})",
                 "channel": "Ops-Reporting / ДМРКЦ",
-                "action": f"{summary} (за добу: {sar.get(d_k, 0)}, з поч. року: {sar.get(y_k, 0)})",
+                "action": f"За добу: {sar.get(d_k, 0)}, з поч. року: {sar.get(y_k, 0)}. {summary}",
                 "status": "Опрацьовано",
             }
             blk["events"] = [ev] + [x for x in (blk.get("events") or []) if x.get("time") != ev_time]
@@ -1130,7 +1135,15 @@ def build_payload_from_supabase(
         ext_data["opsMprsIndicators"] = mprs_ops
     op_reps = _try_fetch_optional_table(supabase_url, api_key, "v_operational_reports", "", schema="ops_hub")
     if op_reps:
-        ext_data["opsOperationalReports"] = op_reps
+        slim_reps = sorted(
+            ({k: v for k, v in r.items() if k != "raw_payload"} for r in op_reps if isinstance(r, dict)),
+            key=lambda x: (str(x.get("report_date") or ""), str(x.get("report_time") or ""), int(x.get("id") or 0)),
+            reverse=True,
+        )[:15]
+        keep_ids = {r.get("id") for r in slim_reps}
+        ext_data["opsOperationalReports"] = slim_reps
+        if ext_data.get("opsMprsIndicators"):
+            ext_data["opsMprsIndicators"] = [x for x in ext_data["opsMprsIndicators"] if x.get("report_id") in keep_ids]
     nl_needs = _try_fetch_optional_table(supabase_url, api_key, "nl_needs", "id.desc", schema="public")
     if nl_needs is not None:
         open_n = [x for x in nl_needs if str(x.get("status") or "").lower() not in ("closed", "completed", "done", "виконано", "закрито")]

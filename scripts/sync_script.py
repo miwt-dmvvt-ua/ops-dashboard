@@ -23,6 +23,10 @@ except Exception:
 
 DEFAULT_MAIN_SUPABASE_URL = "https://bwbbchtyrjuapmgffwnb.supabase.co"
 DEFAULT_MAIN_ANON_KEY = "sb_publishable_QN5a5daGNsZSsj8jG7kUTA_RA3osyNZ"
+DEFAULT_VDM_URL = "https://ogopbpmxpxjzvzktxder.supabase.co"
+DEFAULT_VDM_KEY = "sb_publishable_TW3_RvzDwi2GTaTwFNQz9Q_u3wAwLiw"
+DEFAULT_VDM_TABLE = "vessel_incidents"
+DEFAULT_VDM_JSON_URL = ""
 PAGE_SIZE = 1000
 OCCUPIED_OR_CLOSED_CORRIDOR_PORTS = {
     "бердянськ",
@@ -523,26 +527,98 @@ def _normalize_vdm_rows(raw_rows: list[dict[str, Any]]) -> dict[str, Any]:
     for idx, r in enumerate(raw_rows):
         if not isinstance(r, dict):
             continue
-        vessel = str(r.get("vessel_name") or r.get("ship_name") or r.get("name") or r.get("vessel") or f"Судно #{idx + 1}").strip()
+        vraw = str(r.get("vessel_raw") or "").strip()
+        lraw = str(r.get("location_raw") or "").strip()
+        draw = str(r.get("damage_raw") or "").strip()
+        craw = str(r.get("casualties_raw") or "").strip()
+        mraw = str(r.get("measures_raw") or "").strip()
+
+        vessel = str(r.get("vessel_name") or r.get("ship_name") or r.get("name") or r.get("vessel") or "").strip()
+        if not vessel and vraw:
+            vessel = re.split(r"[\(\n;]", vraw)[0].strip()
+        if not vessel:
+            vessel = f"Судно #{idx + 1}"
+
         imo = str(r.get("imo") or r.get("imo_number") or "").strip()
-        date_raw = str(r.get("incident_date") or r.get("attack_date") or r.get("date") or r.get("event_date") or "")[:10]
-        year = date_raw[:4] if re.match(r"^\d{4}", date_raw) else str(r.get("year") or "Інше")
-        port = str(r.get("port") or r.get("port_or_area") or r.get("location") or r.get("aquatory") or "Не вказано").strip()
-        region = str(r.get("region") or r.get("cluster") or _classify_cluster(port)).strip()
-        fleet_type = str(r.get("fleet_type") or r.get("vessel_category") or r.get("fleet") or "ТФ").strip()
-        status = str(r.get("current_status") or r.get("vessel_status") or r.get("status") or "На плаву").strip()
+        if not imo and vraw:
+            m_imo = re.search(r"IMO\s*[:#]?\s*(\d{7})", vraw, re.I)
+            if m_imo:
+                imo = m_imo.group(1)
+
+        flag = str(r.get("flag") or r.get("flag_state") or "").strip()
+        if not flag and vraw:
+            m_fl = re.search(r"(?:прапор|flag)[:\s]+([^,;\n\)]+)", vraw, re.I)
+            flag = m_fl.group(1).strip() if m_fl else "—"
+        flag = flag or "—"
+
+        date_raw = str(r.get("incident_date") or r.get("attack_date") or r.get("damage_date") or r.get("date") or r.get("event_date") or "")[:10]
+        if not date_raw:
+            for txt in (lraw, draw, vraw):
+                m_dt = re.search(r"(\d{2})\.(\d{2})\.(\d{4})", txt)
+                if m_dt:
+                    date_raw = f"{m_dt.group(3)}-{m_dt.group(2)}-{m_dt.group(1)}"
+                    break
+        year = str(r.get("year") or (date_raw[:4] if re.match(r"^\d{4}", date_raw) else "Інше")).strip()
+        if not date_raw and re.match(r"^\d{4}$", year):
+            date_raw = f"{year}-01-01"
+
+        port = str(r.get("port") or r.get("port_or_area") or r.get("location") or r.get("aquatory") or "").strip()
+        if not port and lraw:
+            port = re.split(r"[,\n;]", lraw)[0].strip()
+        port = port or "Не вказано"
+
+        region = str(r.get("region") or r.get("cluster") or _classify_cluster(port + " " + lraw)).strip()
+        fleet_type = str(r.get("fleet_type") or r.get("vessel_category") or r.get("fleet") or "").strip()
+        if not fleet_type:
+            if re.search(r"(тф|торгов|балкер|танкер|суховантаж|контейнер|cargo|imo\s*\d{7})", (vraw + " " + str(r.get("cargo_raw") or "")).lower()):
+                fleet_type = "ТФ"
+            else:
+                fleet_type = "Інші / ДФ / ГТС"
+
+        status = str(r.get("current_status") or r.get("vessel_status") or r.get("status") or "").strip()
+        if not status:
+            low_dm = (draw + " " + mraw).lower()
+            if re.search(r"(затонул|піш\w*\s*на\s*дно|ґрунт|грунт|sunk|grounded)", low_dm):
+                status = "Затонуло / На ґрунті"
+            elif re.search(r"(захопл|невідом)", low_dm):
+                status = "Захоплено / Невідомо"
+            elif re.search(r"(вийшл|рейс|експлуатац)", low_dm):
+                status = "Вийшло з порту / В експлуатації"
+            elif re.search(r"(аварійн|без\s*ходу)", low_dm):
+                status = "Аварійний стан / Без ходу"
+            else:
+                status = "На плаву (в порту / відстій)"
+
         severity = str(r.get("imo_severity") or r.get("severity") or "").strip()
-        weapon = str(r.get("weapon") or r.get("weapon_type") or r.get("cause") or "Невідомий засіб").strip()
-        flag = str(r.get("flag") or r.get("flag_state") or "—").strip()
-        k = int(r.get("killed") or r.get("dead") or 0)
-        w = int(r.get("wounded") or r.get("injured") or 0)
-        m = int(r.get("missing") or 0)
+        weapon = str(r.get("weapon") or r.get("weapon_type") or r.get("cause") or "").strip()
+        if not weapon and draw:
+            low_d = draw.lower()
+            if "бпла" in low_d or "дрон" in low_d or "шахед" in low_d: weapon = "БПЛА"
+            elif "ракет" in low_d or "іскандер" in low_d or "оникс" in low_d or "х-" in low_d: weapon = "Ракета"
+            elif "мін" in low_d: weapon = "Міна"
+            elif "каб" in low_d or "авіа" in low_d: weapon = "Авіаудар / КАБ"
+            elif "артил" in low_d or "рсзв" in low_d: weapon = "Артилерія / РСЗВ"
+            else: weapon = re.split(r"[,\n;.]", draw)[0].strip()[:48] or "Невідомо"
+        weapon = weapon or "Невідомо"
+
+        def _extract_cas(rx: str, txt: str) -> int:
+            m = re.search(rx, txt, re.I)
+            return int(m.group(1)) if m else 0
+
+        k = int(r.get("killed") or r.get("dead") or _extract_cas(r"(?:загиб\w*|вбит\w*|dead|killed)\D{0,10}(\d+)", craw) or _extract_cas(r"(\d+)\s*(?:загиб|вбит)", craw))
+        w = int(r.get("wounded") or r.get("injured") or _extract_cas(r"(?:поран\w*|травм\w*|injured|wounded)\D{0,10}(\d+)", craw) or _extract_cas(r"(\d+)\s*(?:поран|травм)", craw))
+        m = int(r.get("missing") or _extract_cas(r"(?:зник\w*|missing)\D{0,10}(\d+)", craw) or _extract_cas(r"(\d+)\s*зник", craw))
         cas = int(r.get("casualties") or (k + w + m))
+        if cas == 0 and craw and not re.search(r"(нема|відсутн|без\s*постр|0)", craw.lower()):
+            m_any = re.search(r"(\d+)", craw)
+            if m_any:
+                cas = int(m_any.group(1))
+
         is_repeat = bool(r.get("is_repeat") or r.get("repeat_hit") or False)
         is_comm = bool(re.search(r"(тф|торгов|мерчант|commercial|cargo|балкер|танкер|контейнер)", fleet_type.lower()))
         departed = bool(r.get("departed") or re.search(r"(вийш|рейс|експлуатац)", status.lower()))
 
-        v_key = imo or vessel.lower()
+        v_key = imo or re.sub(r"[^a-zа-яіїєґ0-9]", "", vessel.lower())
         if v_key in unique_vessels:
             is_repeat = True
         unique_vessels.add(v_key)
@@ -557,22 +633,23 @@ def _normalize_vdm_rows(raw_rows: list[dict[str, Any]]) -> dict[str, Any]:
         year_counts[year]["total"] += 1
 
         if re.search(r"(затонул|ґрунт|грунт|sunk|grounded)", status.lower()): sunk_grounded += 1
-        if re.search(r"(very\s*serious|дуже\s*серйоз|загиб|затонул)", severity.lower()) or k > 0: very_serious += 1
-        if "дунай" in region.lower() or re.search(r"(ізмаїл|рені|усть-дунайськ|бистре)", port.lower()): danube_count += 1
+        if re.search(r"(very\s*serious|дуже\s*серйоз|загиб|затонул)", (severity + " " + status).lower()) or k > 0: very_serious += 1
+        if "дунай" in region.lower() or re.search(r"(ізмаїл|рені|усть-дунайськ|бистре)", (port + " " + lraw).lower()): danube_count += 1
 
         killed += k; wounded += w; missing += m
         status_counts[status] += 1; port_counts[port] += 1; weapon_counts[weapon] += 1
 
         incidents.append({
-            "id": r.get("id") or f"VDM-{idx + 1}", "date": date_raw, "year": year,
+            "id": r.get("id") or r.get("seq") or f"VDM-{idx + 1}",
+            "date": date_raw, "year": year, "monthLabel": str(r.get("month_label") or ""),
             "vessel": vessel, "imo": imo, "flag": flag, "fleetType": fleet_type,
             "port": port, "region": region, "status": status, "weapon": weapon,
             "killed": k, "wounded": w, "missing": m, "casualties": cas,
-            "isRepeat": is_repeat, "note": str(r.get("description") or r.get("note") or r.get("details") or "").strip(),
+            "isRepeat": is_repeat, "note": draw or mraw,
         })
 
-    incidents.sort(key=lambda x: x["date"], reverse=True)
-    latest_date = next((i["date"] for i in incidents if i["date"]), "")
+    incidents.sort(key=lambda x: (x["year"], x["date"], str(x["id"])), reverse=True)
+    latest_date = next((i["date"] for i in incidents if i["date"] and not i["date"].endswith("-01-01")), "") or next((i["date"] for i in incidents if i["date"]), "")
 
     return {
         "source": "VesselDamageMonitor",
@@ -582,8 +659,8 @@ def _normalize_vdm_rows(raw_rows: list[dict[str, Any]]) -> dict[str, Any]:
             "totalIncidents": len(incidents), "uniqueVessels": len(unique_vessels), "repeatHits": repeat_hits,
             "commercialFleet": commercial_total, "commercialDeparted": commercial_departed,
             "sunkOrGrounded": sunk_grounded, "verySeriousImo": very_serious,
-            "casualtiesTotal": killed + wounded + missing, "killed": killed, "wounded": wounded, "missing": missing,
-            "danubeCluster": danube_count,
+            "casualtiesTotal": killed + wounded + missing if (killed + wounded + missing) > 0 else sum(i["casualties"] for i in incidents),
+            "killed": killed, "wounded": wounded, "missing": missing, "danubeCluster": danube_count,
         },
         "statusBreakdown": sorted([{"label": k, "count": v} for k, v in status_counts.items()], key=lambda x: x["count"], reverse=True),
         "yearlyDynamics": [{"year": y, **d} for y, d in sorted(year_counts.items())],
@@ -614,15 +691,15 @@ def _score_vdm_candidate(table_name: str, cols: list[str]) -> int:
 def _fetch_vdm_integration(
     main_url: str, main_key: str, fallback_vdm: dict[str, Any] | None
 ) -> tuple[dict[str, Any] | None, dict[str, Any]]:
-    vdm_json_url = os.environ.get("VDM_JSON_URL", "").strip()
-    vdm_url = os.environ.get("VDM_SUPABASE_URL", "").strip() or main_url or DEFAULT_MAIN_SUPABASE_URL
+    vdm_json_url = os.environ.get("VDM_JSON_URL", "").strip() or DEFAULT_VDM_JSON_URL
+    vdm_url = os.environ.get("VDM_SUPABASE_URL", "").strip() or DEFAULT_VDM_URL or main_url
     vdm_key = (
         os.environ.get("VDM_SUPABASE_SERVICE_ROLE_KEY", "").strip()
-        or os.environ.get("VDM_SUPABASE_ANON_KEY", "").strip()
+        or os.environ.get("VDM_SUPABASE_ANON_KEY", "").strip() or DEFAULT_VDM_KEY
         or main_key
         or DEFAULT_MAIN_ANON_KEY
     )
-    vdm_table = os.environ.get("VDM_SUPABASE_TABLE", "").strip()
+    vdm_table = os.environ.get("VDM_SUPABASE_TABLE", "").strip() or DEFAULT_VDM_TABLE
 
     if vdm_json_url:
         try:
@@ -668,7 +745,7 @@ def _fetch_vdm_integration(
             rows = _fetch_table(vdm_url, vdm_key, tbl, order_by="", schema=sc)
             if isinstance(rows, list) and rows:
                 sample_keys = {k.lower() for k in rows[0].keys()} if isinstance(rows[0], dict) else set()
-                if sample_keys & {"vessel_name", "ship_name", "vessel", "imo", "incident_date", "attack_date"} or tbl == vdm_table:
+                if sample_keys & {"vessel_name", "ship_name", "vessel", "vessel_raw", "imo", "incident_date", "attack_date", "location_raw"} or tbl == vdm_table:
                     norm = _normalize_vdm_rows(rows)
                     return norm, {"table": f"VesselDamageMonitor ({sc}.{tbl})", "ok": True, "rows": len(rows), "note": "Синхронізовано автоматично"}
         except Exception as exc:

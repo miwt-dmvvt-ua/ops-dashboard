@@ -641,19 +641,22 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
 
     var SUPABASE_CONFIG = {
       url: 'https://bwbbchtyrjuapmgffwnb.supabase.co',
-      anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ3YmJjaHR5cmp1YXBtZ2Zmd25iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUxNDM1MTEsImV4cCI6MjExMDcxOTUxMX0.Hl8coYFitdPRryKpHJUVL_sUO14g6QhXuCL_2WqaI_c'
+      anonKey: 'sb_publishable_QN5a5daGNsZSsj8jG7kUTA_RA3osyNZ'
     };
 
     var UI_KEY = 'miwt_dmvvt_ui_v4';
     var UI_DEF = {
       mode: 'light', accent: '#245482', tone: 'cool', scale: '1', swap: '0',
       modal: 'standard', strip: '1', trends: '1', flat: '0', sql: '0', period: '30',
-      vdmUrl: '', vdmKey: '', vdmTable: '', vdmJsonUrl: '',
+      vdmUrl: 'https://ogopbpmxpxjzvzktxder.supabase.co', vdmKey: 'sb_publishable_TW3_RvzDwi2GTaTwFNQz9Q_u3wAwLiw', vdmTable: 'vessel_incidents', vdmJsonUrl: '',
       blkCargo: '1', blkCalls: '1', blkDamage: '1', blkMprs: '1',
       blkPorts: '1', blkFac: '1', blkDocs: '1', blkVessels: '1', blkAmpu: '1'
     };
     var ui = Object.assign({}, UI_DEF);
     try { Object.assign(ui, JSON.parse(localStorage.getItem(UI_KEY) || '{}')); } catch (e) {}
+    if (!ui.vdmTable && 'vessel_incidents') ui.vdmTable = 'vessel_incidents';
+if (!ui.vdmJsonUrl && '') ui.vdmJsonUrl = '';
+if ('https://ogopbpmxpxjzvzktxder.supabase.co' && ui.vdmUrl === SUPABASE_CONFIG.url && 'https://ogopbpmxpxjzvzktxder.supabase.co' !== SUPABASE_CONFIG.url) { ui.vdmUrl = 'https://ogopbpmxpxjzvzktxder.supabase.co'; ui.vdmKey = 'sb_publishable_TW3_RvzDwi2GTaTwFNQz9Q_u3wAwLiw'; }
 
     var IdbStore = (function () {
       var DB_NAME = 'miwt_ops_cache_v1', STORE = 'kv', dbPromise = null;
@@ -822,7 +825,7 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
       operatingPorts: [], channels: [], allPortsRegistry: [], portFacilities: [],
       sarUnits: [], sarKpiDetails: {}, vesselBreakdown: [], portCargoStats: [],
       vesselCallsByPort: [], corridorStats: [], canalQueues: [], attacksLatest: null,
-      attacksRecent: [], ampuIncidents: [], vesselDamageMonitor: null,
+      attacksRecent: [], ampuIncidents: [], vesselDamageMonitor: null, vdmDiag: { ok: false, note: '', tables: [], url: '' },
       dataportMeta: {}, opsSync: null,
       modalMode: null, modalFilter: 'all', modalPeriod: '__latest__', modalSearch: '',
       vdmFilter: { year: 'all', region: 'all', onlyCas: false, onlyRepeat: false }
@@ -1475,8 +1478,34 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
         if (state.modalFilter === 'vdm') {
           populatePeriodSelect([], null);
           if (!vdm || !vdm.incidents || !vdm.incidents.length) {
-            body.innerHTML = '<div class="notice-banner"><strong>VesselDamageMonitor не підключено або не містить записів</strong><div>Вкажіть URL та Anon Key БД проєкту <code>miwt-dmvvt-ua/VesselDamageMonitor</code> у <b>Налаштуваннях</b> (або змінні <code>VDM_SUPABASE_URL</code> / <code>VDM_SUPABASE_ANON_KEY</code> у GitHub Secrets).</div></div>';
-            setText('modal-footer-left', 'VDM: очікування підключення');
+            var vd = state.vdmDiag || {};
+            var tblBtns = (vd.tables || []).map(function (t) {
+              return '<button type="button" class="btn-control vdm-pick-tbl" data-tbl="' + esc(t) + '" style="font-size:.78rem;padding:.2rem .5rem">' + esc(t) + '</button>';
+            }).join(' ');
+            body.innerHTML =
+              '<div class="notice-banner">' +
+                '<strong>VesselDamageMonitor: дані не знайдено</strong>' +
+                '<div style="margin-top:.3rem">Запит до: <code>' + esc(vd.url || ui.vdmUrl || SUPABASE_CONFIG.url) + '</code></div>' +
+                '<div style="margin-top:.25rem">Причина: <b>' + esc(vd.note || 'Таблиця інцидентів відсутня або закрита правами доступу (RLS / GRANT)') + '</b></div>' +
+                (tblBtns ? '<div style="margin-top:.45rem"><span class="field-label">Виявлені в Supabase таблиці (натисніть, щоб перевірити як джерело VDM):</span><div style="display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.25rem">' + tblBtns + '</div></div>' : '') +
+                '<div style="margin-top:.55rem;display:flex;gap:.45rem;flex-wrap:wrap;align-items:center">' +
+                  '<input type="text" id="vdm-quick-tbl" class="field-input" placeholder="Вкажіть таблицю (напр. ops_hub.vdm_incidents)" value="' + esc(ui.vdmTable || '') + '" style="min-width:16rem">' +
+                  '<button type="button" class="btn-control btn-primary-action" id="vdm-quick-test">Підключити</button>' +
+                '</div>' +
+              '</div>';
+            if ($('vdm-quick-test')) {
+              $('vdm-quick-test').onclick = function () {
+                ui.vdmTable = ($('vdm-quick-tbl').value || '').trim();
+                saveUI(); manualRefresh().then(renderActiveModalBody);
+              };
+            }
+            body.querySelectorAll('.vdm-pick-tbl').forEach(function (b) {
+              b.onclick = function () {
+                ui.vdmTable = b.getAttribute('data-tbl');
+                saveUI(); manualRefresh().then(renderActiveModalBody);
+              };
+            });
+            setText('modal-footer-left', 'VDM: ' + (vd.note || 'потрібна таблиця'));
           } else {
             var years = getUniqueSortedValues(vdm.incidents, function (x) { return x.year; });
             var regions = getUniqueSortedValues(vdm.incidents, function (x) { return x.region; });
@@ -1632,23 +1661,44 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
         if (cfg.anonKey.split('.').length === 3) h.Authorization = 'Bearer ' + cfg.anonKey;
         if (schema && schema !== 'public') h['Accept-Profile'] = schema;
         var resp = await fetch(base + '/rest/v1/', { cache: 'no-store', headers: h });
-        if (!resp.ok) return {};
+        if (!resp.ok) return { _err: 'HTTP ' + resp.status, _tables: {} };
         var spec = await resp.json();
         var defs = spec.definitions || (spec.components && spec.components.schemas) || {};
-        var out = {};
+        var tables = {};
         Object.keys(defs).forEach(function (t) {
           var props = defs[t] && defs[t].properties;
-          out[t] = props ? Object.keys(props) : [];
+          tables[t] = props ? Object.keys(props) : [];
         });
-        return out;
-      } catch (e) { return {}; }
+        if (spec.paths) {
+          Object.keys(spec.paths).forEach(function (pth) {
+            var name = pth.replace(/^\//, '');
+            if (name && name.indexOf('rpc/') !== 0 && !tables[name]) tables[name] = [];
+          });
+        }
+        return { _err: '', _tables: tables };
+      } catch (e) { return { _err: e.message, _tables: {} }; }
+    }
+
+    function unwrapVdmRows(raw) {
+      if (!Array.isArray(raw) || !raw.length) return [];
+      // Якщо це таблиця стану (1 рядок з JSONB-масивом data/incidents/payload/records)
+      if (raw.length <= 5 && typeof raw[0] === 'object') {
+        for (var i = 0; i < raw.length; i++) {
+          var r = raw[i];
+          var arr = r.incidents || r.data || r.records || r.rows || (r.payload && (r.payload.incidents || r.payload.data || r.payload));
+          if (Array.isArray(arr) && arr.length) return arr;
+        }
+      }
+      return raw;
     }
 
     async function loadLiveVdm() {
       var vUrl = (ui.vdmUrl || SUPABASE_CONFIG.url || '').trim();
       var vKey = (ui.vdmKey || SUPABASE_CONFIG.anonKey || '').trim();
       var vJson = (ui.vdmJsonUrl || '').trim();
-      if (!vJson && (!vUrl || !vKey)) return;
+      state.vdmDiag = { ok: false, url: vJson || vUrl, note: '', tables: [] };
+      if (!vJson && (!vUrl || !vKey)) { state.vdmDiag.note = 'Не вказано URL або Key'; return; }
+
       try {
         var raw = null, srcLabel = 'VesselDamageMonitor';
         if (vJson) {
@@ -1660,93 +1710,128 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
           var cands = [];
           if (ui.vdmTable && ui.vdmTable.trim()) {
             var vt = ui.vdmTable.trim();
-            if (vt.indexOf('.') !== -1) { var sp = vt.split('.'); cands.push({ s: sp[0], t: sp[1] }); }
-            else { cands.push({ s: 'public', t: vt }, { s: 'ops_hub', t: vt }, { s: 'vdm', t: vt }); }
+            if (vt.indexOf('.') !== -1) { var sp = vt.split('.'); cands.push({ s: sp[0], t: sp[1], forced: true }); }
+            else { cands.push({ s: 'public', t: vt, forced: true }, { s: 'ops_hub', t: vt, forced: true }, { s: 'vdm', t: vt, forced: true }); }
           }
-          var discoveredAll = [];
+          var discovered = [];
           for (var si = 0; si < 3; si++) {
             var sch = ['public', 'ops_hub', 'vdm'][si];
-            var defs = await discoverSupabaseTables({ url: vUrl, anonKey: vKey }, sch);
-            var list = Object.keys(defs).map(function (t) {
+            var disc = await discoverSupabaseTables({ url: vUrl, anonKey: vKey }, sch);
+            var tmap = disc._tables || {};
+            Object.keys(tmap).map(function (t) {
+              discovered.push(sch + '.' + t);
               if (skipKnown[t]) return { s: sch, t: t, score: -100 };
-              var cols = (defs[t] || []).map(function (c) { return c.toLowerCase(); });
+              var cols = (tmap[t] || []).map(function (c) { return c.toLowerCase(); });
               var sc = 0, tl = t.toLowerCase();
-              if (/(vdm|damage|vessel_inc|ship_inc|attack)/.test(tl)) sc += 5;
-              else if (/incident/.test(tl)) sc += 3;
-              if (cols.some(function (c) { return /^(vessel_name|ship_name|vessel)$/.test(c); })) sc += 3;
-              if (cols.some(function (c) { return /^(incident_date|attack_date|damage_date|event_date)$/.test(c); })) sc += 3;
-              if (cols.some(function (c) { return /^(imo|killed|wounded|casualties|weapon|fleet_type)$/.test(c); })) sc += 2;
+              if (/(vdm|damage|vessel_inc|ship_inc|attack|damaged)/.test(tl)) sc += 5;
+              else if (/(incident|vessel|ship)/.test(tl)) sc += 3;
+              if (cols.some(function (c) { return /^(vessel_name|ship_name|vessel|name)$/.test(c); })) sc += 2;
+              if (cols.some(function (c) { return /^(incident_date|attack_date|damage_date|event_date|date)$/.test(c); })) sc += 2;
+              if (cols.some(function (c) { return /^(imo|killed|wounded|casualties|weapon|fleet_type|incidents|data)$/.test(c); })) sc += 2;
               return { s: sch, t: t, score: sc };
-            }).sort(function (a, b) { return b.score - a.score; });
-            list.forEach(function (x) {
-              discoveredAll.push(x.s + '.' + x.t);
-              if (x.score >= 4) cands.push({ s: x.s, t: x.t });
+            }).sort(function (a, b) { return b.score - a.score; }).forEach(function (x) {
+              if (x.score >= 3) cands.push({ s: x.s, t: x.t, forced: false });
             });
           }
-          ['v_incidents', 'vessel_incidents', 'incidents', 'damaged_vessels', 'vessel_damage_incidents', 'ship_incidents', 'vdm_incidents'].forEach(function (t) {
-            cands.push({ s: 'public', t: t }, { s: 'ops_hub', t: t });
+          state.vdmDiag.tables = discovered;
+          ['v_incidents', 'vessel_incidents', 'incidents', 'damaged_vessels', 'vessel_damage_incidents', 'vdm_incidents', 'ship_incidents', 'v_vessel_damage', 'app_state'].forEach(function (t) {
+            cands.push({ s: 'public', t: t, forced: false }, { s: 'ops_hub', t: t, forced: false });
           });
-          var lastVdmErr = '';
+
+          var errs = [];
           for (var i = 0; i < cands.length; i++) {
             try {
               var probe = await fetchSupabase({ url: vUrl, anonKey: vKey }, cands[i].t + '?select=*&limit=2000', cands[i].s);
-              if (Array.isArray(probe) && probe.length > 0) {
-                var keys = Object.keys(probe[0]).map(function (k) { return k.toLowerCase(); });
-                if (keys.some(function (k) { return /^(vessel_name|ship_name|vessel|imo|incident_date|attack_date)$/.test(k); }) || (ui.vdmTable && cands[i].t === ui.vdmTable.trim())) {
-                  raw = probe;
+              var unwrapped = unwrapVdmRows(probe);
+              if (Array.isArray(unwrapped) && unwrapped.length > 0) {
+                var keys = Object.keys(unwrapped[0]).map(function (k) { return k.toLowerCase(); });
+                var looksLikeVdm = cands[i].forced || keys.some(function (k) {
+                  return /^(vessel_name|ship_name|vessel|vessel_raw|imo|incident_date|attack_date|damage_date|location_raw|damage_raw|casualties_raw|killed|wounded|casualties|weapon)$/.test(k);
+                });
+                if (looksLikeVdm) {
+                  raw = unwrapped;
                   srcLabel = 'VesselDamageMonitor (' + cands[i].s + '.' + cands[i].t + ')';
                   break;
                 }
               }
-            } catch (e) { lastVdmErr = e.message; }
+            } catch (e) {
+              if (cands[i].forced || discovered.indexOf(cands[i].s + '.' + cands[i].t) !== -1) {
+                errs.push(cands[i].s + '.' + cands[i].t + ': ' + e.message);
+              }
+            }
           }
           if (!raw) {
-            state.syncDiagnostics.push({
-              table: 'VesselDamageMonitor', ok: false, rows: 0,
-              note: (lastVdmErr || 'Таблицю не знайдено') + ' | Доступні в API: ' + (discoveredAll.slice(0, 14).join(', ') || 'немає')
-            });
+            state.vdmDiag.note = errs.length ? errs.slice(0, 3).join(' · ') : ('Жодна з ' + discovered.length + ' знайдених таблиць не містить даних інцидентів суден (або таблиця VDM лежить в іншому проєкті Supabase).');
+            state.syncDiagnostics.push({ table: 'VesselDamageMonitor', ok: false, rows: 0, note: state.vdmDiag.note });
+            return;
           }
         }
+
         if (raw && Array.isArray(raw)) {
-          // Легка клієнтська нормалізація, якщо підключено безпосередньо до VDM
-          var uniq = Object.create(null), k = 0, w = 0, m = 0, sg = 0, rep = 0, cf = 0;
+          var uniq = Object.create(null), k = 0, w = 0, m = 0, sg = 0, rep = 0, cf = 0, totCas = 0;
+          var yrMap = Object.create(null), ptMap = Object.create(null);
+          function extN(rx, txt) { var mm = String(txt || '').match(rx); return mm ? Number(mm[1]) : 0; }
           var incs = raw.map(function (r, idx) {
-            var ves = String(r.vessel_name || r.name || r.ship_name || ('Судно #' + (idx + 1))).trim();
-            var dt = String(r.incident_date || r.attack_date || r.date || r.event_date || '').slice(0, 10);
-            var st = String(r.current_status || r.vessel_status || r.status || 'На плаву');
-            var fl = String(r.fleet_type || r.vessel_category || 'ТФ');
-            var kk = Number(r.killed || 0), ww = Number(r.wounded || 0), mm = Number(r.missing || 0);
-            var key = String(r.imo || ves).toLowerCase();
-            var isRep = Boolean(r.is_repeat || uniq[key]); uniq[key] = 1;
+            var vraw = String(r.vessel_raw || '').trim(), lraw = String(r.location_raw || '').trim();
+            var draw = String(r.damage_raw || '').trim(), craw = String(r.casualties_raw || '').trim(), mraw = String(r.measures_raw || '').trim();
+            var ves = String(r.vessel_name || r.ship_name || r.name || r.vessel || (vraw.split(/[\(\n;]/)[0]) || ('Судно #' + (idx + 1))).trim();
+            var imo = String(r.imo || r.imo_number || ((vraw.match(/IMO\s*[:#]?\s*(\d{7})/i) || [])[1]) || '').trim();
+            var dt = String(r.incident_date || r.attack_date || r.damage_date || r.date || r.event_date || '').slice(0, 10);
+            if (!dt) {
+              var dm = (lraw + ' ' + draw + ' ' + vraw).match(/(\d{2})\.(\d{2})\.(\d{4})/);
+              if (dm) dt = dm[3] + '-' + dm[2] + '-' + dm[1];
+            }
+            var yr = String(r.year || (dt.slice(0, 4)) || 'Інше');
+            if (!dt && /^\d{4}$/.test(yr)) dt = yr + '-01-01';
+            var pt = String(r.port || r.port_or_area || r.location || (lraw.split(/[,\n;]/)[0]) || 'Не вказано').trim();
+            var reg = String(r.region || r.cluster || classifyCluster(pt + ' ' + lraw)).trim();
+            var fl = String(r.fleet_type || r.vessel_category || r.fleet || (/(тф|торгов|балкер|танкер|суховантаж|cargo|imo\s*\d{7})/i.test(vraw + ' ' + (r.cargo_raw || '')) ? 'ТФ' : 'Інші')).trim();
+            var dmLow = (draw + ' ' + mraw).toLowerCase();
+            var st = String(r.current_status || r.vessel_status || r.status || (
+              /(затонул|ґрунт|грунт|sunk|grounded)/.test(dmLow) ? 'Затонуло / На ґрунті' :
+              /(захопл|невідом)/.test(dmLow) ? 'Захоплено / Невідомо' :
+              /(вийшл|рейс|експлуатац)/.test(dmLow) ? 'Вийшло з порту / В експлуатації' : 'На плаву'
+            ));
+            var wp = String(r.weapon || r.weapon_type || r.cause || (
+              /бпла|дрон|шахед/i.test(draw) ? 'БПЛА' : /ракет|іскандер|оникс|х-/i.test(draw) ? 'Ракета' :
+              /мін/i.test(draw) ? 'Міна' : /каб|авіа/i.test(draw) ? 'КАБ' : (draw.split(/[,\n;.]/)[0].slice(0, 40) || '—')
+            )).trim();
+            var kk = Number(r.killed || r.dead || extN(/(?:загиб\w*|вбит\w*|killed)\D{0,10}(\d+)/i, craw) || extN(/(\d+)\s*(?:загиб|вбит)/i, craw));
+            var ww = Number(r.wounded || r.injured || extN(/(?:поран\w*|травм\w*|wounded)\D{0,10}(\d+)/i, craw) || extN(/(\d+)\s*(?:поран|травм)/i, craw));
+            var mm = Number(r.missing || extN(/(?:зник\w*|missing)\D{0,10}(\d+)/i, craw) || extN(/(\d+)\s*зник/i, craw));
+            var cas = Number(r.casualties || (kk + ww + mm)) || ((craw && !/(нема|відсутн|без\s*постр|\b0\b)/i.test(craw)) ? extN(/(\d+)/, craw) : 0);
+            var key = (imo || ves.toLowerCase().replace(/[^a-zа-яіїєґ0-9]/g, ''));
+            var isRep = Boolean(r.is_repeat || r.repeat_hit || uniq[key]); uniq[key] = 1;
             if (isRep) rep++;
             if (/(затонул|ґрунт|грунт|sunk|grounded)/i.test(st)) sg++;
             if (/(тф|торгов|commercial)/i.test(fl)) cf++;
-            k += kk; w += ww; m += mm;
+            k += kk; w += ww; m += mm; totCas += cas;
+            yrMap[yr] = (yrMap[yr] || 0) + 1; ptMap[pt] = (ptMap[pt] || 0) + 1;
             return {
-              id: r.id || ('VDM-' + idx), date: dt, year: dt.slice(0, 4) || 'Інше', vessel: ves,
-              imo: r.imo || '', flag: r.flag || r.flag_state || '—', fleetType: fl,
-              port: r.port || r.port_or_area || r.location || '—',
-              region: r.region || r.cluster || classifyCluster(r.port || ''),
-              status: st, weapon: r.weapon || r.weapon_type || r.cause || '—',
-              killed: kk, wounded: ww, missing: mm, casualties: Number(r.casualties || (kk + ww + mm)),
-              isRepeat: isRep
+              id: r.id || r.seq || ('VDM-' + idx), date: dt, year: yr, vessel: ves,
+              imo: imo, flag: r.flag || r.flag_state || '—', fleetType: fl,
+              port: pt, region: reg, status: st, weapon: wp,
+              killed: kk, wounded: ww, missing: mm, casualties: cas, isRepeat: isRep
             };
-          }).sort(function (a, b) { return b.date.localeCompare(a.date); });
+          }).sort(function (a, b) { return (b.year + b.date).localeCompare(a.year + a.date); });
           state.vesselDamageMonitor = {
             source: srcLabel, asOfDate: (incs[0] && incs[0].date) || '',
             summary: {
               totalIncidents: incs.length, uniqueVessels: Object.keys(uniq).length, repeatHits: rep,
               commercialFleet: cf, commercialDeparted: 0, sunkOrGrounded: sg, verySeriousImo: 0,
-              casualtiesTotal: k + w + m, killed: k, wounded: w, missing: m
+              casualtiesTotal: (k + w + m) > 0 ? (k + w + m) : totCas, killed: k, wounded: w, missing: m
             },
-            yearlyDynamics: [], topPorts: [], incidents: incs
+            yearlyDynamics: Object.keys(yrMap).sort().map(function (y) { return { year: y, total: yrMap[y] }; }), topPorts: Object.keys(ptMap).map(function (pt) { return { port: pt, count: ptMap[pt] }; }).sort(function (a, b) { return b.count - a.count; }).slice(0, 10), incidents: incs
           };
+          state.vdmDiag = { ok: true, url: vUrl, note: 'Підключено: ' + srcLabel, tables: state.vdmDiag.tables };
           state.syncDiagnostics.push({ table: srcLabel, ok: true, rows: incs.length, note: 'Live VDM' });
         } else if (raw && raw.incidents) {
           state.vesselDamageMonitor = raw;
+          state.vdmDiag = { ok: true, url: vJson, note: 'JSON', tables: [] };
           state.syncDiagnostics.push({ table: srcLabel, ok: true, rows: raw.incidents.length, note: 'Live VDM JSON' });
         }
       } catch (e) {
+        state.vdmDiag.note = e.message;
         state.syncDiagnostics.push({ table: 'VesselDamageMonitor', ok: false, rows: 0, note: e.message });
       }
     }

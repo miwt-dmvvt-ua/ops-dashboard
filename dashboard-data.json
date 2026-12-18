@@ -1,7 +1,7 @@
 {
   "query_date": "18.12.2026",
   "reference_date": "18.12.2026",
-  "synced_at": "18.12.2026 12:24:22",
+  "synced_at": "18.12.2026 12:40:32",
   "ministry": "Міністерство з відновлення, інфраструктури та транспорту України",
   "department": "Департамент морського та внутрішнього водного транспорту",
   "sar": {
@@ -4477,7 +4477,7 @@
   "vesselDamageMonitor": {
     "source": "VesselDamageMonitor",
     "asOfDate": "16.12.2026",
-    "syncedAt": "18.12.2026 12:24:21",
+    "syncedAt": "18.12.2026 12:40:30",
     "summary": {
       "totalIncidents": 295,
       "uniqueVessels": 269,
@@ -10827,7 +10827,7 @@
     "attacksLatestDate": "2026-11-12"
   },
   "opsReportingSync": {
-    "at": "18.12.2026 12:24:21",
+    "at": "18.12.2026 12:40:30",
     "sources": [
       {
         "table": "ops_hub.v_canal_queues",
@@ -16504,7 +16504,7 @@
     "closed": 0
   },
   "_merkle": {
-    "root": "dbb892e8b4c5e4802dde815da5d690860774c9d828cc7e4002e2af717e079561",
+    "root": "2488e3f1ddcfbdcd54f7bf021d94901ec834b327c9785bdf46102cb2ff41ad64",
     "sections": {
       "allPortsRegistry": "11014b0412ff299584ccb2d1b717ebe3142d11cb1ede65d746dc85e003ed5def",
       "ampuIncidents": "5b75efbe159e1cb2551759cb4b567e887f2e4c363be8790751a274c55dee9172",
@@ -16520,7 +16520,7 @@
       "operatingPorts": "5c9acee9057542d6cbe3375ff50eb4d445b9a78da6cf42ca14b2c8aad9e4f1d3",
       "opsMprsIndicators": "a013c40e639e6e85d8e4d90113d05c08b439043bdd322c440df50f74d62eef4c",
       "opsOperationalReports": "0d45e51bcec2eb7e1cdf49c968905b70b8d1bd6113b3c4e5c8e085432d2eb504",
-      "opsReportingSync": "9064f15c0966f813a74a5fc799b6d55fdccb7a3b1a0b5af2b3e53f1f465b7e03",
+      "opsReportingSync": "e0b7150d767be9107ad97457a04835c3e955afe26ceecf20a2227d8175c9a117",
       "portCargoStats": "2bb5af8e5e775b7bbc22bab07435a4d04cf36b828c4561c9de247e85961f80d3",
       "portFacilities": "94fcd3f1a21daa95d5e28f92111c9efeccc19784432d464cc8469d5aa86cd378",
       "query_date": "3068b9056c98e51143bd3bb79ce91ed2cf7d6ffe80a0912a1a22e9b75bfd7076",
@@ -16528,10 +16528,10 @@
       "sar": "d3a423913b0638b4cdb3a5714003640f17b4e6ad6e012895cb0e8a8cc4ba256c",
       "sarKpiDetails": "df9765e0299e5b560e01a80781e90e90311b1b92ac788a2f9287c04ad5efe756",
       "sarUnits": "dfae3fd421bd05ee05df728c8b1d0404c263edc182100d8d8677d5bab216f77d",
-      "synced_at": "4b829e08d9221be1c2817b151beb718cb101688a409c78b363dd5bc4d68e9426",
+      "synced_at": "3a2e5669034e83c18915cb36b1fbd8511873a2d1a3e253b55c026f1384ebd8d4",
       "vesselBreakdown": "3c5576a1d9ecd1d9b135a3f1c959646045a52f31a28f5bd9be12bfb7e872ae57",
       "vesselCallsByPort": "f6eadd94a7df4d841bcde41692d7a7ffa423c7c897dccd4b37bf3b67e427956d",
-      "vesselDamageMonitor": "30d87d1bbf8e3e12d60c22980d0a01e4954236b440482adac5657929a930096c",
+      "vesselDamageMonitor": "59585ea6f521a5d3f802b8f9260b8ca5e50d6f3d34cc0bd6fe3a7186091270e9",
       "vesselsSummary": "23e07e536bf9c8f510043baf1fe72dd9656266f6207bb647bee49dd4289589dc"
     }
   }

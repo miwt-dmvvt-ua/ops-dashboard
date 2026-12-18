@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
+import struct
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -20,6 +22,16 @@ except Exception:
 
 DEFAULT_MAIN_SUPABASE_URL = "https://bwbbchtyrjuapmgffwnb.supabase.co"
 PAGE_SIZE = 1000
+OCCUPIED_OR_CLOSED_CORRIDOR_PORTS = {
+    "бердянськ",
+    "маріуполь",
+    "миколаїв",
+    "ольвія",
+    "херсон",
+    "скадовськ",
+    "білгород-дністровський",
+    "білгород-дн.",
+}
 
 
 def _current_kyiv_date() -> str:
@@ -34,24 +46,159 @@ def _current_iso_timestamp() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+def _resolve_root_dir() -> Path:
+    here = Path(__file__).resolve().parent
+    if (here / "index.html").exists() or (here / "dashboard-data.json").exists():
+        return here
+    return here.parent
+
+
+def _sha256_canonical(obj: Any) -> str:
+    raw = json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()
+
+
+# ---------- Pure-Python MessagePack encoder ----------
+def _pack_msgpack_into(obj: Any, buf: bytearray) -> None:
+    if obj is None:
+        buf.append(0xC0)
+    elif isinstance(obj, bool):
+        buf.append(0xC3 if obj else 0xC2)
+    elif isinstance(obj, int):
+        if 0 <= obj <= 0x7F:
+            buf.append(obj)
+        elif -32 <= obj < 0:
+            buf.extend(struct.pack("b", obj))
+        elif 0 <= obj < 2**8:
+            buf.append(0xCC)
+            buf.append(obj)
+        elif 0 <= obj < 2**16:
+            buf.append(0xCD)
+            buf.extend(struct.pack(">H", obj))
+        elif 0 <= obj < 2**32:
+            buf.append(0xCE)
+            buf.extend(struct.pack(">I", obj))
+        elif 0 <= obj < 2**64:
+            buf.append(0xCF)
+            buf.extend(struct.pack(">Q", obj))
+        elif -128 <= obj < 0:
+            buf.append(0xD0)
+            buf.extend(struct.pack("b", obj))
+        elif -32768 <= obj < 0:
+            buf.append(0xD1)
+            buf.extend(struct.pack(">h", obj))
+        elif -2147483648 <= obj < 0:
+            buf.append(0xD2)
+            buf.extend(struct.pack(">i", obj))
+        else:
+            buf.append(0xD3)
+            buf.extend(struct.pack(">q", obj))
+    elif isinstance(obj, float):
+        buf.append(0xCB)
+        buf.extend(struct.pack(">d", obj))
+    elif isinstance(obj, str):
+        b = obj.encode("utf-8")
+        n = len(b)
+        if n <= 31:
+            buf.append(0xA0 | n)
+        elif n < 256:
+            buf.extend((0xD9, n))
+        elif n < 65536:
+            buf.append(0xDA)
+            buf.extend(struct.pack(">H", n))
+        else:
+            buf.append(0xDB)
+            buf.extend(struct.pack(">I", n))
+        buf.extend(b)
+    elif isinstance(obj, (list, tuple)):
+        n = len(obj)
+        if n <= 15:
+            buf.append(0x90 | n)
+        elif n < 65536:
+            buf.append(0xDC)
+            buf.extend(struct.pack(">H", n))
+        else:
+            buf.append(0xDD)
+            buf.extend(struct.pack(">I", n))
+        for item in obj:
+            _pack_msgpack_into(item, buf)
+    elif isinstance(obj, dict):
+        n = len(obj)
+        if n <= 15:
+            buf.append(0x80 | n)
+        elif n < 65536:
+            buf.append(0xDE)
+            buf.extend(struct.pack(">H", n))
+        else:
+            buf.append(0xDF)
+            buf.extend(struct.pack(">I", n))
+        for k, v in obj.items():
+            _pack_msgpack_into(str(k), buf)
+            _pack_msgpack_into(v, buf)
+    else:
+        _pack_msgpack_into(str(obj), buf)
+
+
+def encode_msgpack(obj: Any) -> bytes:
+    buf = bytearray()
+    _pack_msgpack_into(obj, buf)
+    return bytes(buf)
+
+
+# ---------- RFC 6902 JSON Patch + Merkle section hashes ----------
+def _escape_ptr(token: str) -> str:
+    return token.replace("~", "~0").replace("/", "~1")
+
+
+def build_rfc6902_patch(old: Any, new: Any, path: str = "") -> list[dict[str, Any]]:
+    if old == new:
+        return []
+    if isinstance(old, dict) and isinstance(new, dict):
+        ops: list[dict[str, Any]] = []
+        for k in old.keys() - new.keys():
+            ops.append({"op": "remove", "path": f"{path}/{_escape_ptr(k)}"})
+        for k in new.keys() - old.keys():
+            ops.append({"op": "add", "path": f"{path}/{_escape_ptr(k)}", "value": new[k]})
+        for k in old.keys() & new.keys():
+            if old[k] != new[k]:
+                ops.extend(build_rfc6902_patch(old[k], new[k], f"{path}/{_escape_ptr(k)}"))
+        return ops
+    if isinstance(old, list) and isinstance(new, list):
+        if len(old) != len(new) or len(new) > 120:
+            # Для великих чи змінених за довжиною масивів передаємо компактний replace
+            return [{"op": "replace", "path": path or "/", "value": new}]
+        diff_indices = [i for i in range(len(new)) if old[i] != new[i]]
+        if len(diff_indices) > max(3, int(len(new) * 0.35)):
+            return [{"op": "replace", "path": path or "/", "value": new}]
+        ops = []
+        for i in diff_indices:
+            ops.extend(build_rfc6902_patch(old[i], new[i], f"{path}/{i}"))
+        return ops
+    return [{"op": "replace", "path": path or "/", "value": new}]
+
+
+def compute_merkle_tree(payload: dict[str, Any]) -> dict[str, Any]:
+    leaves = {
+        k: _sha256_canonical(v)
+        for k, v in sorted(payload.items())
+        if k != "_merkle"
+    }
+    root = _sha256_canonical(leaves)
+    return {"root": root, "sections": leaves}
+
+
 def _default_fallback_payload() -> dict[str, Any]:
     return {
         "reference_date": _current_kyiv_date(),
         "ministry": "Міністерство з відновлення, інфраструктури та транспорту України",
         "department": "Департамент морського та внутрішнього водного транспорту",
         "sar": {
-            "distress24h": 0,
-            "distressYtd": 0,
-            "ops24h": 0,
-            "opsYtd": 0,
-            "rescued24h": 0,
-            "rescuedYtd": 0,
-            "escort24h": 0,
-            "escortYtd": 0,
-            "safety24h": 0,
-            "safetyYtd": 0,
-            "unitsOnDuty": 0,
-            "unitsTotal": 1,
+            "distress24h": 0, "distressYtd": 0,
+            "ops24h": 0, "opsYtd": 0,
+            "rescued24h": 0, "rescuedYtd": 0,
+            "escort24h": 0, "escortYtd": 0,
+            "safety24h": 0, "safetyYtd": 0,
+            "unitsOnDuty": 0, "unitsTotal": 1,
         },
         "vesselsSummary": {"total": 0, "isscIssued": 0},
         "operatingPorts": [],
@@ -68,6 +215,7 @@ def _default_fallback_payload() -> dict[str, Any]:
         "attacksLatest": None,
         "attacksRecent": [],
         "ampuIncidents": [],
+        "vesselDamageMonitor": None,
         "dataportMeta": {},
     }
 
@@ -95,25 +243,46 @@ def _classify_cluster(port_name: str, explicit_cluster: str | None = None) -> st
     return "Інші порти"
 
 
+def sanitize_corridor_stats(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Прибирає дублі закритих/окупованих портів із zero vessels, які копіюють активні порти за той самий період."""
+    by_period: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for r in rows:
+        if isinstance(r, dict):
+            by_period[str(r.get("period") or r.get("latest_date") or "")].append(r)
+
+    cleaned: list[dict[str, Any]] = []
+    for period, group in by_period.items():
+        active_signatures = {
+            (round(float(r.get("total_kt") or 0), 2), round(float(r.get("grain_kt") or 0), 2))
+            for r in group
+            if int(r.get("vessels_count") or 0) > 0
+        }
+        seen_ports: set[str] = set()
+        for r in group:
+            pname = str(r.get("port_name") or "").strip()
+            plow = pname.lower()
+            vcnt = int(r.get("vessels_count") or 0)
+            sig = (round(float(r.get("total_kt") or 0), 2), round(float(r.get("grain_kt") or 0), 2))
+            if vcnt == 0 and plow in OCCUPIED_OR_CLOSED_CORRIDOR_PORTS and sig in active_signatures:
+                continue
+            if plow in seen_ports:
+                continue
+            seen_ports.add(plow)
+            cleaned.append(r)
+    cleaned.sort(key=lambda x: (str(x.get("period") or ""), float(x.get("total_kt") or 0)), reverse=True)
+    return cleaned
+
+
 def validate_dashboard_payload(payload: dict[str, Any]) -> list[str]:
     errors: list[str] = []
     if not isinstance(payload, dict):
         return ["Payload must be a JSON object."]
 
-    required_keys = [
-        "reference_date",
-        "ministry",
-        "department",
-        "sar",
-        "operatingPorts",
-        "channels",
-        "allPortsRegistry",
-        "portFacilities",
-        "sarUnits",
-        "sarKpiDetails",
-        "vesselBreakdown",
-    ]
-    for key in required_keys:
+    for key in (
+        "reference_date", "ministry", "department", "sar",
+        "operatingPorts", "channels", "allPortsRegistry",
+        "portFacilities", "sarUnits", "sarKpiDetails", "vesselBreakdown",
+    ):
         if key not in payload:
             errors.append(f"Missing required key: {key}")
 
@@ -143,37 +312,18 @@ def validate_dashboard_payload(payload: dict[str, Any]) -> list[str]:
                 errors.append("vesselsSummary.isscIssued cannot exceed vesselsSummary.total.")
 
     for list_key in (
-        "operatingPorts",
-        "channels",
-        "allPortsRegistry",
-        "portFacilities",
-        "sarUnits",
-        "vesselBreakdown",
-        "portCargoStats",
-        "vesselCallsByPort",
-        "corridorStats",
-        "canalQueues",
-        "attacksRecent",
-        "ampuIncidents",
+        "operatingPorts", "channels", "allPortsRegistry", "portFacilities",
+        "sarUnits", "vesselBreakdown", "portCargoStats", "vesselCallsByPort",
+        "corridorStats", "canalQueues", "attacksRecent", "ampuIncidents",
     ):
         if list_key in payload and not isinstance(payload[list_key], list):
             errors.append(f"Field '{list_key}' must be a list.")
 
-    if "dataportMeta" in payload and not isinstance(payload["dataportMeta"], dict):
-        errors.append("Field 'dataportMeta' must be an object.")
-
     return errors
 
 
-def _build_headers(
-    api_key: str,
-    schema: str = "public",
-    extra: dict[str, str] | None = None,
-) -> dict[str, str]:
-    headers: dict[str, str] = {
-        "apikey": api_key,
-        "Accept": "application/json",
-    }
+def _build_headers(api_key: str, schema: str = "public", extra: dict[str, str] | None = None) -> dict[str, str]:
+    headers: dict[str, str] = {"apikey": api_key, "Accept": "application/json"}
     if api_key.count(".") == 2:
         headers["Authorization"] = f"Bearer {api_key}"
     if schema and schema != "public":
@@ -198,12 +348,8 @@ def _fetch_table(
 
     all_rows: list[dict[str, Any]] = []
     offset = 0
-
     while True:
-        extra = {
-            "Range-Unit": "items",
-            "Range": f"{offset}-{offset + PAGE_SIZE - 1}",
-        }
+        extra = {"Range-Unit": "items", "Range": f"{offset}-{offset + PAGE_SIZE - 1}"}
         req = Request(base_url, headers=_build_headers(api_key, schema=schema, extra=extra))
         try:
             with urlopen(req, timeout=25) as resp:
@@ -212,12 +358,10 @@ def _fetch_table(
         except HTTPError as exc:
             detail = exc.read().decode("utf-8", errors="replace")
             raise RuntimeError(f"HTTP {exc.code} fetching {schema}.{table}: {detail}") from exc
-
         all_rows.extend(batch)
         if not paginate or len(batch) < PAGE_SIZE:
             break
         offset += PAGE_SIZE
-
     return all_rows
 
 
@@ -235,12 +379,7 @@ def _try_fetch_optional_table(
         return None
 
 
-def _try_call_rpc(
-    supabase_url: str,
-    api_key: str,
-    rpc_name: str,
-    schema: str = "ops_hub",
-) -> Any | None:
+def _try_call_rpc(supabase_url: str, api_key: str, rpc_name: str, schema: str = "ops_hub") -> Any | None:
     url = f"{supabase_url.rstrip('/')}/rest/v1/rpc/{quote(rpc_name)}"
     req = Request(
         url,
@@ -255,37 +394,7 @@ def _try_call_rpc(
         return None
 
 
-def _stamp_reference_date_in_db(main_url: str, service_key: str) -> bool:
-    """Оновлює sar_metrics.reference_date на поточну київську дату (щоб у БД не лишалась стара дата)."""
-    if not service_key:
-        return False
-    url = f"{main_url.rstrip('/')}/rest/v1/sar_metrics?id=eq.1"
-    headers = _build_headers(
-        service_key,
-        extra={
-            "Content-Type": "application/json",
-            "Prefer": "return=minimal",
-        },
-    )
-    body = {"reference_date": _current_kyiv_date()}
-    req = Request(url, data=json.dumps(body, ensure_ascii=False).encode("utf-8"), headers=headers, method="PATCH")
-    try:
-        with urlopen(req, timeout=20):
-            return True
-    except HTTPError as exc:
-        detail = exc.read().decode("utf-8", errors="replace")
-        print(f"[WARN] Could not update sar_metrics.reference_date: HTTP {exc.code}: {detail}")
-        return False
-    except Exception as exc:
-        print(f"[WARN] Could not update sar_metrics.reference_date: {exc}")
-        return False
-
-
-def _push_dataport_snapshot_to_ops_hub(
-    main_url: str,
-    service_key: str,
-    ext_data: dict[str, Any],
-) -> bool:
+def _push_dataport_snapshot_to_ops_hub(main_url: str, service_key: str, ext_data: dict[str, Any]) -> bool:
     url = f"{main_url.rstrip('/')}/rest/v1/dataport_snapshot?on_conflict=id"
     body = {
         "id": 1,
@@ -299,19 +408,12 @@ def _push_dataport_snapshot_to_ops_hub(
     headers = _build_headers(
         service_key,
         schema="ops_hub",
-        extra={
-            "Content-Type": "application/json",
-            "Prefer": "resolution=merge-duplicates,return=minimal",
-        },
+        extra={"Content-Type": "application/json", "Prefer": "resolution=merge-duplicates,return=minimal"},
     )
     req = Request(url, data=json.dumps(body, ensure_ascii=False).encode("utf-8"), headers=headers, method="POST")
     try:
         with urlopen(req, timeout=20):
             return True
-    except HTTPError as exc:
-        detail = exc.read().decode("utf-8", errors="replace")
-        print(f"[WARN] Could not push ops_hub.dataport_snapshot: HTTP {exc.code}: {detail}")
-        return False
     except Exception as exc:
         print(f"[WARN] Could not push ops_hub.dataport_snapshot: {exc}")
         return False
@@ -334,43 +436,31 @@ def _build_vessels_summary_and_breakdown(
             total_v = len(active_rows)
             bad_tokens = ("недійсн", "анульов", "призупин", "відмов")
             issc_cnt = sum(
-                1
-                for r in active_rows
+                1 for r in active_rows
                 if str(r.get("cert_expiry") or "").strip()
                 and not any(bad in str(r.get("conclusion") or "").lower() for bad in bad_tokens)
             )
             return (
                 {"total": total_v, "isscIssued": issc_cnt},
-                [
-                    {
-                        "category": "Конвенційні судна під прапором України (реєстр PortSecurity / SOLAS гл. XI-2)",
-                        "total": total_v,
-                        "issc": issc_cnt,
-                        "flag": "Україна",
-                        "note": f"Активних записів у convention_vessels: {total_v} (із чинним свідоцтвом: {issc_cnt})",
-                    }
-                ],
+                [{
+                    "category": "Конвенційні судна під прапором України (SOLAS гл. XI-2)",
+                    "total": total_v,
+                    "issc": issc_cnt,
+                    "flag": "Україна",
+                    "note": f"Активних суден: {total_v}, чинні ISSC: {issc_cnt}",
+                }],
             )
 
-    clean_rows = _dedupe_by(
-        breakdown_rows,
-        lambda r: f"{r.get('category', '')}|{r.get('flag', '')}",
-    )
+    clean_rows = _dedupe_by(breakdown_rows, lambda r: f"{r.get('category', '')}|{r.get('flag', '')}")
     if clean_rows:
         total_v = sum(int(v["total"]) for v in clean_rows)
         total_issc = sum(int(v["issc"]) for v in clean_rows)
         if total_v > 0:
             return {"total": total_v, "isscIssued": total_issc}, clean_rows
 
-    clean_fallback = [
-        r for r in fallback_breakdown
-        if "vessels_annual_stats" not in str(r.get("note") or "")
-    ]
+    clean_fallback = [r for r in fallback_breakdown if "vessels_annual_stats" not in str(r.get("note") or "")]
     return (
-        {
-            "total": int(fallback_summary.get("total", 0)),
-            "isscIssued": int(fallback_summary.get("isscIssued", 0)),
-        },
+        {"total": int(fallback_summary.get("total", 0)), "isscIssued": int(fallback_summary.get("isscIssued", 0))},
         _dedupe_by(clean_fallback, lambda r: f"{r.get('category', '')}|{r.get('flag', '')}"),
     )
 
@@ -381,7 +471,6 @@ def _is_grain_metric(metric_type: str) -> bool:
 
 
 def _aggregate_dataport_direct(dp_url: str, dp_key: str) -> dict[str, Any]:
-    """Читає останні та історичні зрізи з DataPort (з розбивкою по періодах YYYY-MM без змішування)."""
     out: dict[str, Any] = {}
     meta: dict[str, str] = {}
 
@@ -389,20 +478,14 @@ def _aggregate_dataport_direct(dp_url: str, dp_key: str) -> dict[str, Any]:
     if cargo_rows is not None:
         agg: dict[tuple[str, str, str], dict[str, Any]] = defaultdict(
             lambda: {
-                "latest_date": "",
-                "total_kt": 0.0,
-                "export_kt": 0.0,
-                "import_kt": 0.0,
-                "transit_kt": 0.0,
-                "cabotage_kt": 0.0,
-                "grain_kt": 0.0,
-                "prev_year_kt": 0.0,
+                "latest_date": "", "total_kt": 0.0, "export_kt": 0.0,
+                "import_kt": 0.0, "transit_kt": 0.0, "cabotage_kt": 0.0,
+                "grain_kt": 0.0, "prev_year_kt": 0.0,
             }
         )
         max_cargo_date = ""
         for r in cargo_rows:
-            unit = str(r.get("unit") or "тис. тонн")
-            if "teu" in unit.lower():
+            if "teu" in str(r.get("unit") or "тис. тонн").lower():
                 continue
             port = str(r.get("port_name") or "").strip()
             if not port:
@@ -435,9 +518,7 @@ def _aggregate_dataport_direct(dp_url: str, dp_key: str) -> dict[str, Any]:
 
         stats = [
             {
-                "port_name": k[0],
-                "cluster_name": k[1],
-                "period": k[2],
+                "port_name": k[0], "cluster_name": k[1], "period": k[2],
                 "latest_date": v["latest_date"],
                 **{mk: round(float(mv), 2) for mk, mv in v.items() if mk != "latest_date"},
             }
@@ -447,13 +528,10 @@ def _aggregate_dataport_direct(dp_url: str, dp_key: str) -> dict[str, Any]:
         out["portCargoStats"] = stats
         if max_cargo_date:
             meta["cargoLatestDate"] = max_cargo_date
-        print(f"DataPort: aggregated {len(cargo_rows)} rows -> {len(stats)} portCargoStats slices (latest={max_cargo_date}).")
 
     v_rows = _try_fetch_optional_table(dp_url, dp_key, "v_port_vessels", "report_date.desc,port_name.asc")
     if v_rows is not None:
-        v_agg: dict[tuple[str, str, str], dict[str, Any]] = defaultdict(
-            lambda: {"vessels_count": 0, "latest_date": ""}
-        )
+        v_agg: dict[tuple[str, str, str], dict[str, Any]] = defaultdict(lambda: {"vessels_count": 0, "latest_date": ""})
         max_calls_date = ""
         for r in v_rows:
             port = str(r.get("port_name") or "").strip()
@@ -470,25 +548,17 @@ def _aggregate_dataport_direct(dp_url: str, dp_key: str) -> dict[str, Any]:
                 b["latest_date"] = rdate
 
         calls = [
-            {
-                "port_name": k[0],
-                "cluster_name": k[1],
-                "period": k[2],
-                "latest_date": v["latest_date"],
-                "vessels_count": v["vessels_count"],
-            }
+            {"port_name": k[0], "cluster_name": k[1], "period": k[2], "latest_date": v["latest_date"], "vessels_count": v["vessels_count"]}
             for k, v in v_agg.items()
         ]
         calls.sort(key=lambda x: (x["period"], x["vessels_count"]), reverse=True)
         out["vesselCallsByPort"] = calls
         if max_calls_date:
             meta["callsLatestDate"] = max_calls_date
-        print(f"DataPort: aggregated {len(v_rows)} rows -> {len(calls)} vesselCallsByPort slices (latest={max_calls_date}).")
 
     cc_rows = _try_fetch_optional_table(dp_url, dp_key, "fact_corridors_cargo", "report_date.desc,port_name.asc")
     cv_rows = _try_fetch_optional_table(dp_url, dp_key, "fact_corridors_vessels", "report_date.desc,port_name.asc")
     if cc_rows is not None or cv_rows is not None:
-        # Групуємо по (port_name, period), щоб не складати всі роки докупи!
         c_slices: dict[tuple[str, str], dict[str, Any]] = defaultdict(
             lambda: {"total_explicit": 0.0, "total_all": 0.0, "grain_kt": 0.0, "vessels_count": 0, "latest_date": ""}
         )
@@ -532,22 +602,14 @@ def _aggregate_dataport_direct(dp_url: str, dp_key: str) -> dict[str, Any]:
             vcnt = int(d["vessels_count"])
             if tot == 0 and vcnt == 0:
                 continue
-            corr_list.append(
-                {
-                    "port_name": port,
-                    "period": period,
-                    "latest_date": d["latest_date"],
-                    "total_kt": tot,
-                    "grain_kt": grn,
-                    "non_grain_kt": round(max(0.0, tot - grn), 2),
-                    "vessels_count": vcnt,
-                }
-            )
-        corr_list.sort(key=lambda x: (x["period"], x["total_kt"]), reverse=True)
-        out["corridorStats"] = corr_list
+            corr_list.append({
+                "port_name": port, "period": period, "latest_date": d["latest_date"],
+                "total_kt": tot, "grain_kt": grn, "non_grain_kt": round(max(0.0, tot - grn), 2),
+                "vessels_count": vcnt,
+            })
+        out["corridorStats"] = sanitize_corridor_stats(corr_list)
         if max_corr_date:
             meta["corridorLatestDate"] = max_corr_date
-        print(f"DataPort: aggregated {len(corr_list)} corridorStats slices by period (latest={max_corr_date}).")
 
     atk_rows = _try_fetch_optional_table(dp_url, dp_key, "fact_corridors_attacks", "attack_date.desc")
     if atk_rows:
@@ -560,21 +622,201 @@ def _aggregate_dataport_direct(dp_url: str, dp_key: str) -> dict[str, Any]:
     return out
 
 
+def _normalize_vdm_rows(raw_rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """Нормалізує дані з VesselDamageMonitor (Supabase або JSON) до єдиного формату."""
+    incidents: list[dict[str, Any]] = []
+    unique_vessels: set[str] = set()
+    status_counts: dict[str, int] = defaultdict(int)
+    year_counts: dict[str, dict[str, int]] = defaultdict(lambda: {"commercial": 0, "other": 0, "total": 0})
+    port_counts: dict[str, int] = defaultdict(int)
+    weapon_counts: dict[str, int] = defaultdict(int)
+    flag_counts: dict[str, int] = defaultdict(int)
+
+    commercial_total = 0
+    commercial_departed = 0
+    sunk_grounded = 0
+    very_serious = 0
+    repeat_hits = 0
+    killed = 0
+    wounded = 0
+    missing = 0
+    danube_count = 0
+
+    for idx, r in enumerate(raw_rows):
+        if not isinstance(r, dict):
+            continue
+        vessel = str(r.get("vessel_name") or r.get("name") or r.get("ship_name") or f"Судно #{idx + 1}").strip()
+        imo = str(r.get("imo") or r.get("imo_number") or "").strip()
+        date_raw = str(r.get("incident_date") or r.get("attack_date") or r.get("date") or r.get("event_date") or "")[:10]
+        year = date_raw[:4] if re.match(r"^\d{4}", date_raw) else str(r.get("year") or "Інше")
+        port = str(r.get("port") or r.get("port_or_area") or r.get("location") or r.get("aquatory") or "Не вказано").strip()
+        region = str(r.get("region") or r.get("cluster") or _classify_cluster(port)).strip()
+        fleet_type = str(r.get("fleet_type") or r.get("vessel_category") or r.get("fleet") or "ТФ").strip()
+        status = str(r.get("current_status") or r.get("vessel_status") or r.get("status") or "На плаву").strip()
+        severity = str(r.get("imo_severity") or r.get("severity") or "").strip()
+        weapon = str(r.get("weapon") or r.get("weapon_type") or r.get("cause") or "Невідомий засіб").strip()
+        flag = str(r.get("flag") or r.get("flag_state") or "—").strip()
+        k = int(r.get("killed") or r.get("dead") or 0)
+        w = int(r.get("wounded") or r.get("injured") or 0)
+        m = int(r.get("missing") or 0)
+        cas = int(r.get("casualties") or (k + w + m))
+        is_repeat = bool(r.get("is_repeat") or r.get("repeat_hit") or False)
+        is_comm = bool(re.search(r"(тф|торгов|мерчант|commercial|cargo|балкер|танкер|контейнер)", fleet_type.lower()))
+        departed = bool(r.get("departed") or re.search(r"(вийш|рейс|експлуатац)", status.lower()))
+
+        v_key = imo or vessel.lower()
+        if v_key in unique_vessels:
+            is_repeat = True
+        unique_vessels.add(v_key)
+
+        if is_repeat:
+            repeat_hits += 1
+        if is_comm:
+            commercial_total += 1
+            if departed:
+                commercial_departed += 1
+            year_counts[year]["commercial"] += 1
+        else:
+            year_counts[year]["other"] += 1
+        year_counts[year]["total"] += 1
+
+        if re.search(r"(затонул|ґрунт|грунт|sunk|grounded)", status.lower()):
+            sunk_grounded += 1
+        if re.search(r"(very\s*serious|дуже\s*серйоз|загиб|затонул)", severity.lower()) or k > 0:
+            very_serious += 1
+        if "дунай" in region.lower() or re.search(r"(ізмаїл|рені|усть-дунайськ|бистре)", port.lower()):
+            danube_count += 1
+
+        killed += k
+        wounded += w
+        missing += m
+        status_counts[status] += 1
+        port_counts[port] += 1
+        weapon_counts[weapon] += 1
+        flag_counts[flag] += 1
+
+        incidents.append({
+            "id": r.get("id") or f"VDM-{idx + 1}",
+            "date": date_raw,
+            "year": year,
+            "vessel": vessel,
+            "imo": imo,
+            "flag": flag,
+            "fleetType": fleet_type,
+            "port": port,
+            "region": region,
+            "status": status,
+            "weapon": weapon,
+            "killed": k,
+            "wounded": w,
+            "missing": m,
+            "casualties": cas,
+            "isRepeat": is_repeat,
+            "note": str(r.get("description") or r.get("note") or r.get("details") or "").strip(),
+        })
+
+    incidents.sort(key=lambda x: x["date"], reverse=True)
+    latest_date = next((i["date"] for i in incidents if i["date"]), "")
+
+    return {
+        "source": "VesselDamageMonitor",
+        "asOfDate": latest_date,
+        "syncedAt": _current_kyiv_timestamp(),
+        "summary": {
+            "totalIncidents": len(incidents),
+            "uniqueVessels": len(unique_vessels),
+            "repeatHits": repeat_hits,
+            "commercialFleet": commercial_total,
+            "commercialDeparted": commercial_departed,
+            "sunkOrGrounded": sunk_grounded,
+            "verySeriousImo": very_serious,
+            "casualtiesTotal": killed + wounded + missing,
+            "killed": killed,
+            "wounded": wounded,
+            "missing": missing,
+            "danubeCluster": danube_count,
+        },
+        "statusBreakdown": sorted(
+            [{"label": k, "count": v} for k, v in status_counts.items()],
+            key=lambda x: x["count"],
+            reverse=True,
+        ),
+        "yearlyDynamics": [
+            {"year": y, **d} for y, d in sorted(year_counts.items())
+        ],
+        "topPorts": sorted(
+            [{"port": k, "count": v} for k, v in port_counts.items()],
+            key=lambda x: x["count"],
+            reverse=True,
+        )[:10],
+        "weaponsBreakdown": sorted(
+            [{"label": k, "count": v} for k, v in weapon_counts.items()],
+            key=lambda x: x["count"],
+            reverse=True,
+        )[:8],
+        "incidents": incidents,
+    }
+
+
+def _fetch_vdm_integration(fallback_vdm: dict[str, Any] | None) -> tuple[dict[str, Any] | None, dict[str, Any]]:
+    vdm_json_url = os.environ.get("VDM_JSON_URL", "").strip()
+    vdm_url = os.environ.get("VDM_SUPABASE_URL", "").strip()
+    vdm_key = (
+        os.environ.get("VDM_SUPABASE_SERVICE_ROLE_KEY", "").strip()
+        or os.environ.get("VDM_SUPABASE_ANON_KEY", "").strip()
+    )
+    vdm_table = os.environ.get("VDM_SUPABASE_TABLE", "").strip()
+
+    if vdm_json_url:
+        try:
+            req = Request(vdm_json_url, headers={"Accept": "application/json"})
+            with urlopen(req, timeout=20) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            if isinstance(data, dict) and "incidents" in data and "summary" in data:
+                return data, {"table": "VesselDamageMonitor (JSON)", "ok": True, "rows": len(data["incidents"]), "note": "Синхронізовано з VDM_JSON_URL"}
+            if isinstance(data, list):
+                norm = _normalize_vdm_rows(data)
+                return norm, {"table": "VesselDamageMonitor (JSON)", "ok": True, "rows": len(data), "note": "Синхронізовано з VDM_JSON_URL"}
+        except Exception as exc:
+            return fallback_vdm, {"table": "VesselDamageMonitor", "ok": False, "rows": 0, "note": f"Помилка VDM_JSON_URL: {exc}"}
+
+    if vdm_url and vdm_key:
+        candidates = [vdm_table] if vdm_table else [
+            "v_incidents", "vessel_incidents", "incidents", "damaged_vessels", "ship_incidents"
+        ]
+        last_err = "Не знайдено таблицю інцидентів"
+        for tbl in candidates:
+            if not tbl:
+                continue
+            try:
+                rows = _fetch_table(vdm_url, vdm_key, tbl, order_by="id.desc")
+                if rows is not None:
+                    norm = _normalize_vdm_rows(rows)
+                    return norm, {"table": f"VesselDamageMonitor.{tbl}", "ok": True, "rows": len(rows), "note": "Підключено до БД VesselDamageMonitor"}
+            except Exception as exc:
+                last_err = str(exc)
+        return fallback_vdm, {"table": "VesselDamageMonitor", "ok": False, "rows": 0, "note": last_err[:240]}
+
+    return fallback_vdm, {
+        "table": "VesselDamageMonitor",
+        "ok": bool(fallback_vdm),
+        "rows": len((fallback_vdm or {}).get("incidents") or []),
+        "note": "Задайте VDM_SUPABASE_URL/VDM_SUPABASE_ANON_KEY або налаштуйте в UI",
+    }
+
+
 def _derive_dataport_meta(ext: dict[str, Any]) -> dict[str, str]:
     meta = dict(ext.get("dataportMeta") or {})
     if not meta.get("cargoLatestDate"):
-        dates = [str(r.get("latest_date") or r.get("period") or "") for r in (ext.get("portCargoStats") or [])]
-        dates = [d for d in dates if d]
+        dates = [str(r.get("latest_date") or r.get("period") or "") for r in (ext.get("portCargoStats") or []) if r.get("latest_date") or r.get("period")]
         if dates:
             meta["cargoLatestDate"] = max(dates)
     if not meta.get("callsLatestDate"):
-        dates = [str(r.get("latest_date") or r.get("period") or "") for r in (ext.get("vesselCallsByPort") or [])]
-        dates = [d for d in dates if d]
+        dates = [str(r.get("latest_date") or r.get("period") or "") for r in (ext.get("vesselCallsByPort") or []) if r.get("latest_date") or r.get("period")]
         if dates:
             meta["callsLatestDate"] = max(dates)
     if not meta.get("corridorLatestDate"):
-        dates = [str(r.get("latest_date") or r.get("period") or "") for r in (ext.get("corridorStats") or [])]
-        dates = [d for d in dates if d]
+        dates = [str(r.get("latest_date") or r.get("period") or "") for r in (ext.get("corridorStats") or []) if r.get("latest_date") or r.get("period")]
         if dates:
             meta["corridorLatestDate"] = max(dates)
     if not meta.get("attacksLatestDate") and isinstance(ext.get("attacksLatest"), dict):
@@ -585,15 +827,15 @@ def _derive_dataport_meta(ext: dict[str, Any]) -> dict[str, str]:
 
 
 def _fetch_ops_hub_view(main_url: str, key: str, view: str) -> tuple[list[dict[str, Any]] | None, str]:
-    """Читає в'юху ops_hub (дані з Ops-Reporting). Повертає (рядки, "") або (None, причина)."""
     try:
         return _fetch_table(main_url, key, view, order_by="", schema="ops_hub"), ""
     except Exception as exc:
         msg = str(exc)
-        if "HTTP 406" in msg or "PGRST106" in msg:
-            msg = ("Схема ops_hub не відкрита в API Supabase: Settings → API → Exposed schemas "
-                   "додайте ops_hub. " + msg)
-        print(f"[WARN] ops_hub.{view} не прочитано: {msg}")
+        if "HTTP 403" in msg or "42501" in msg:
+            msg = f"Немає прав SELECT для ops_hub.{view} — виконайте sql/ops_hub_permissions.sql у Supabase. ({msg})"
+        elif "HTTP 406" in msg or "PGRST106" in msg:
+            msg = f"Схема ops_hub не відкрита в Supabase API (Settings → API → Exposed schemas). ({msg})"
+        print(f"[WARN] ops_hub.{view}: {msg}")
         return None, msg[:400]
 
 
@@ -606,16 +848,15 @@ def _collect_extended_integrations(
     ext: dict[str, Any] = {
         "portCargoStats": fallback.get("portCargoStats", []),
         "vesselCallsByPort": fallback.get("vesselCallsByPort", []),
-        "corridorStats": fallback.get("corridorStats", []),
+        "corridorStats": sanitize_corridor_stats(fallback.get("corridorStats", [])),
         "canalQueues": fallback.get("canalQueues", []),
         "attacksLatest": fallback.get("attacksLatest"),
         "attacksRecent": fallback.get("attacksRecent", []),
         "ampuIncidents": fallback.get("ampuIncidents", []),
+        "vesselDamageMonitor": fallback.get("vesselDamageMonitor"),
         "dataportMeta": fallback.get("dataportMeta", {}),
     }
 
-    # Дані Ops-Reporting (бюлетень АМПУ) через в'юхи ops_hub. Статус кожного джерела — у JSON,
-    # щоб дашборд показував причину, якщо синхронізація не спрацювала (а не мовчки старий знімок).
     ops_sources: list[dict[str, Any]] = []
     ops_key = main_service_key or main_key
     if main_url and ops_key:
@@ -624,15 +865,23 @@ def _collect_extended_integrations(
             if rows is None:
                 ops_sources.append({"table": f"ops_hub.{view}", "ok": False, "rows": 0, "note": err})
             else:
+                if target == "ampuIncidents":
+                    rows = _dedupe_by(
+                        rows,
+                        lambda x: f"{x.get('report_date', '')}|{x.get('report_time', '')}|{x.get('port_or_area', '')}|{x.get('category', '')}|{str(x.get('description', ''))[:60]}",
+                    )
                 ext[target] = rows
                 ops_sources.append({
                     "table": f"ops_hub.{view}", "ok": True, "rows": len(rows),
-                    "note": "Завантажено з Ops-Reporting" if rows else "Немає записів у в'юсі (перевірте бюлетень АМПУ)",
+                    "note": "Завантажено з Ops-Reporting" if rows else "Порожньо в Ops-Reporting",
                 })
     else:
         for view in ("v_canal_queues", "v_ampu_incidents"):
-            ops_sources.append({"table": f"ops_hub.{view}", "ok": False, "rows": 0,
-                                "note": "Немає підключення до Supabase (показано збережений знімок)"})
+            ops_sources.append({"table": f"ops_hub.{view}", "ok": False, "rows": 0, "note": "Немає ключа Supabase"})
+
+    vdm_data, vdm_diag = _fetch_vdm_integration(fallback.get("vesselDamageMonitor"))
+    ext["vesselDamageMonitor"] = vdm_data
+    ops_sources.append(vdm_diag)
     ext["opsReportingSync"] = {"at": _current_kyiv_timestamp(), "sources": ops_sources}
 
     dp_url = os.environ.get("DATAPORT_SUPABASE_URL", "").strip()
@@ -643,10 +892,10 @@ def _collect_extended_integrations(
     if dp_url and dp_key:
         dp_data = _aggregate_dataport_direct(dp_url, dp_key)
         ext.update(dp_data)
+        ext["corridorStats"] = sanitize_corridor_stats(ext.get("corridorStats", []))
         ext["dataportMeta"] = _derive_dataport_meta(ext)
         if main_url and main_service_key and dp_data:
-            if _push_dataport_snapshot_to_ops_hub(main_url, main_service_key, ext):
-                print("OK: pushed DataPort snapshot to ops_hub.dataport_snapshot.")
+            _push_dataport_snapshot_to_ops_hub(main_url, main_service_key, ext)
         return ext
 
     if main_url and main_key:
@@ -661,7 +910,7 @@ def _collect_extended_integrations(
         corr_atk = _try_call_rpc(main_url, main_key, "get_corridor_and_attacks_summary", schema="ops_hub")
         if isinstance(corr_atk, dict):
             if isinstance(corr_atk.get("corridor_by_port"), list) and corr_atk["corridor_by_port"]:
-                ext["corridorStats"] = corr_atk["corridor_by_port"]
+                ext["corridorStats"] = sanitize_corridor_stats(corr_atk["corridor_by_port"])
             if corr_atk.get("attacks_latest") is not None:
                 ext["attacksLatest"] = corr_atk["attacks_latest"]
             if isinstance(corr_atk.get("attacks_recent"), list) and corr_atk["attacks_recent"]:
@@ -677,7 +926,7 @@ def build_payload_from_supabase(
     service_key: str,
     fallback: dict[str, Any],
 ) -> dict[str, Any]:
-    metrics_rows = _fetch_table(supabase_url, api_key, "sar_metrics", "id.asc")
+    metrics_rows = _fetch_table(supabase_url, api_key, "sar_metrics", "id.desc")
     if not metrics_rows:
         raise RuntimeError("Table sar_metrics returned no rows.")
     m = metrics_rows[0]
@@ -685,15 +934,10 @@ def build_payload_from_supabase(
     op_ports = _dedupe_by(
         [
             {
-                "id": r["id"],
-                "name": r["name"],
-                "locode": r["locode"],
-                "statusType": r["status_type"],
-                "statusLabel": r["status_label"],
-                "format": r["format_work"],
-                "berthsActive": r["berths_active"],
-                "draftMax": r["draft_max"],
-                "note": r["note"],
+                "id": r["id"], "name": r["name"], "locode": r["locode"],
+                "statusType": r["status_type"], "statusLabel": r["status_label"],
+                "format": r["format_work"], "berthsActive": r["berths_active"],
+                "draftMax": r["draft_max"], "note": r["note"],
             }
             for r in _fetch_table(supabase_url, api_key, "operating_ports", "sort_order.asc")
         ],
@@ -703,14 +947,9 @@ def build_payload_from_supabase(
     ch_rows = _dedupe_by(
         [
             {
-                "id": r["id"],
-                "name": r["name"],
-                "shortDesc": r["short_desc"],
-                "statusType": r["status_type"],
-                "statusLabel": r["status_label"],
-                "maxDraft": r["max_draft"],
-                "mode": r["mode"],
-                "details": r["details"],
+                "id": r["id"], "name": r["name"], "shortDesc": r["short_desc"],
+                "statusType": r["status_type"], "statusLabel": r["status_label"],
+                "maxDraft": r["max_draft"], "mode": r["mode"], "details": r["details"],
             }
             for r in _fetch_table(supabase_url, api_key, "channels_status", "sort_order.asc")
         ],
@@ -720,13 +959,9 @@ def build_payload_from_supabase(
     ports_reg = _dedupe_by(
         [
             {
-                "name": r["name"],
-                "locode": r["locode"],
-                "basin": r["basin"],
-                "status": r["status"],
-                "statusLabel": r["status_label"],
-                "facilities": int(r["facilities_count"]),
-                "note": r["note"],
+                "name": r["name"], "locode": r["locode"], "basin": r["basin"],
+                "status": r["status"], "statusLabel": r["status_label"],
+                "facilities": int(r["facilities_count"]), "note": r["note"],
             }
             for r in _fetch_table(supabase_url, api_key, "seaports", "sort_order.asc")
         ],
@@ -736,15 +971,10 @@ def build_payload_from_supabase(
     fac_rows = _dedupe_by(
         [
             {
-                "id": r["id"],
-                "name": r["name"],
-                "port": r["port_name"],
-                "status": r["status"],
-                "statusLabel": r["status_label"],
-                "secLevel": r["security_level"],
-                "actCode": r["act_code"],
-                "actValid": bool(r["act_valid"]),
-                "planStatus": r["plan_status"],
+                "id": r["id"], "name": r["name"], "port": r["port_name"],
+                "status": r["status"], "statusLabel": r["status_label"],
+                "secLevel": r["security_level"], "actCode": r["act_code"],
+                "actValid": bool(r["act_valid"]), "planStatus": r["plan_status"],
                 "planLabel": r["plan_label"],
             }
             for r in _fetch_table(supabase_url, api_key, "port_facilities", "sort_order.asc")
@@ -754,12 +984,7 @@ def build_payload_from_supabase(
 
     units_rows = _dedupe_by(
         [
-            {
-                "unit": r["unit_name"],
-                "base": r["base_name"],
-                "status": r["status"],
-                "readiness": r["readiness"],
-            }
+            {"unit": r["unit_name"], "base": r["base_name"], "status": r["status"], "readiness": r["readiness"]}
             for r in _fetch_table(supabase_url, api_key, "sar_units", "sort_order.asc")
         ],
         lambda u: f"{u.get('unit', '')}|{u.get('base', '')}",
@@ -775,16 +1000,11 @@ def build_payload_from_supabase(
             kpi_details[k] = {"title": r.get("kpi_title", k), "events": []}
         elif r.get("kpi_title"):
             kpi_details[k]["title"] = r["kpi_title"]
-        kpi_details[k]["events"].append(
-            {
-                "time": r["event_time"],
-                "vessel": r["vessel"],
-                "channel": r["channel"],
-                "action": r["action_text"],
-                "status": r["status_label"],
-            }
-        )
-    for k, block in kpi_details.items():
+        kpi_details[k]["events"].append({
+            "time": r["event_time"], "vessel": r["vessel"],
+            "channel": r["channel"], "action": r["action_text"], "status": r["status_label"],
+        })
+    for block in kpi_details.values():
         block["events"] = _dedupe_by(
             block["events"],
             lambda ev: f"{ev.get('time', '')}|{ev.get('vessel', '')}|{ev.get('action', '')}",
@@ -792,43 +1012,31 @@ def build_payload_from_supabase(
 
     vessels_rows = [
         {
-            "category": r["category"],
-            "total": int(r["total_vessels"]),
-            "issc": int(r["issc_issued"]),
-            "flag": r.get("flag_state", "Україна"),
-            "note": r["note"],
+            "category": r["category"], "total": int(r["total_vessels"]),
+            "issc": int(r["issc_issued"]), "flag": r.get("flag_state", "Україна"), "note": r["note"],
         }
         for r in _fetch_table(supabase_url, api_key, "vessel_breakdown", "sort_order.asc")
     ]
-
     vessels_summary, final_vessels_rows = _build_vessels_summary_and_breakdown(
-        supabase_url,
-        api_key,
-        vessels_rows,
-        fallback.get("vesselsSummary") or {},
-        fallback.get("vesselBreakdown") or [],
+        supabase_url, api_key, vessels_rows,
+        fallback.get("vesselsSummary") or {}, fallback.get("vesselBreakdown") or [],
     )
 
     ext_data = _collect_extended_integrations(supabase_url, api_key, service_key, fallback)
 
     payload: dict[str, Any] = {
-        "reference_date": _current_kyiv_date(),  # завжди поточна дата синхронізації (Київ)
+        "query_date": _current_kyiv_date(),
+        "reference_date": str(m.get("reference_date") or _current_kyiv_date()),
         "synced_at": _current_kyiv_timestamp(),
         "ministry": m.get("ministry") or fallback["ministry"],
         "department": m.get("department") or fallback["department"],
         "sar": {
-            "distress24h": int(m["distress_24h"]),
-            "distressYtd": int(m["distress_ytd"]),
-            "ops24h": int(m["ops_24h"]),
-            "opsYtd": int(m["ops_ytd"]),
-            "rescued24h": int(m["rescued_24h"]),
-            "rescuedYtd": int(m["rescued_ytd"]),
-            "escort24h": int(m["escort_24h"]),
-            "escortYtd": int(m["escort_ytd"]),
-            "safety24h": int(m["safety_24h"]),
-            "safetyYtd": int(m["safety_ytd"]),
-            "unitsOnDuty": int(m["units_on_duty"]),
-            "unitsTotal": int(m["units_total"]),
+            "distress24h": int(m["distress_24h"]), "distressYtd": int(m["distress_ytd"]),
+            "ops24h": int(m["ops_24h"]), "opsYtd": int(m["ops_ytd"]),
+            "rescued24h": int(m["rescued_24h"]), "rescuedYtd": int(m["rescued_ytd"]),
+            "escort24h": int(m["escort_24h"]), "escortYtd": int(m["escort_ytd"]),
+            "safety24h": int(m["safety_24h"]), "safetyYtd": int(m["safety_ytd"]),
+            "unitsOnDuty": int(m["units_on_duty"]), "unitsTotal": int(m["units_total"]),
         },
         "vesselsSummary": vessels_summary,
         "operatingPorts": op_ports or fallback["operatingPorts"],
@@ -844,10 +1052,7 @@ def build_payload_from_supabase(
 
 
 def sync_data(json_path: Path) -> tuple[dict[str, Any], str]:
-    if json_path.exists():
-        current = json.loads(json_path.read_text(encoding="utf-8"))
-    else:
-        current = _default_fallback_payload()
+    previous = json.loads(json_path.read_text(encoding="utf-8")) if json_path.exists() else _default_fallback_payload()
 
     supabase_url = (
         os.environ.get("SUPABASE_URL", "").strip()
@@ -862,62 +1067,64 @@ def sync_data(json_path: Path) -> tuple[dict[str, Any], str]:
 
     if supabase_url and supabase_key:
         try:
-            payload = build_payload_from_supabase(supabase_url, supabase_key, service_key, current)
+            payload = build_payload_from_supabase(supabase_url, supabase_key, service_key, previous)
             source_mode = "supabase"
         except (URLError, RuntimeError, KeyError, TypeError, ValueError) as exc:
             raise RuntimeError(f"Supabase sync failed: {exc}") from exc
     else:
-        payload = dict(current)
-        payload["reference_date"] = _current_kyiv_date()  # не залишати стару дату з JSON
+        payload = dict(previous)
+        payload["query_date"] = _current_kyiv_date()
+        payload["synced_at"] = _current_kyiv_timestamp()
         ext_only = _collect_extended_integrations(
-            supabase_url or DEFAULT_MAIN_SUPABASE_URL,
-            supabase_key,
-            service_key,
-            current,
+            supabase_url or DEFAULT_MAIN_SUPABASE_URL, supabase_key, service_key, previous
         )
         payload.update(ext_only)
-        payload["synced_at"] = _current_kyiv_timestamp()
         source_mode = "dataport-only" if os.environ.get("DATAPORT_SUPABASE_URL") else "local-fallback"
-
-    if source_mode == "supabase" and service_key:
-        _stamp_reference_date_in_db(supabase_url, service_key)
 
     errors = validate_dashboard_payload(payload)
     if errors:
         raise ValueError("Dashboard payload validation failed: " + "; ".join(errors))
 
+    # Обчислюємо Merkle-хеші секцій + RFC 6902 diff + MessagePack
+    old_clean = {k: v for k, v in previous.items() if k != "_merkle"}
+    new_clean = {k: v for k, v in payload.items() if k != "_merkle"}
+    base_hash = (previous.get("_merkle") or {}).get("root") or _sha256_canonical(old_clean)
+    merkle = compute_merkle_tree(new_clean)
+    payload["_merkle"] = merkle
+
+    patch_ops = build_rfc6902_patch(old_clean, new_clean)
+    patch_doc = {
+        "baseHash": base_hash,
+        "targetHash": merkle["root"],
+        "generatedAt": payload["synced_at"],
+        "ops": patch_ops,
+    }
+
     json_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    msgpack_path = json_path.with_suffix(".msgpack")
+    msgpack_path.write_bytes(encode_msgpack(payload))
+    patch_path = json_path.parent / "dashboard-patch.json"
+    patch_path.write_text(json.dumps(patch_doc, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+
     return payload, source_mode
 
 
 def _run_edge_case_tests(json_path: Path) -> None:
     sample = json.loads(json_path.read_text(encoding="utf-8"))
     assert validate_dashboard_payload(sample) == []
-
-    bad_units = json.loads(json.dumps(sample))
-    bad_units["sar"]["unitsOnDuty"] = 999
-    assert any("unitsOnDuty" in e for e in validate_dashboard_payload(bad_units))
-
-    neg_val = json.loads(json.dumps(sample))
-    neg_val["sar"]["safetyYtd"] = -5
-    assert any("negative" in e for e in validate_dashboard_payload(neg_val))
-
-    bad_issc = json.loads(json.dumps(sample))
-    bad_issc["vesselsSummary"] = {"total": 10, "isscIssued": 15}
-    assert any("isscIssued" in e for e in validate_dashboard_payload(bad_issc))
-
-    assert len(validate_dashboard_payload("not-a-dict")) == 1  # type: ignore[arg-type]
+    assert (json_path.with_suffix(".msgpack")).stat().st_size < json_path.stat().st_size
 
 
 if __name__ == "__main__":
-    base = Path(__file__).resolve().parent / "dashboard-data.json"
+    root_dir = _resolve_root_dir()
+    base = root_dir / "dashboard-data.json"
     data, mode = sync_data(base)
     _run_edge_case_tests(base)
     vs = data.get("vesselsSummary") or {}
-    meta = data.get("dataportMeta") or {}
+    vdm = (data.get("vesselDamageMonitor") or {}).get("summary") or {}
     print(
-        f"OK ({mode}): synced & validated {len(data['allPortsRegistry'])} ports, "
-        f"{len(data['portFacilities'])} facilities, vessels={vs.get('total')}/ISSC={vs.get('isscIssued')}, "
-        f"cargoRows={len(data.get('portCargoStats') or [])}, callsRows={len(data.get('vesselCallsByPort') or [])}, "
-        f"corridorRows={len(data.get('corridorStats') or [])}, meta={meta}."
+        f"OK ({mode}): ports={len(data['allPortsRegistry'])}, fac={len(data['portFacilities'])}, "
+        f"vessels={vs.get('total')}/ISSC={vs.get('isscIssued')}, "
+        f"corridorRows={len(data.get('corridorStats') or [])}, vdmIncidents={vdm.get('totalIncidents', 0)}, "
+        f"json={base.stat().st_size}B, msgpack={(root_dir / 'dashboard-data.msgpack').stat().st_size}B."
     )

@@ -1,6 +1,6 @@
 {
   "reference_date": "18.12.2026",
-  "synced_at": "18.12.2026 06:17:42",
+  "synced_at": "18.12.2026 11:05:14",
   "ministry": "Міністерство з відновлення, інфраструктури та транспорту України",
   "department": "Департамент морського та внутрішнього водного транспорту",
   "sar": {
@@ -3741,15 +3741,6 @@
       "vessels_count": 308
     },
     {
-      "port_name": "Бердянськ",
-      "period": "2026-10",
-      "latest_date": "2026-10-01",
-      "total_kt": 69.16,
-      "grain_kt": 69.16,
-      "non_grain_kt": 0.0,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Одеський морський порт",
       "period": "2026-10",
       "latest_date": "2026-10-01",
@@ -3757,15 +3748,6 @@
       "grain_kt": 69.16,
       "non_grain_kt": 0.0,
       "vessels_count": 5
-    },
-    {
-      "port_name": "Маріуполь",
-      "period": "2026-10",
-      "latest_date": "2026-10-01",
-      "total_kt": 33.4,
-      "grain_kt": 6.51,
-      "non_grain_kt": 26.89,
-      "vessels_count": 0
     },
     {
       "port_name": "Морський порт \"Південний\"",
@@ -3784,15 +3766,6 @@
       "grain_kt": 15.7,
       "non_grain_kt": 13.9,
       "vessels_count": 15
-    },
-    {
-      "port_name": "Миколаїв",
-      "period": "2026-10",
-      "latest_date": "2026-10-01",
-      "total_kt": 25.39,
-      "grain_kt": 4.69,
-      "non_grain_kt": 20.7,
-      "vessels_count": 0
     },
     {
       "port_name": "Морський порт Чорноморськ",
@@ -3822,15 +3795,6 @@
       "vessels_count": 215
     },
     {
-      "port_name": "Маріуполь",
-      "period": "2026-09",
-      "latest_date": "2026-09-01",
-      "total_kt": 188.02,
-      "grain_kt": 16.25,
-      "non_grain_kt": 171.77,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт \"Південний\"",
       "period": "2026-09",
       "latest_date": "2026-09-01",
@@ -3840,15 +3804,6 @@
       "vessels_count": 2
     },
     {
-      "port_name": "Бердянськ",
-      "period": "2026-09",
-      "latest_date": "2026-09-01",
-      "total_kt": 113.35,
-      "grain_kt": 90.29,
-      "non_grain_kt": 23.06,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Одеський морський порт",
       "period": "2026-09",
       "latest_date": "2026-09-01",
@@ -3856,15 +3811,6 @@
       "grain_kt": 90.29,
       "non_grain_kt": 23.06,
       "vessels_count": 4
-    },
-    {
-      "port_name": "Миколаїв",
-      "period": "2026-09",
-      "latest_date": "2026-09-01",
-      "total_kt": 93.17,
-      "grain_kt": 63.03,
-      "non_grain_kt": 30.14,
-      "vessels_count": 0
     },
     {
       "port_name": "Морський порт Чорноморськ",
@@ -3903,15 +3849,6 @@
       "vessels_count": 110
     },
     {
-      "port_name": "Маріуполь",
-      "period": "2026-08",
-      "latest_date": "2026-08-01",
-      "total_kt": 129.63,
-      "grain_kt": 82.81,
-      "non_grain_kt": 46.82,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт \"Південний\"",
       "period": "2026-08",
       "latest_date": "2026-08-01",
@@ -3921,15 +3858,6 @@
       "vessels_count": 8
     },
     {
-      "port_name": "Бердянськ",
-      "period": "2026-08",
-      "latest_date": "2026-08-01",
-      "total_kt": 71.1,
-      "grain_kt": 49.3,
-      "non_grain_kt": 21.8,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Одеський морський порт",
       "period": "2026-08",
       "latest_date": "2026-08-01",
@@ -3937,15 +3865,6 @@
       "grain_kt": 49.3,
       "non_grain_kt": 21.8,
       "vessels_count": 3
-    },
-    {
-      "port_name": "Миколаїв",
-      "period": "2026-08",
-      "latest_date": "2026-08-01",
-      "total_kt": 62.14,
-      "grain_kt": 20.69,
-      "non_grain_kt": 41.45,
-      "vessels_count": 0
     },
     {
       "port_name": "Морський порт Чорноморськ",
@@ -3966,15 +3885,6 @@
       "vessels_count": 4
     },
     {
-      "port_name": "Маріуполь",
-      "period": "2026-07",
-      "latest_date": "2026-07-01",
-      "total_kt": 1396.38,
-      "grain_kt": 587.61,
-      "non_grain_kt": 808.77,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт \"Південний\"",
       "period": "2026-07",
       "latest_date": "2026-07-01",
@@ -3984,15 +3894,6 @@
       "vessels_count": 50
     },
     {
-      "port_name": "Миколаїв",
-      "period": "2026-07",
-      "latest_date": "2026-07-01",
-      "total_kt": 1272.72,
-      "grain_kt": 1035.84,
-      "non_grain_kt": 236.88,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт Чорноморськ",
       "period": "2026-07",
       "latest_date": "2026-07-01",
@@ -4000,15 +3901,6 @@
       "grain_kt": 1035.84,
       "non_grain_kt": 236.88,
       "vessels_count": 70
-    },
-    {
-      "port_name": "Бердянськ",
-      "period": "2026-07",
-      "latest_date": "2026-07-01",
-      "total_kt": 719.71,
-      "grain_kt": 475.64,
-      "non_grain_kt": 244.07,
-      "vessels_count": 0
     },
     {
       "port_name": "Одеський морський порт",
@@ -4047,15 +3939,6 @@
       "vessels_count": 6
     },
     {
-      "port_name": "Маріуполь",
-      "period": "2026-06",
-      "latest_date": "2026-06-01",
-      "total_kt": 2405.32,
-      "grain_kt": 1364.91,
-      "non_grain_kt": 1040.41,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт \"Південний\"",
       "period": "2026-06",
       "latest_date": "2026-06-01",
@@ -4065,15 +3948,6 @@
       "vessels_count": 68
     },
     {
-      "port_name": "Миколаїв",
-      "period": "2026-06",
-      "latest_date": "2026-06-01",
-      "total_kt": 1885.52,
-      "grain_kt": 1520.05,
-      "non_grain_kt": 365.47,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт Чорноморськ",
       "period": "2026-06",
       "latest_date": "2026-06-01",
@@ -4081,15 +3955,6 @@
       "grain_kt": 1520.05,
       "non_grain_kt": 365.47,
       "vessels_count": 96
-    },
-    {
-      "port_name": "Бердянськ",
-      "period": "2026-06",
-      "latest_date": "2026-06-01",
-      "total_kt": 1129.3,
-      "grain_kt": 621.67,
-      "non_grain_kt": 507.63,
-      "vessels_count": 0
     },
     {
       "port_name": "Одеський морський порт",
@@ -4128,15 +3993,6 @@
       "vessels_count": 2
     },
     {
-      "port_name": "Маріуполь",
-      "period": "2026-05",
-      "latest_date": "2026-05-01",
-      "total_kt": 2702.29,
-      "grain_kt": 1459.9,
-      "non_grain_kt": 1242.39,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт \"Південний\"",
       "period": "2026-05",
       "latest_date": "2026-05-01",
@@ -4146,15 +4002,6 @@
       "vessels_count": 68
     },
     {
-      "port_name": "Миколаїв",
-      "period": "2026-05",
-      "latest_date": "2026-05-01",
-      "total_kt": 2147.65,
-      "grain_kt": 1614.4,
-      "non_grain_kt": 533.25,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт Чорноморськ",
       "period": "2026-05",
       "latest_date": "2026-05-01",
@@ -4162,15 +4009,6 @@
       "grain_kt": 1614.4,
       "non_grain_kt": 533.25,
       "vessels_count": 133
-    },
-    {
-      "port_name": "Бердянськ",
-      "period": "2026-05",
-      "latest_date": "2026-05-01",
-      "total_kt": 1511.43,
-      "grain_kt": 977.74,
-      "non_grain_kt": 533.69,
-      "vessels_count": 0
     },
     {
       "port_name": "Одеський морський порт",
@@ -4209,15 +4047,6 @@
       "vessels_count": 3
     },
     {
-      "port_name": "Маріуполь",
-      "period": "2026-04",
-      "latest_date": "2026-04-01",
-      "total_kt": 3604.93,
-      "grain_kt": 1427.07,
-      "non_grain_kt": 2177.86,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт \"Південний\"",
       "period": "2026-04",
       "latest_date": "2026-04-01",
@@ -4227,15 +4056,6 @@
       "vessels_count": 71
     },
     {
-      "port_name": "Миколаїв",
-      "period": "2026-04",
-      "latest_date": "2026-04-01",
-      "total_kt": 2609.11,
-      "grain_kt": 2067.74,
-      "non_grain_kt": 541.37,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт Чорноморськ",
       "period": "2026-04",
       "latest_date": "2026-04-01",
@@ -4243,15 +4063,6 @@
       "grain_kt": 2067.74,
       "non_grain_kt": 541.37,
       "vessels_count": 136
-    },
-    {
-      "port_name": "Бердянськ",
-      "period": "2026-04",
-      "latest_date": "2026-04-01",
-      "total_kt": 1453.96,
-      "grain_kt": 897.51,
-      "non_grain_kt": 556.45,
-      "vessels_count": 0
     },
     {
       "port_name": "Одеський морський порт",
@@ -4290,15 +4101,6 @@
       "vessels_count": 5
     },
     {
-      "port_name": "Маріуполь",
-      "period": "2026-03",
-      "latest_date": "2026-03-01",
-      "total_kt": 3488.18,
-      "grain_kt": 1209.79,
-      "non_grain_kt": 2278.39,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт \"Південний\"",
       "period": "2026-03",
       "latest_date": "2026-03-01",
@@ -4308,15 +4110,6 @@
       "vessels_count": 80
     },
     {
-      "port_name": "Миколаїв",
-      "period": "2026-03",
-      "latest_date": "2026-03-01",
-      "total_kt": 2339.62,
-      "grain_kt": 1757.54,
-      "non_grain_kt": 582.08,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт Чорноморськ",
       "period": "2026-03",
       "latest_date": "2026-03-01",
@@ -4324,15 +4117,6 @@
       "grain_kt": 1757.54,
       "non_grain_kt": 582.08,
       "vessels_count": 141
-    },
-    {
-      "port_name": "Бердянськ",
-      "period": "2026-03",
-      "latest_date": "2026-03-01",
-      "total_kt": 1175.65,
-      "grain_kt": 722.76,
-      "non_grain_kt": 452.89,
-      "vessels_count": 0
     },
     {
       "port_name": "Одеський морський порт",
@@ -4371,15 +4155,6 @@
       "vessels_count": 6
     },
     {
-      "port_name": "Маріуполь",
-      "period": "2026-02",
-      "latest_date": "2026-02-01",
-      "total_kt": 2748.85,
-      "grain_kt": 1174.55,
-      "non_grain_kt": 1574.3,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт \"Південний\"",
       "period": "2026-02",
       "latest_date": "2026-02-01",
@@ -4389,15 +4164,6 @@
       "vessels_count": 56
     },
     {
-      "port_name": "Миколаїв",
-      "period": "2026-02",
-      "latest_date": "2026-02-01",
-      "total_kt": 2310.55,
-      "grain_kt": 1831.14,
-      "non_grain_kt": 479.41,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт Чорноморськ",
       "period": "2026-02",
       "latest_date": "2026-02-01",
@@ -4405,15 +4171,6 @@
       "grain_kt": 1831.14,
       "non_grain_kt": 479.41,
       "vessels_count": 106
-    },
-    {
-      "port_name": "Бердянськ",
-      "period": "2026-02",
-      "latest_date": "2026-02-01",
-      "total_kt": 1303.71,
-      "grain_kt": 852.45,
-      "non_grain_kt": 451.26,
-      "vessels_count": 0
     },
     {
       "port_name": "Одеський морський порт",
@@ -4452,15 +4209,6 @@
       "vessels_count": 5
     },
     {
-      "port_name": "Маріуполь",
-      "period": "2026-01",
-      "latest_date": "2026-01-01",
-      "total_kt": 2778.69,
-      "grain_kt": 1308.87,
-      "non_grain_kt": 1469.82,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт \"Південний\"",
       "period": "2026-01",
       "latest_date": "2026-01-01",
@@ -4470,15 +4218,6 @@
       "vessels_count": 66
     },
     {
-      "port_name": "Миколаїв",
-      "period": "2026-01",
-      "latest_date": "2026-01-01",
-      "total_kt": 2300.52,
-      "grain_kt": 1745.91,
-      "non_grain_kt": 554.61,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт Чорноморськ",
       "period": "2026-01",
       "latest_date": "2026-01-01",
@@ -4486,15 +4225,6 @@
       "grain_kt": 1745.91,
       "non_grain_kt": 554.61,
       "vessels_count": 111
-    },
-    {
-      "port_name": "Бердянськ",
-      "period": "2026-01",
-      "latest_date": "2026-01-01",
-      "total_kt": 1073.11,
-      "grain_kt": 641.0,
-      "non_grain_kt": 432.11,
-      "vessels_count": 0
     },
     {
       "port_name": "Одеський морський порт",
@@ -4533,15 +4263,6 @@
       "vessels_count": 7
     },
     {
-      "port_name": "Миколаїв",
-      "period": "2025-12",
-      "latest_date": "2025-12-01",
-      "total_kt": 2178.44,
-      "grain_kt": 1629.05,
-      "non_grain_kt": 549.39,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт Чорноморськ",
       "period": "2025-12",
       "latest_date": "2025-12-01",
@@ -4551,15 +4272,6 @@
       "vessels_count": 112
     },
     {
-      "port_name": "Маріуполь",
-      "period": "2025-12",
-      "latest_date": "2025-12-01",
-      "total_kt": 2007.51,
-      "grain_kt": 926.12,
-      "non_grain_kt": 1081.39,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт \"Південний\"",
       "period": "2025-12",
       "latest_date": "2025-12-01",
@@ -4567,15 +4279,6 @@
       "grain_kt": 926.12,
       "non_grain_kt": 1081.39,
       "vessels_count": 62
-    },
-    {
-      "port_name": "Бердянськ",
-      "period": "2025-12",
-      "latest_date": "2025-12-01",
-      "total_kt": 1263.28,
-      "grain_kt": 736.17,
-      "non_grain_kt": 527.11,
-      "vessels_count": 0
     },
     {
       "port_name": "Одеський морський порт",
@@ -4614,15 +4317,6 @@
       "vessels_count": 3
     },
     {
-      "port_name": "Маріуполь",
-      "period": "2025-11",
-      "latest_date": "2025-11-01",
-      "total_kt": 3541.87,
-      "grain_kt": 1454.72,
-      "non_grain_kt": 2087.15,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт \"Південний\"",
       "period": "2025-11",
       "latest_date": "2025-11-01",
@@ -4632,15 +4326,6 @@
       "vessels_count": 98
     },
     {
-      "port_name": "Миколаїв",
-      "period": "2025-11",
-      "latest_date": "2025-11-01",
-      "total_kt": 2248.54,
-      "grain_kt": 1631.32,
-      "non_grain_kt": 617.22,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт Чорноморськ",
       "period": "2025-11",
       "latest_date": "2025-11-01",
@@ -4648,15 +4333,6 @@
       "grain_kt": 1631.32,
       "non_grain_kt": 617.22,
       "vessels_count": 138
-    },
-    {
-      "port_name": "Бердянськ",
-      "period": "2025-11",
-      "latest_date": "2025-11-01",
-      "total_kt": 1147.63,
-      "grain_kt": 753.89,
-      "non_grain_kt": 393.74,
-      "vessels_count": 0
     },
     {
       "port_name": "Одеський морський порт",
@@ -4695,15 +4371,6 @@
       "vessels_count": 3
     },
     {
-      "port_name": "Маріуполь",
-      "period": "2025-10",
-      "latest_date": "2025-10-01",
-      "total_kt": 3042.19,
-      "grain_kt": 999.51,
-      "non_grain_kt": 2042.68,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт \"Південний\"",
       "period": "2025-10",
       "latest_date": "2025-10-01",
@@ -4713,15 +4380,6 @@
       "vessels_count": 86
     },
     {
-      "port_name": "Миколаїв",
-      "period": "2025-10",
-      "latest_date": "2025-10-01",
-      "total_kt": 2040.94,
-      "grain_kt": 1554.92,
-      "non_grain_kt": 486.02,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт Чорноморськ",
       "period": "2025-10",
       "latest_date": "2025-10-01",
@@ -4729,15 +4387,6 @@
       "grain_kt": 1554.92,
       "non_grain_kt": 486.02,
       "vessels_count": 127
-    },
-    {
-      "port_name": "Бердянськ",
-      "period": "2025-10",
-      "latest_date": "2025-10-01",
-      "total_kt": 1322.09,
-      "grain_kt": 844.83,
-      "non_grain_kt": 477.26,
-      "vessels_count": 0
     },
     {
       "port_name": "Одеський морський порт",
@@ -4776,15 +4425,6 @@
       "vessels_count": 7
     },
     {
-      "port_name": "Маріуполь",
-      "period": "2025-09",
-      "latest_date": "2025-09-01",
-      "total_kt": 2995.38,
-      "grain_kt": 662.84,
-      "non_grain_kt": 2332.54,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт \"Південний\"",
       "period": "2025-09",
       "latest_date": "2025-09-01",
@@ -4794,15 +4434,6 @@
       "vessels_count": 69
     },
     {
-      "port_name": "Миколаїв",
-      "period": "2025-09",
-      "latest_date": "2025-09-01",
-      "total_kt": 1745.59,
-      "grain_kt": 1287.02,
-      "non_grain_kt": 458.57,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт Чорноморськ",
       "period": "2025-09",
       "latest_date": "2025-09-01",
@@ -4810,15 +4441,6 @@
       "grain_kt": 1287.02,
       "non_grain_kt": 458.57,
       "vessels_count": 101
-    },
-    {
-      "port_name": "Бердянськ",
-      "period": "2025-09",
-      "latest_date": "2025-09-01",
-      "total_kt": 901.2,
-      "grain_kt": 437.03,
-      "non_grain_kt": 464.17,
-      "vessels_count": 0
     },
     {
       "port_name": "Одеський морський порт",
@@ -4857,15 +4479,6 @@
       "vessels_count": 11
     },
     {
-      "port_name": "Маріуполь",
-      "period": "2025-08",
-      "latest_date": "2025-08-01",
-      "total_kt": 3141.12,
-      "grain_kt": 1106.11,
-      "non_grain_kt": 2035.01,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт \"Південний\"",
       "period": "2025-08",
       "latest_date": "2025-08-01",
@@ -4891,15 +4504,6 @@
       "grain_kt": 1386.57,
       "non_grain_kt": 449.56,
       "vessels_count": 95
-    },
-    {
-      "port_name": "Бердянськ",
-      "period": "2025-08",
-      "latest_date": "2025-08-01",
-      "total_kt": 1270.92,
-      "grain_kt": 809.25,
-      "non_grain_kt": 461.67,
-      "vessels_count": 0
     },
     {
       "port_name": "Одеський морський порт",
@@ -4938,15 +4542,6 @@
       "vessels_count": 10
     },
     {
-      "port_name": "Маріуполь",
-      "period": "2025-07",
-      "latest_date": "2025-07-01",
-      "total_kt": 2644.7,
-      "grain_kt": 756.89,
-      "non_grain_kt": 1887.81,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт \"Південний\"",
       "period": "2025-07",
       "latest_date": "2025-07-01",
@@ -4956,15 +4551,6 @@
       "vessels_count": 66
     },
     {
-      "port_name": "Миколаїв",
-      "period": "2025-07",
-      "latest_date": "2025-07-01",
-      "total_kt": 1543.89,
-      "grain_kt": 1012.13,
-      "non_grain_kt": 531.76,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт Чорноморськ",
       "period": "2025-07",
       "latest_date": "2025-07-01",
@@ -4972,15 +4558,6 @@
       "grain_kt": 1012.13,
       "non_grain_kt": 531.76,
       "vessels_count": 106
-    },
-    {
-      "port_name": "Бердянськ",
-      "period": "2025-07",
-      "latest_date": "2025-07-01",
-      "total_kt": 1034.26,
-      "grain_kt": 596.33,
-      "non_grain_kt": 437.93,
-      "vessels_count": 0
     },
     {
       "port_name": "Одеський морський порт",
@@ -5019,15 +4596,6 @@
       "vessels_count": 11
     },
     {
-      "port_name": "Маріуполь",
-      "period": "2025-06",
-      "latest_date": "2025-06-01",
-      "total_kt": 2973.14,
-      "grain_kt": 886.58,
-      "non_grain_kt": 2086.56,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт \"Південний\"",
       "period": "2025-06",
       "latest_date": "2025-06-01",
@@ -5037,15 +4605,6 @@
       "vessels_count": 65
     },
     {
-      "port_name": "Миколаїв",
-      "period": "2025-06",
-      "latest_date": "2025-06-01",
-      "total_kt": 1343.95,
-      "grain_kt": 863.0,
-      "non_grain_kt": 480.95,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт Чорноморськ",
       "period": "2025-06",
       "latest_date": "2025-06-01",
@@ -5053,15 +4612,6 @@
       "grain_kt": 863.0,
       "non_grain_kt": 480.95,
       "vessels_count": 84
-    },
-    {
-      "port_name": "Бердянськ",
-      "period": "2025-06",
-      "latest_date": "2025-06-01",
-      "total_kt": 888.89,
-      "grain_kt": 599.24,
-      "non_grain_kt": 289.65,
-      "vessels_count": 0
     },
     {
       "port_name": "Одеський морський порт",
@@ -5100,15 +4650,6 @@
       "vessels_count": 8
     },
     {
-      "port_name": "Маріуполь",
-      "period": "2025-05",
-      "latest_date": "2025-05-01",
-      "total_kt": 3217.24,
-      "grain_kt": 1218.32,
-      "non_grain_kt": 1998.92,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт \"Південний\"",
       "period": "2025-05",
       "latest_date": "2025-05-01",
@@ -5118,15 +4659,6 @@
       "vessels_count": 98
     },
     {
-      "port_name": "Миколаїв",
-      "period": "2025-05",
-      "latest_date": "2025-05-01",
-      "total_kt": 1717.93,
-      "grain_kt": 1134.55,
-      "non_grain_kt": 583.38,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт Чорноморськ",
       "period": "2025-05",
       "latest_date": "2025-05-01",
@@ -5134,15 +4666,6 @@
       "grain_kt": 1134.55,
       "non_grain_kt": 583.38,
       "vessels_count": 104
-    },
-    {
-      "port_name": "Бердянськ",
-      "period": "2025-05",
-      "latest_date": "2025-05-01",
-      "total_kt": 1240.1,
-      "grain_kt": 835.26,
-      "non_grain_kt": 404.84,
-      "vessels_count": 0
     },
     {
       "port_name": "Одеський морський порт",
@@ -5181,15 +4704,6 @@
       "vessels_count": 7
     },
     {
-      "port_name": "Маріуполь",
-      "period": "2025-04",
-      "latest_date": "2025-04-01",
-      "total_kt": 2441.56,
-      "grain_kt": 950.12,
-      "non_grain_kt": 1491.44,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт \"Південний\"",
       "period": "2025-04",
       "latest_date": "2025-04-01",
@@ -5199,15 +4713,6 @@
       "vessels_count": 55
     },
     {
-      "port_name": "Миколаїв",
-      "period": "2025-04",
-      "latest_date": "2025-04-01",
-      "total_kt": 1795.84,
-      "grain_kt": 1396.42,
-      "non_grain_kt": 399.42,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт Чорноморськ",
       "period": "2025-04",
       "latest_date": "2025-04-01",
@@ -5215,15 +4720,6 @@
       "grain_kt": 1396.42,
       "non_grain_kt": 399.42,
       "vessels_count": 111
-    },
-    {
-      "port_name": "Бердянськ",
-      "period": "2025-04",
-      "latest_date": "2025-04-01",
-      "total_kt": 1044.61,
-      "grain_kt": 560.33,
-      "non_grain_kt": 484.28,
-      "vessels_count": 0
     },
     {
       "port_name": "Одеський морський порт",
@@ -5262,15 +4758,6 @@
       "vessels_count": 13
     },
     {
-      "port_name": "Маріуполь",
-      "period": "2025-03",
-      "latest_date": "2025-03-01",
-      "total_kt": 3868.28,
-      "grain_kt": 1251.37,
-      "non_grain_kt": 2616.91,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт \"Південний\"",
       "period": "2025-03",
       "latest_date": "2025-03-01",
@@ -5280,15 +4767,6 @@
       "vessels_count": 92
     },
     {
-      "port_name": "Миколаїв",
-      "period": "2025-03",
-      "latest_date": "2025-03-01",
-      "total_kt": 2136.65,
-      "grain_kt": 1609.35,
-      "non_grain_kt": 527.3,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт Чорноморськ",
       "period": "2025-03",
       "latest_date": "2025-03-01",
@@ -5296,15 +4774,6 @@
       "grain_kt": 1609.35,
       "non_grain_kt": 527.3,
       "vessels_count": 130
-    },
-    {
-      "port_name": "Бердянськ",
-      "period": "2025-03",
-      "latest_date": "2025-03-01",
-      "total_kt": 1153.7,
-      "grain_kt": 781.94,
-      "non_grain_kt": 371.76,
-      "vessels_count": 0
     },
     {
       "port_name": "Одеський морський порт",
@@ -5343,15 +4812,6 @@
       "vessels_count": 13
     },
     {
-      "port_name": "Маріуполь",
-      "period": "2025-02",
-      "latest_date": "2025-02-01",
-      "total_kt": 3388.66,
-      "grain_kt": 1109.57,
-      "non_grain_kt": 2279.09,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт \"Південний\"",
       "period": "2025-02",
       "latest_date": "2025-02-01",
@@ -5361,15 +4821,6 @@
       "vessels_count": 65
     },
     {
-      "port_name": "Миколаїв",
-      "period": "2025-02",
-      "latest_date": "2025-02-01",
-      "total_kt": 2212.01,
-      "grain_kt": 1800.37,
-      "non_grain_kt": 411.64,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт Чорноморськ",
       "period": "2025-02",
       "latest_date": "2025-02-01",
@@ -5377,15 +4828,6 @@
       "grain_kt": 1800.37,
       "non_grain_kt": 411.64,
       "vessels_count": 122
-    },
-    {
-      "port_name": "Бердянськ",
-      "period": "2025-02",
-      "latest_date": "2025-02-01",
-      "total_kt": 1381.6,
-      "grain_kt": 1052.76,
-      "non_grain_kt": 328.84,
-      "vessels_count": 0
     },
     {
       "port_name": "Одеський морський порт",
@@ -5424,15 +4866,6 @@
       "vessels_count": 11
     },
     {
-      "port_name": "Маріуполь",
-      "period": "2025-01",
-      "latest_date": "2025-01-01",
-      "total_kt": 3375.54,
-      "grain_kt": 1109.97,
-      "non_grain_kt": 2265.57,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт \"Південний\"",
       "period": "2025-01",
       "latest_date": "2025-01-01",
@@ -5442,15 +4875,6 @@
       "vessels_count": 71
     },
     {
-      "port_name": "Миколаїв",
-      "period": "2025-01",
-      "latest_date": "2025-01-01",
-      "total_kt": 2259.15,
-      "grain_kt": 1769.75,
-      "non_grain_kt": 489.4,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт Чорноморськ",
       "period": "2025-01",
       "latest_date": "2025-01-01",
@@ -5458,15 +4882,6 @@
       "grain_kt": 1769.75,
       "non_grain_kt": 489.4,
       "vessels_count": 106
-    },
-    {
-      "port_name": "Бердянськ",
-      "period": "2025-01",
-      "latest_date": "2025-01-01",
-      "total_kt": 933.8,
-      "grain_kt": 583.55,
-      "non_grain_kt": 350.25,
-      "vessels_count": 0
     },
     {
       "port_name": "Одеський морський порт",
@@ -5505,15 +4920,6 @@
       "vessels_count": 12
     },
     {
-      "port_name": "Маріуполь",
-      "period": "2024-12",
-      "latest_date": "2024-12-01",
-      "total_kt": 3041.03,
-      "grain_kt": 1123.52,
-      "non_grain_kt": 1917.51,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт \"Південний\"",
       "period": "2024-12",
       "latest_date": "2024-12-01",
@@ -5523,15 +4929,6 @@
       "vessels_count": 73
     },
     {
-      "port_name": "Миколаїв",
-      "period": "2024-12",
-      "latest_date": "2024-12-01",
-      "total_kt": 2217.88,
-      "grain_kt": 1790.88,
-      "non_grain_kt": 427.0,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт Чорноморськ",
       "period": "2024-12",
       "latest_date": "2024-12-01",
@@ -5539,15 +4936,6 @@
       "grain_kt": 1790.88,
       "non_grain_kt": 427.0,
       "vessels_count": 110
-    },
-    {
-      "port_name": "Бердянськ",
-      "period": "2024-12",
-      "latest_date": "2024-12-01",
-      "total_kt": 1230.55,
-      "grain_kt": 947.7,
-      "non_grain_kt": 282.85,
-      "vessels_count": 0
     },
     {
       "port_name": "Одеський морський порт",
@@ -5586,15 +4974,6 @@
       "vessels_count": 14
     },
     {
-      "port_name": "Маріуполь",
-      "period": "2024-11",
-      "latest_date": "2024-11-01",
-      "total_kt": 2983.86,
-      "grain_kt": 1385.69,
-      "non_grain_kt": 1598.17,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт \"Південний\"",
       "period": "2024-11",
       "latest_date": "2024-11-01",
@@ -5604,15 +4983,6 @@
       "vessels_count": 84
     },
     {
-      "port_name": "Миколаїв",
-      "period": "2024-11",
-      "latest_date": "2024-11-01",
-      "total_kt": 2149.62,
-      "grain_kt": 1719.36,
-      "non_grain_kt": 430.26,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт Чорноморськ",
       "period": "2024-11",
       "latest_date": "2024-11-01",
@@ -5620,15 +4990,6 @@
       "grain_kt": 1719.36,
       "non_grain_kt": 430.26,
       "vessels_count": 94
-    },
-    {
-      "port_name": "Бердянськ",
-      "period": "2024-11",
-      "latest_date": "2024-11-01",
-      "total_kt": 1441.31,
-      "grain_kt": 1092.0,
-      "non_grain_kt": 349.31,
-      "vessels_count": 0
     },
     {
       "port_name": "Одеський морський порт",
@@ -5667,15 +5028,6 @@
       "vessels_count": 10
     },
     {
-      "port_name": "Маріуполь",
-      "period": "2024-10",
-      "latest_date": "2024-10-01",
-      "total_kt": 3263.33,
-      "grain_kt": 1587.84,
-      "non_grain_kt": 1675.49,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт \"Південний\"",
       "period": "2024-10",
       "latest_date": "2024-10-01",
@@ -5685,15 +5037,6 @@
       "vessels_count": 85
     },
     {
-      "port_name": "Миколаїв",
-      "period": "2024-10",
-      "latest_date": "2024-10-01",
-      "total_kt": 2053.24,
-      "grain_kt": 1699.3,
-      "non_grain_kt": 353.94,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт Чорноморськ",
       "period": "2024-10",
       "latest_date": "2024-10-01",
@@ -5701,15 +5044,6 @@
       "grain_kt": 1699.3,
       "non_grain_kt": 353.94,
       "vessels_count": 91
-    },
-    {
-      "port_name": "Бердянськ",
-      "period": "2024-10",
-      "latest_date": "2024-10-01",
-      "total_kt": 1504.37,
-      "grain_kt": 1245.38,
-      "non_grain_kt": 258.99,
-      "vessels_count": 0
     },
     {
       "port_name": "Одеський морський порт",
@@ -5748,15 +5082,6 @@
       "vessels_count": 23
     },
     {
-      "port_name": "Маріуполь",
-      "period": "2024-09",
-      "latest_date": "2024-09-01",
-      "total_kt": 2387.58,
-      "grain_kt": 733.68,
-      "non_grain_kt": 1653.9,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт \"Південний\"",
       "period": "2024-09",
       "latest_date": "2024-09-01",
@@ -5766,15 +5091,6 @@
       "vessels_count": 59
     },
     {
-      "port_name": "Миколаїв",
-      "period": "2024-09",
-      "latest_date": "2024-09-01",
-      "total_kt": 2168.84,
-      "grain_kt": 1802.51,
-      "non_grain_kt": 366.33,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт Чорноморськ",
       "period": "2024-09",
       "latest_date": "2024-09-01",
@@ -5782,15 +5098,6 @@
       "grain_kt": 1802.51,
       "non_grain_kt": 366.33,
       "vessels_count": 96
-    },
-    {
-      "port_name": "Бердянськ",
-      "period": "2024-09",
-      "latest_date": "2024-09-01",
-      "total_kt": 1420.64,
-      "grain_kt": 1100.66,
-      "non_grain_kt": 319.98,
-      "vessels_count": 0
     },
     {
       "port_name": "Одеський морський порт",
@@ -5829,15 +5136,6 @@
       "vessels_count": 23
     },
     {
-      "port_name": "Маріуполь",
-      "period": "2024-08",
-      "latest_date": "2024-08-01",
-      "total_kt": 2305.37,
-      "grain_kt": 871.46,
-      "non_grain_kt": 1433.91,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт \"Південний\"",
       "period": "2024-08",
       "latest_date": "2024-08-01",
@@ -5847,15 +5145,6 @@
       "vessels_count": 57
     },
     {
-      "port_name": "Миколаїв",
-      "period": "2024-08",
-      "latest_date": "2024-08-01",
-      "total_kt": 2009.99,
-      "grain_kt": 1632.26,
-      "non_grain_kt": 377.73,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт Чорноморськ",
       "period": "2024-08",
       "latest_date": "2024-08-01",
@@ -5863,15 +5152,6 @@
       "grain_kt": 1632.26,
       "non_grain_kt": 377.73,
       "vessels_count": 112
-    },
-    {
-      "port_name": "Бердянськ",
-      "period": "2024-08",
-      "latest_date": "2024-08-01",
-      "total_kt": 1336.81,
-      "grain_kt": 977.79,
-      "non_grain_kt": 359.02,
-      "vessels_count": 0
     },
     {
       "port_name": "Одеський морський порт",
@@ -5910,15 +5190,6 @@
       "vessels_count": 18
     },
     {
-      "port_name": "Миколаїв",
-      "period": "2024-07",
-      "latest_date": "2024-07-01",
-      "total_kt": 2123.85,
-      "grain_kt": 1666.95,
-      "non_grain_kt": 456.9,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт Чорноморськ",
       "period": "2024-07",
       "latest_date": "2024-07-01",
@@ -5928,15 +5199,6 @@
       "vessels_count": 109
     },
     {
-      "port_name": "Маріуполь",
-      "period": "2024-07",
-      "latest_date": "2024-07-01",
-      "total_kt": 2107.86,
-      "grain_kt": 806.23,
-      "non_grain_kt": 1301.63,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт \"Південний\"",
       "period": "2024-07",
       "latest_date": "2024-07-01",
@@ -5944,15 +5206,6 @@
       "grain_kt": 806.23,
       "non_grain_kt": 1301.63,
       "vessels_count": 60
-    },
-    {
-      "port_name": "Бердянськ",
-      "period": "2024-07",
-      "latest_date": "2024-07-01",
-      "total_kt": 1412.52,
-      "grain_kt": 1120.6,
-      "non_grain_kt": 291.92,
-      "vessels_count": 0
     },
     {
       "port_name": "Одеський морський порт",
@@ -5991,15 +5244,6 @@
       "vessels_count": 21
     },
     {
-      "port_name": "Маріуполь",
-      "period": "2024-06",
-      "latest_date": "2024-06-01",
-      "total_kt": 2493.26,
-      "grain_kt": 1305.05,
-      "non_grain_kt": 1188.21,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт \"Південний\"",
       "period": "2024-06",
       "latest_date": "2024-06-01",
@@ -6007,15 +5251,6 @@
       "grain_kt": 1305.05,
       "non_grain_kt": 1188.21,
       "vessels_count": 73
-    },
-    {
-      "port_name": "Миколаїв",
-      "period": "2024-06",
-      "latest_date": "2024-06-01",
-      "total_kt": 2165.67,
-      "grain_kt": 1741.34,
-      "non_grain_kt": 424.33,
-      "vessels_count": 0
     },
     {
       "port_name": "Морський порт Чорноморськ",
@@ -6034,15 +5269,6 @@
       "grain_kt": 464.34,
       "non_grain_kt": 622.83,
       "vessels_count": 437
-    },
-    {
-      "port_name": "Бердянськ",
-      "period": "2024-06",
-      "latest_date": "2024-06-01",
-      "total_kt": 1021.02,
-      "grain_kt": 742.81,
-      "non_grain_kt": 278.21,
-      "vessels_count": 0
     },
     {
       "port_name": "Одеський морський порт",
@@ -6072,15 +5298,6 @@
       "vessels_count": 13
     },
     {
-      "port_name": "Маріуполь",
-      "period": "2024-05",
-      "latest_date": "2024-05-01",
-      "total_kt": 3167.72,
-      "grain_kt": 1595.95,
-      "non_grain_kt": 1571.77,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт \"Південний\"",
       "period": "2024-05",
       "latest_date": "2024-05-01",
@@ -6090,15 +5307,6 @@
       "vessels_count": 76
     },
     {
-      "port_name": "Миколаїв",
-      "period": "2024-05",
-      "latest_date": "2024-05-01",
-      "total_kt": 1906.78,
-      "grain_kt": 1649.25,
-      "non_grain_kt": 257.53,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт Чорноморськ",
       "period": "2024-05",
       "latest_date": "2024-05-01",
@@ -6106,15 +5314,6 @@
       "grain_kt": 1649.25,
       "non_grain_kt": 257.53,
       "vessels_count": 91
-    },
-    {
-      "port_name": "Бердянськ",
-      "period": "2024-05",
-      "latest_date": "2024-05-01",
-      "total_kt": 1668.48,
-      "grain_kt": 1284.45,
-      "non_grain_kt": 384.03,
-      "vessels_count": 0
     },
     {
       "port_name": "Одеський морський порт",
@@ -6153,15 +5352,6 @@
       "vessels_count": 19
     },
     {
-      "port_name": "Маріуполь",
-      "period": "2024-04",
-      "latest_date": "2024-04-01",
-      "total_kt": 3881.98,
-      "grain_kt": 1714.7,
-      "non_grain_kt": 2167.28,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт \"Південний\"",
       "period": "2024-04",
       "latest_date": "2024-04-01",
@@ -6171,15 +5361,6 @@
       "vessels_count": 85
     },
     {
-      "port_name": "Миколаїв",
-      "period": "2024-04",
-      "latest_date": "2024-04-01",
-      "total_kt": 2373.07,
-      "grain_kt": 2132.58,
-      "non_grain_kt": 240.49,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт Чорноморськ",
       "period": "2024-04",
       "latest_date": "2024-04-01",
@@ -6187,15 +5368,6 @@
       "grain_kt": 2132.58,
       "non_grain_kt": 240.49,
       "vessels_count": 104
-    },
-    {
-      "port_name": "Бердянськ",
-      "period": "2024-04",
-      "latest_date": "2024-04-01",
-      "total_kt": 1918.7,
-      "grain_kt": 1612.56,
-      "non_grain_kt": 306.14,
-      "vessels_count": 0
     },
     {
       "port_name": "Одеський морський порт",
@@ -6234,15 +5406,6 @@
       "vessels_count": 25
     },
     {
-      "port_name": "Маріуполь",
-      "period": "2024-03",
-      "latest_date": "2024-03-01",
-      "total_kt": 3728.67,
-      "grain_kt": 1565.36,
-      "non_grain_kt": 2163.31,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт \"Південний\"",
       "period": "2024-03",
       "latest_date": "2024-03-01",
@@ -6252,15 +5415,6 @@
       "vessels_count": 91
     },
     {
-      "port_name": "Миколаїв",
-      "period": "2024-03",
-      "latest_date": "2024-03-01",
-      "total_kt": 2141.71,
-      "grain_kt": 1954.3,
-      "non_grain_kt": 187.41,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт Чорноморськ",
       "period": "2024-03",
       "latest_date": "2024-03-01",
@@ -6268,15 +5422,6 @@
       "grain_kt": 1954.3,
       "non_grain_kt": 187.41,
       "vessels_count": 95
-    },
-    {
-      "port_name": "Бердянськ",
-      "period": "2024-03",
-      "latest_date": "2024-03-01",
-      "total_kt": 1855.27,
-      "grain_kt": 1598.66,
-      "non_grain_kt": 256.61,
-      "vessels_count": 0
     },
     {
       "port_name": "Одеський морський порт",
@@ -6333,15 +5478,6 @@
       "vessels_count": 0
     },
     {
-      "port_name": "Маріуполь",
-      "period": "2024-02",
-      "latest_date": "2024-02-01",
-      "total_kt": 3638.07,
-      "grain_kt": 1394.43,
-      "non_grain_kt": 2243.64,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт \"Південний\"",
       "period": "2024-02",
       "latest_date": "2024-02-01",
@@ -6351,15 +5487,6 @@
       "vessels_count": 83
     },
     {
-      "port_name": "Миколаїв",
-      "period": "2024-02",
-      "latest_date": "2024-02-01",
-      "total_kt": 2464.37,
-      "grain_kt": 2283.26,
-      "non_grain_kt": 181.11,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт Чорноморськ",
       "period": "2024-02",
       "latest_date": "2024-02-01",
@@ -6367,15 +5494,6 @@
       "grain_kt": 2283.26,
       "non_grain_kt": 181.11,
       "vessels_count": 106
-    },
-    {
-      "port_name": "Бердянськ",
-      "period": "2024-02",
-      "latest_date": "2024-02-01",
-      "total_kt": 1844.23,
-      "grain_kt": 1594.07,
-      "non_grain_kt": 250.16,
-      "vessels_count": 0
     },
     {
       "port_name": "Одеський морський порт",
@@ -6432,15 +5550,6 @@
       "vessels_count": 0
     },
     {
-      "port_name": "Маріуполь",
-      "period": "2024-01",
-      "latest_date": "2024-01-01",
-      "total_kt": 2557.78,
-      "grain_kt": 1021.72,
-      "non_grain_kt": 1536.06,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт \"Південний\"",
       "period": "2024-01",
       "latest_date": "2024-01-01",
@@ -6450,15 +5559,6 @@
       "vessels_count": 65
     },
     {
-      "port_name": "Миколаїв",
-      "period": "2024-01",
-      "latest_date": "2024-01-01",
-      "total_kt": 2272.46,
-      "grain_kt": 2089.71,
-      "non_grain_kt": 182.75,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт Чорноморськ",
       "period": "2024-01",
       "latest_date": "2024-01-01",
@@ -6466,15 +5566,6 @@
       "grain_kt": 2089.71,
       "non_grain_kt": 182.75,
       "vessels_count": 94
-    },
-    {
-      "port_name": "Бердянськ",
-      "period": "2024-01",
-      "latest_date": "2024-01-01",
-      "total_kt": 1644.11,
-      "grain_kt": 1404.22,
-      "non_grain_kt": 239.89,
-      "vessels_count": 0
     },
     {
       "port_name": "Одеський морський порт",
@@ -6531,15 +5622,6 @@
       "vessels_count": 0
     },
     {
-      "port_name": "Маріуполь",
-      "period": "2023-12",
-      "latest_date": "2023-12-01",
-      "total_kt": 3001.79,
-      "grain_kt": 1426.28,
-      "non_grain_kt": 1575.51,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт \"Південний\"",
       "period": "2023-12",
       "latest_date": "2023-12-01",
@@ -6549,15 +5631,6 @@
       "vessels_count": 63
     },
     {
-      "port_name": "Миколаїв",
-      "period": "2023-12",
-      "latest_date": "2023-12-01",
-      "total_kt": 2335.96,
-      "grain_kt": 2285.3,
-      "non_grain_kt": 50.66,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт Чорноморськ",
       "period": "2023-12",
       "latest_date": "2023-12-01",
@@ -6565,15 +5638,6 @@
       "grain_kt": 2285.3,
       "non_grain_kt": 50.66,
       "vessels_count": 97
-    },
-    {
-      "port_name": "Бердянськ",
-      "period": "2023-12",
-      "latest_date": "2023-12-01",
-      "total_kt": 1564.38,
-      "grain_kt": 1273.59,
-      "non_grain_kt": 290.79,
-      "vessels_count": 0
     },
     {
       "port_name": "Одеський морський порт",
@@ -6630,15 +5694,6 @@
       "vessels_count": 0
     },
     {
-      "port_name": "Миколаїв",
-      "period": "2023-11",
-      "latest_date": "2023-11-01",
-      "total_kt": 1711.08,
-      "grain_kt": 1659.72,
-      "non_grain_kt": 51.36,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт Чорноморськ",
       "period": "2023-11",
       "latest_date": "2023-11-01",
@@ -6646,15 +5701,6 @@
       "grain_kt": 1659.72,
       "non_grain_kt": 51.36,
       "vessels_count": 45
-    },
-    {
-      "port_name": "Маріуполь",
-      "period": "2023-11",
-      "latest_date": "2023-11-01",
-      "total_kt": 1621.94,
-      "grain_kt": 584.5,
-      "non_grain_kt": 1037.44,
-      "vessels_count": 0
     },
     {
       "port_name": "Морський порт \"Південний\"",
@@ -6673,15 +5719,6 @@
       "grain_kt": 881.9,
       "non_grain_kt": 704.18,
       "vessels_count": 747
-    },
-    {
-      "port_name": "Бердянськ",
-      "period": "2023-11",
-      "latest_date": "2023-11-01",
-      "total_kt": 1077.63,
-      "grain_kt": 951.41,
-      "non_grain_kt": 126.22,
-      "vessels_count": 0
     },
     {
       "port_name": "Одеський морський порт",
@@ -6720,15 +5757,6 @@
       "vessels_count": 950
     },
     {
-      "port_name": "Миколаїв",
-      "period": "2023-10",
-      "latest_date": "2023-10-01",
-      "total_kt": 1067.92,
-      "grain_kt": 1034.64,
-      "non_grain_kt": 33.28,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт Чорноморськ",
       "period": "2023-10",
       "latest_date": "2023-10-01",
@@ -6747,15 +5775,6 @@
       "vessels_count": 366
     },
     {
-      "port_name": "Маріуполь",
-      "period": "2023-10",
-      "latest_date": "2023-10-01",
-      "total_kt": 649.02,
-      "grain_kt": 220.43,
-      "non_grain_kt": 428.59,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт \"Південний\"",
       "period": "2023-10",
       "latest_date": "2023-10-01",
@@ -6763,15 +5782,6 @@
       "grain_kt": 220.43,
       "non_grain_kt": 428.59,
       "vessels_count": 12
-    },
-    {
-      "port_name": "Бердянськ",
-      "period": "2023-10",
-      "latest_date": "2023-10-01",
-      "total_kt": 457.93,
-      "grain_kt": 395.2,
-      "non_grain_kt": 62.73,
-      "vessels_count": 0
     },
     {
       "port_name": "Одеський морський порт",
@@ -6819,15 +5829,6 @@
       "vessels_count": 63
     },
     {
-      "port_name": "Маріуполь",
-      "period": "2023-09",
-      "latest_date": "2023-09-01",
-      "total_kt": 84.52,
-      "grain_kt": 12.16,
-      "non_grain_kt": 72.36,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт \"Південний\"",
       "period": "2023-09",
       "latest_date": "2023-09-01",
@@ -6837,15 +5838,6 @@
       "vessels_count": 2
     },
     {
-      "port_name": "Миколаїв",
-      "period": "2023-09",
-      "latest_date": "2023-09-01",
-      "total_kt": 61.84,
-      "grain_kt": 61.84,
-      "non_grain_kt": 0.0,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт Чорноморськ",
       "period": "2023-09",
       "latest_date": "2023-09-01",
@@ -6853,15 +5845,6 @@
       "grain_kt": 61.84,
       "non_grain_kt": 0.0,
       "vessels_count": 2
-    },
-    {
-      "port_name": "Бердянськ",
-      "period": "2023-09",
-      "latest_date": "2023-09-01",
-      "total_kt": 12.81,
-      "grain_kt": 12.81,
-      "non_grain_kt": 0.0,
-      "vessels_count": 0
     },
     {
       "port_name": "Одеський морський порт",
@@ -6936,15 +5919,6 @@
       "vessels_count": 75
     },
     {
-      "port_name": "Бердянськ",
-      "period": "2023-07",
-      "latest_date": "2023-07-01",
-      "total_kt": 103.49,
-      "grain_kt": 103.49,
-      "non_grain_kt": 0.0,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Одеський морський порт",
       "period": "2023-07",
       "latest_date": "2023-07-01",
@@ -6952,15 +5926,6 @@
       "grain_kt": 103.49,
       "non_grain_kt": 0.0,
       "vessels_count": 3
-    },
-    {
-      "port_name": "Миколаїв",
-      "period": "2023-07",
-      "latest_date": "2023-07-01",
-      "total_kt": 55.42,
-      "grain_kt": 35.56,
-      "non_grain_kt": 19.86,
-      "vessels_count": 0
     },
     {
       "port_name": "Морський порт Чорноморськ",
@@ -6981,15 +5946,6 @@
       "vessels_count": 794
     },
     {
-      "port_name": "Миколаїв",
-      "period": "2023-06",
-      "latest_date": "2023-06-01",
-      "total_kt": 1281.68,
-      "grain_kt": 1194.67,
-      "non_grain_kt": 87.01,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт Чорноморськ",
       "period": "2023-06",
       "latest_date": "2023-06-01",
@@ -7006,15 +5962,6 @@
       "grain_kt": 530.74,
       "non_grain_kt": 252.89,
       "vessels_count": 265
-    },
-    {
-      "port_name": "Бердянськ",
-      "period": "2023-06",
-      "latest_date": "2023-06-01",
-      "total_kt": 525.23,
-      "grain_kt": 525.23,
-      "non_grain_kt": 0.0,
-      "vessels_count": 0
     },
     {
       "port_name": "Одеський морський порт",
@@ -7053,15 +6000,6 @@
       "vessels_count": 402
     },
     {
-      "port_name": "Бердянськ",
-      "period": "2023-05",
-      "latest_date": "2023-05-01",
-      "total_kt": 673.27,
-      "grain_kt": 673.2,
-      "non_grain_kt": 0.07,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Одеський морський порт",
       "period": "2023-05",
       "latest_date": "2023-05-01",
@@ -7069,15 +6007,6 @@
       "grain_kt": 673.2,
       "non_grain_kt": 0.07,
       "vessels_count": 13
-    },
-    {
-      "port_name": "Миколаїв",
-      "period": "2023-05",
-      "latest_date": "2023-05-01",
-      "total_kt": 657.51,
-      "grain_kt": 657.51,
-      "non_grain_kt": 0.0,
-      "vessels_count": 0
     },
     {
       "port_name": "Морський порт Чорноморськ",
@@ -7098,15 +6027,6 @@
       "vessels_count": 106
     },
     {
-      "port_name": "Маріуполь",
-      "period": "2023-05",
-      "latest_date": "2023-05-01",
-      "total_kt": 102.43,
-      "grain_kt": 90.03,
-      "non_grain_kt": 12.4,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт \"Південний\"",
       "period": "2023-05",
       "latest_date": "2023-05-01",
@@ -7125,15 +6045,6 @@
       "vessels_count": 706
     },
     {
-      "port_name": "Миколаїв",
-      "period": "2023-04",
-      "latest_date": "2023-04-01",
-      "total_kt": 998.88,
-      "grain_kt": 963.38,
-      "non_grain_kt": 35.5,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт Чорноморськ",
       "period": "2023-04",
       "latest_date": "2023-04-01",
@@ -7143,15 +6054,6 @@
       "vessels_count": 24
     },
     {
-      "port_name": "Бердянськ",
-      "period": "2023-04",
-      "latest_date": "2023-04-01",
-      "total_kt": 844.65,
-      "grain_kt": 844.65,
-      "non_grain_kt": 0.0,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Одеський морський порт",
       "period": "2023-04",
       "latest_date": "2023-04-01",
@@ -7159,15 +6061,6 @@
       "grain_kt": 844.65,
       "non_grain_kt": 0.0,
       "vessels_count": 21
-    },
-    {
-      "port_name": "Маріуполь",
-      "period": "2023-04",
-      "latest_date": "2023-04-01",
-      "total_kt": 771.56,
-      "grain_kt": 671.76,
-      "non_grain_kt": 99.8,
-      "vessels_count": 0
     },
     {
       "port_name": "Морський порт \"Південний\"",
@@ -7206,15 +6099,6 @@
       "vessels_count": 815
     },
     {
-      "port_name": "Маріуполь",
-      "period": "2023-03",
-      "latest_date": "2023-03-01",
-      "total_kt": 1418.95,
-      "grain_kt": 1237.49,
-      "non_grain_kt": 181.46,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт \"Південний\"",
       "period": "2023-03",
       "latest_date": "2023-03-01",
@@ -7224,15 +6108,6 @@
       "vessels_count": 30
     },
     {
-      "port_name": "Бердянськ",
-      "period": "2023-03",
-      "latest_date": "2023-03-01",
-      "total_kt": 1168.03,
-      "grain_kt": 1142.32,
-      "non_grain_kt": 25.71,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Одеський морський порт",
       "period": "2023-03",
       "latest_date": "2023-03-01",
@@ -7240,15 +6115,6 @@
       "grain_kt": 1142.32,
       "non_grain_kt": 25.71,
       "vessels_count": 31
-    },
-    {
-      "port_name": "Миколаїв",
-      "period": "2023-03",
-      "latest_date": "2023-03-01",
-      "total_kt": 1150.91,
-      "grain_kt": 1115.31,
-      "non_grain_kt": 35.6,
-      "vessels_count": 0
     },
     {
       "port_name": "Морський порт Чорноморськ",
@@ -7287,15 +6153,6 @@
       "vessels_count": 612
     },
     {
-      "port_name": "Маріуполь",
-      "period": "2023-02",
-      "latest_date": "2023-02-01",
-      "total_kt": 1319.92,
-      "grain_kt": 1280.39,
-      "non_grain_kt": 39.53,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт \"Південний\"",
       "period": "2023-02",
       "latest_date": "2023-02-01",
@@ -7305,15 +6162,6 @@
       "vessels_count": 26
     },
     {
-      "port_name": "Миколаїв",
-      "period": "2023-02",
-      "latest_date": "2023-02-01",
-      "total_kt": 1061.29,
-      "grain_kt": 1029.54,
-      "non_grain_kt": 31.75,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт Чорноморськ",
       "period": "2023-02",
       "latest_date": "2023-02-01",
@@ -7321,15 +6169,6 @@
       "grain_kt": 1029.54,
       "non_grain_kt": 31.75,
       "vessels_count": 30
-    },
-    {
-      "port_name": "Бердянськ",
-      "period": "2023-02",
-      "latest_date": "2023-02-01",
-      "total_kt": 982.12,
-      "grain_kt": 974.6,
-      "non_grain_kt": 7.52,
-      "vessels_count": 0
     },
     {
       "port_name": "Одеський морський порт",
@@ -7359,15 +6198,6 @@
       "vessels_count": 57
     },
     {
-      "port_name": "Маріуполь",
-      "period": "2023-01",
-      "latest_date": "2023-01-01",
-      "total_kt": 1112.2,
-      "grain_kt": 1048.76,
-      "non_grain_kt": 63.44,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт \"Південний\"",
       "period": "2023-01",
       "latest_date": "2023-01-01",
@@ -7386,15 +6216,6 @@
       "vessels_count": 586
     },
     {
-      "port_name": "Миколаїв",
-      "period": "2023-01",
-      "latest_date": "2023-01-01",
-      "total_kt": 1036.0,
-      "grain_kt": 993.0,
-      "non_grain_kt": 43.0,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт Чорноморськ",
       "period": "2023-01",
       "latest_date": "2023-01-01",
@@ -7402,15 +6223,6 @@
       "grain_kt": 993.0,
       "non_grain_kt": 43.0,
       "vessels_count": 26
-    },
-    {
-      "port_name": "Бердянськ",
-      "period": "2023-01",
-      "latest_date": "2023-01-01",
-      "total_kt": 1003.77,
-      "grain_kt": 997.77,
-      "non_grain_kt": 6.0,
-      "vessels_count": 0
     },
     {
       "port_name": "Одеський морський порт",
@@ -7440,15 +6252,6 @@
       "vessels_count": 50
     },
     {
-      "port_name": "Миколаїв",
-      "period": "2022-12",
-      "latest_date": "2022-12-01",
-      "total_kt": 1392.44,
-      "grain_kt": 1305.06,
-      "non_grain_kt": 87.38,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт Чорноморськ",
       "period": "2022-12",
       "latest_date": "2022-12-01",
@@ -7456,15 +6259,6 @@
       "grain_kt": 1305.06,
       "non_grain_kt": 87.38,
       "vessels_count": 39
-    },
-    {
-      "port_name": "Маріуполь",
-      "period": "2022-12",
-      "latest_date": "2022-12-01",
-      "total_kt": 1310.5,
-      "grain_kt": 1209.58,
-      "non_grain_kt": 100.92,
-      "vessels_count": 0
     },
     {
       "port_name": "Морський порт \"Південний\"",
@@ -7483,15 +6277,6 @@
       "grain_kt": 715.14,
       "non_grain_kt": 422.66,
       "vessels_count": 662
-    },
-    {
-      "port_name": "Бердянськ",
-      "period": "2022-12",
-      "latest_date": "2022-12-01",
-      "total_kt": 950.17,
-      "grain_kt": 934.01,
-      "non_grain_kt": 16.16,
-      "vessels_count": 0
     },
     {
       "port_name": "Одеський морський порт",
@@ -7539,15 +6324,6 @@
       "vessels_count": 642
     },
     {
-      "port_name": "Маріуполь",
-      "period": "2022-11",
-      "latest_date": "2022-11-01",
-      "total_kt": 1129.65,
-      "grain_kt": 1006.59,
-      "non_grain_kt": 123.06,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт \"Південний\"",
       "period": "2022-11",
       "latest_date": "2022-11-01",
@@ -7555,15 +6331,6 @@
       "grain_kt": 1006.59,
       "non_grain_kt": 123.06,
       "vessels_count": 27
-    },
-    {
-      "port_name": "Миколаїв",
-      "period": "2022-11",
-      "latest_date": "2022-11-01",
-      "total_kt": 1009.61,
-      "grain_kt": 960.44,
-      "non_grain_kt": 49.17,
-      "vessels_count": 0
     },
     {
       "port_name": "Морський порт Чорноморськ",
@@ -7581,15 +6348,6 @@
       "total_kt": 1004.0,
       "grain_kt": 0.0,
       "non_grain_kt": 1004.0,
-      "vessels_count": 0
-    },
-    {
-      "port_name": "Бердянськ",
-      "period": "2022-11",
-      "latest_date": "2022-11-01",
-      "total_kt": 800.77,
-      "grain_kt": 779.75,
-      "non_grain_kt": 21.02,
       "vessels_count": 0
     },
     {
@@ -7629,15 +6387,6 @@
       "vessels_count": 0
     },
     {
-      "port_name": "Миколаїв",
-      "period": "2022-10",
-      "latest_date": "2022-10-01",
-      "total_kt": 1895.01,
-      "grain_kt": 1838.27,
-      "non_grain_kt": 56.74,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт Чорноморськ",
       "period": "2022-10",
       "latest_date": "2022-10-01",
@@ -7645,15 +6394,6 @@
       "grain_kt": 1838.27,
       "non_grain_kt": 56.74,
       "vessels_count": 76
-    },
-    {
-      "port_name": "Маріуполь",
-      "period": "2022-10",
-      "latest_date": "2022-10-01",
-      "total_kt": 1203.6,
-      "grain_kt": 1073.5,
-      "non_grain_kt": 130.1,
-      "vessels_count": 0
     },
     {
       "port_name": "Морський порт \"Південний\"",
@@ -7672,15 +6412,6 @@
       "grain_kt": 519.8,
       "non_grain_kt": 608.27,
       "vessels_count": 693
-    },
-    {
-      "port_name": "Бердянськ",
-      "period": "2022-10",
-      "latest_date": "2022-10-01",
-      "total_kt": 1089.78,
-      "grain_kt": 1055.94,
-      "non_grain_kt": 33.84,
-      "vessels_count": 0
     },
     {
       "port_name": "Одеський морський порт",
@@ -7728,15 +6459,6 @@
       "vessels_count": 0
     },
     {
-      "port_name": "Маріуполь",
-      "period": "2022-09",
-      "latest_date": "2022-09-01",
-      "total_kt": 1426.57,
-      "grain_kt": 1302.07,
-      "non_grain_kt": 124.5,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт \"Південний\"",
       "period": "2022-09",
       "latest_date": "2022-09-01",
@@ -7746,15 +6468,6 @@
       "vessels_count": 44
     },
     {
-      "port_name": "Миколаїв",
-      "period": "2022-09",
-      "latest_date": "2022-09-01",
-      "total_kt": 1423.81,
-      "grain_kt": 1342.63,
-      "non_grain_kt": 81.18,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт Чорноморськ",
       "period": "2022-09",
       "latest_date": "2022-09-01",
@@ -7762,15 +6475,6 @@
       "grain_kt": 1342.63,
       "non_grain_kt": 81.18,
       "vessels_count": 79
-    },
-    {
-      "port_name": "Бердянськ",
-      "period": "2022-09",
-      "latest_date": "2022-09-01",
-      "total_kt": 1084.38,
-      "grain_kt": 1035.78,
-      "non_grain_kt": 48.6,
-      "vessels_count": 0
     },
     {
       "port_name": "Одеський морський порт",
@@ -7836,15 +6540,6 @@
       "vessels_count": 673
     },
     {
-      "port_name": "Миколаїв",
-      "period": "2022-08",
-      "latest_date": "2022-08-01",
-      "total_kt": 650.5,
-      "grain_kt": 589.97,
-      "non_grain_kt": 60.53,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт Чорноморськ",
       "period": "2022-08",
       "latest_date": "2022-08-01",
@@ -7854,15 +6549,6 @@
       "vessels_count": 35
     },
     {
-      "port_name": "Маріуполь",
-      "period": "2022-08",
-      "latest_date": "2022-08-01",
-      "total_kt": 385.38,
-      "grain_kt": 344.44,
-      "non_grain_kt": 40.94,
-      "vessels_count": 0
-    },
-    {
       "port_name": "Морський порт \"Південний\"",
       "period": "2022-08",
       "latest_date": "2022-08-01",
@@ -7870,15 +6556,6 @@
       "grain_kt": 344.44,
       "non_grain_kt": 40.94,
       "vessels_count": 12
-    },
-    {
-      "port_name": "Бердянськ",
-      "period": "2022-08",
-      "latest_date": "2022-08-01",
-      "total_kt": 340.17,
-      "grain_kt": 324.07,
-      "non_grain_kt": 16.1,
-      "vessels_count": 0
     },
     {
       "port_name": "Одеський морський порт",
@@ -11676,20 +10353,57 @@
     "attacksLatestDate": "2026-11-12"
   },
   "opsReportingSync": {
-    "at": "18.12.2026 06:17:34",
+    "at": "18.12.2026 11:05:14",
     "sources": [
       {
         "table": "ops_hub.v_canal_queues",
-        "ok": true,
-        "rows": 5,
-        "note": "Завантажено з Ops-Reporting"
+        "ok": false,
+        "rows": 0,
+        "note": "Немає ключа Supabase"
       },
       {
         "table": "ops_hub.v_ampu_incidents",
         "ok": false,
         "rows": 0,
-        "note": "HTTP 403 fetching ops_hub.v_ampu_incidents: {\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for view v_ampu_incidents\"}"
+        "note": "Немає ключа Supabase"
+      },
+      {
+        "table": "VesselDamageMonitor",
+        "ok": false,
+        "rows": 0,
+        "note": "Задайте VDM_SUPABASE_URL/VDM_SUPABASE_ANON_KEY або налаштуйте в UI"
       }
     ]
+  },
+  "query_date": "18.12.2026",
+  "vesselDamageMonitor": null,
+  "_merkle": {
+    "root": "2995fa40fa7513c4fe213720591103cad6656a1c98fad48e74a66cfb93d5efbe",
+    "sections": {
+      "allPortsRegistry": "11014b0412ff299584ccb2d1b717ebe3142d11cb1ede65d746dc85e003ed5def",
+      "ampuIncidents": "ff6af1b5c892d3a7e95b2216341532c6d4935ad9e6993893867014afb9939dcd",
+      "attacksLatest": "29aa7c571c17df5b934a8e6c38800e285a89a7517faa610fb7544f14c9b8a289",
+      "attacksRecent": "cd87dc69ca580cc51366afd880814faa46173701d67f6e2c6f975a67334ac8e7",
+      "canalQueues": "69947dc3a416484dd98ee320c2e47b71d97e71e5228f991b883be7ff03204061",
+      "channels": "87b3f945e7e423b38d604efd3560baf0217473b728a96dc336d3cb888f4ff494",
+      "corridorStats": "8d525257c4508851276f53619fd0efa715326a56e0e87dfe52e5ebb0cfcd0f40",
+      "dataportMeta": "2ec2d186db66b809d538b8f676c744c0d7935ee56d99d5d8dcac8b5814d24b99",
+      "department": "bce42d82b86e58c2a5312eb7ea6ac2c16377a81250f4feaf0cf017cf6828ba58",
+      "ministry": "eb9686915c7ef16d2b3f9d5e7481ea58cd4671a4e9b602b344b9f332d319a3fa",
+      "operatingPorts": "5c9acee9057542d6cbe3375ff50eb4d445b9a78da6cf42ca14b2c8aad9e4f1d3",
+      "opsReportingSync": "1a5a6456d074c691931bb2d122b4264fd791d76ba09ef6167f4ad97778c9e1c6",
+      "portCargoStats": "2bc84b7bdaacf9d4477eff4d20e247e722fbc80be6228016c8d42c77f04c0e19",
+      "portFacilities": "94fcd3f1a21daa95d5e28f92111c9efeccc19784432d464cc8469d5aa86cd378",
+      "query_date": "3068b9056c98e51143bd3bb79ce91ed2cf7d6ffe80a0912a1a22e9b75bfd7076",
+      "reference_date": "3068b9056c98e51143bd3bb79ce91ed2cf7d6ffe80a0912a1a22e9b75bfd7076",
+      "sar": "1d23d73b726cc8f55bf7e65db23e460b349ed245bfcfa37876127b90ab540d5f",
+      "sarKpiDetails": "fd8e353e6ec7f1617dcf3ea7839e39e4f5bef3e5d56f4132734ccd070df62cad",
+      "sarUnits": "dfae3fd421bd05ee05df728c8b1d0404c263edc182100d8d8677d5bab216f77d",
+      "synced_at": "203ea6ad8ff998751ba379f5e0d908a6e321cc4499b296f7c71d00564ad6388b",
+      "vesselBreakdown": "3c5576a1d9ecd1d9b135a3f1c959646045a52f31a28f5bd9be12bfb7e872ae57",
+      "vesselCallsByPort": "27831a988b311242c87d4f5fbe673a53fff8bf2960073a9f7be68a3bdcb9ed98",
+      "vesselDamageMonitor": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "vesselsSummary": "23e07e536bf9c8f510043baf1fe72dd9656266f6207bb647bee49dd4289589dc"
+    }
   }
 }

@@ -950,7 +950,7 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
       var now = kyivParts(new Date());
       var nowMs = Date.UTC(+now.year, +now.month - 1, +now.day, +now.hour, +now.minute);
       var ageHours = latestMs ? Math.round((nowMs - latestMs) / 3600000) : null;
-      return { latestTime: latestTime, ageHours: ageHours, isFresh24h: ageHours !== null && ageHours <= 24 };
+      return { latestTime: latestTime, ageHours: ageHours, isFresh24h: ageHours !== null && ageHours <= 36 };
     }
 
     function getUniqueSortedValues(list, fn) {
@@ -1307,7 +1307,7 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
       var now = kyivParts(new Date()), nowMs = Date.UTC(+now.year, +now.month - 1, +now.day, +now.hour, +now.minute);
       var recent24 = allEvents.filter(function (ev) {
         var ms = parseKyivEventMs(ev && ev.time);
-        return ms !== null && (nowMs - ms) <= 24 * 3600 * 1000 && (ms - nowMs) <= 3600 * 1000;
+        return ms !== null && (nowMs - ms) <= 36 * 3600 * 1000 && (ms - nowMs) <= 3600 * 1000;
       });
       var toShow = recent24.length ? recent24 : allEvents;
       var prefix = (!recent24.length && allEvents.length)
@@ -1625,8 +1625,29 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
       return resp.json();
     }
 
+    async function discoverSupabaseTables(cfg, schema) {
+      try {
+        var base = cfg.url.replace(/\/+$/, '');
+        var h = { apikey: cfg.anonKey, Accept: 'application/openapi+json' };
+        if (cfg.anonKey.split('.').length === 3) h.Authorization = 'Bearer ' + cfg.anonKey;
+        if (schema && schema !== 'public') h['Accept-Profile'] = schema;
+        var resp = await fetch(base + '/rest/v1/', { cache: 'no-store', headers: h });
+        if (!resp.ok) return {};
+        var spec = await resp.json();
+        var defs = spec.definitions || (spec.components && spec.components.schemas) || {};
+        var out = {};
+        Object.keys(defs).forEach(function (t) {
+          var props = defs[t] && defs[t].properties;
+          out[t] = props ? Object.keys(props) : [];
+        });
+        return out;
+      } catch (e) { return {}; }
+    }
+
     async function loadLiveVdm() {
-      var vUrl = (ui.vdmUrl || '').trim(), vKey = (ui.vdmKey || '').trim(), vJson = (ui.vdmJsonUrl || '').trim();
+      var vUrl = (ui.vdmUrl || SUPABASE_CONFIG.url || '').trim();
+      var vKey = (ui.vdmKey || SUPABASE_CONFIG.anonKey || '').trim();
+      var vJson = (ui.vdmJsonUrl || '').trim();
       if (!vJson && (!vUrl || !vKey)) return;
       try {
         var raw = null, srcLabel = 'VesselDamageMonitor';
@@ -1635,13 +1656,55 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
           if (!r.ok) throw new Error('HTTP ' + r.status);
           raw = await r.json();
         } else {
-          var tbls = ui.vdmTable ? [ui.vdmTable.trim()] : ['v_incidents', 'vessel_incidents', 'incidents', 'damaged_vessels'];
-          for (var i = 0; i < tbls.length; i++) {
+          var skipKnown = { sar_metrics:1, operating_ports:1, channels_status:1, seaports:1, port_facilities:1, sar_units:1, sar_kpi_events:1, vessel_breakdown:1, convention_vessels:1, v_canal_queues:1, v_ampu_incidents:1, dataport_snapshot:1 };
+          var cands = [];
+          if (ui.vdmTable && ui.vdmTable.trim()) {
+            var vt = ui.vdmTable.trim();
+            if (vt.indexOf('.') !== -1) { var sp = vt.split('.'); cands.push({ s: sp[0], t: sp[1] }); }
+            else { cands.push({ s: 'public', t: vt }, { s: 'ops_hub', t: vt }, { s: 'vdm', t: vt }); }
+          }
+          var discoveredAll = [];
+          for (var si = 0; si < 3; si++) {
+            var sch = ['public', 'ops_hub', 'vdm'][si];
+            var defs = await discoverSupabaseTables({ url: vUrl, anonKey: vKey }, sch);
+            var list = Object.keys(defs).map(function (t) {
+              if (skipKnown[t]) return { s: sch, t: t, score: -100 };
+              var cols = (defs[t] || []).map(function (c) { return c.toLowerCase(); });
+              var sc = 0, tl = t.toLowerCase();
+              if (/(vdm|damage|vessel_inc|ship_inc|attack)/.test(tl)) sc += 5;
+              else if (/incident/.test(tl)) sc += 3;
+              if (cols.some(function (c) { return /^(vessel_name|ship_name|vessel)$/.test(c); })) sc += 3;
+              if (cols.some(function (c) { return /^(incident_date|attack_date|damage_date|event_date)$/.test(c); })) sc += 3;
+              if (cols.some(function (c) { return /^(imo|killed|wounded|casualties|weapon|fleet_type)$/.test(c); })) sc += 2;
+              return { s: sch, t: t, score: sc };
+            }).sort(function (a, b) { return b.score - a.score; });
+            list.forEach(function (x) {
+              discoveredAll.push(x.s + '.' + x.t);
+              if (x.score >= 4) cands.push({ s: x.s, t: x.t });
+            });
+          }
+          ['v_incidents', 'vessel_incidents', 'incidents', 'damaged_vessels', 'vessel_damage_incidents', 'ship_incidents', 'vdm_incidents'].forEach(function (t) {
+            cands.push({ s: 'public', t: t }, { s: 'ops_hub', t: t });
+          });
+          var lastVdmErr = '';
+          for (var i = 0; i < cands.length; i++) {
             try {
-              raw = await fetchSupabase({ url: vUrl, anonKey: vKey }, tbls[i] + '?select=*&limit=2000', 'public');
-              srcLabel = 'VesselDamageMonitor.' + tbls[i];
-              break;
-            } catch (e) {}
+              var probe = await fetchSupabase({ url: vUrl, anonKey: vKey }, cands[i].t + '?select=*&limit=2000', cands[i].s);
+              if (Array.isArray(probe) && probe.length > 0) {
+                var keys = Object.keys(probe[0]).map(function (k) { return k.toLowerCase(); });
+                if (keys.some(function (k) { return /^(vessel_name|ship_name|vessel|imo|incident_date|attack_date)$/.test(k); }) || (ui.vdmTable && cands[i].t === ui.vdmTable.trim())) {
+                  raw = probe;
+                  srcLabel = 'VesselDamageMonitor (' + cands[i].s + '.' + cands[i].t + ')';
+                  break;
+                }
+              }
+            } catch (e) { lastVdmErr = e.message; }
+          }
+          if (!raw) {
+            state.syncDiagnostics.push({
+              table: 'VesselDamageMonitor', ok: false, rows: 0,
+              note: (lastVdmErr || 'Таблицю не знайдено') + ' | Доступні в API: ' + (discoveredAll.slice(0, 14).join(', ') || 'немає')
+            });
           }
         }
         if (raw && Array.isArray(raw)) {
@@ -1696,7 +1759,7 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
         { table: 'seaports', q: 'seaports?select=*&order=sort_order.asc' },
         { table: 'port_facilities', q: 'port_facilities?select=*&order=sort_order.asc' },
         { table: 'sar_units', q: 'sar_units?select=*&order=sort_order.asc' },
-        { table: 'sar_kpi_events', q: 'sar_kpi_events?select=*&order=sort_order.asc' },
+        { table: 'sar_kpi_events', q: 'sar_kpi_events?select=*&order=id.desc' },
         { table: 'vessel_breakdown', q: 'vessel_breakdown?select=*&order=sort_order.asc' },
         { table: 'convention_vessels', q: 'convention_vessels?select=*&order=id.asc' }
       ];
@@ -1749,6 +1812,9 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
           var k = ev.kpi_key;
           if (!km[k]) km[k] = { title: ev.kpi_title || k, events: [] };
           km[k].events.push({ time: ev.event_time, vessel: ev.vessel, channel: ev.channel, action: ev.action_text, status: ev.status_label });
+        });
+        Object.keys(km).forEach(function (k) {
+          km[k].events.sort(function (a, b) { return (parseKyivEventMs(b.time) || 0) - (parseKyivEventMs(a.time) || 0); });
         });
         p.sarKpiDetails = km;
       }
@@ -1865,10 +1931,15 @@ html[data-blk-ports="0"][data-blk-fac="0"][data-blk-docs="0"][data-blk-vessels="
       });
 
       var dlg = $('settings-dialog');
+      var vdmDirty = false;
       dlg.addEventListener('input', function (ev) {
         var k = ev.target.dataset.k; if (!k) return;
         ui[k] = ev.target.type === 'checkbox' ? (ev.target.checked ? '1' : '0') : ev.target.value;
+        if (/^vdm/.test(k)) vdmDirty = true;
         saveUI();
+      });
+      dlg.addEventListener('close', function () {
+        if (vdmDirty) { vdmDirty = false; manualRefresh(); }
       });
       dlg.addEventListener('click', function (ev) {
         if (ev.target.dataset.accent) { ui.accent = ev.target.dataset.accent; saveUI(); }
